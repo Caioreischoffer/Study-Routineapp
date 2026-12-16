@@ -56,7 +56,7 @@ describe('app data', () => {
     await waitFor(async () => expect(await store.get('cards/a')).not.toBeNull());
   });
   it('shows an error toast when saving fails', async () => {
-    const store = { get: async () => null, list: async () => [], del: async () => {}, set: async () => { throw new Error('sem rede'); } };
+    const store = { get: async (p: string) => (p === 'settings/main' ? { uni: false } : null) as never, list: async () => [], del: async () => {}, set: async () => { throw new Error('sem rede'); } };
     let data!: ReturnType<typeof useAppData>;
     renderWithData(<Probe onReady={(d) => (data = d)} />, { store });
     await screen.findByText('cards 0');

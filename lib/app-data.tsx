@@ -7,6 +7,7 @@ import { iso, mondayOf } from './date';
 import { emptyDay, type DayRecord, type Store } from './store/types';
 import type { Card, Course, Roadmap, Settings, Week } from './types';
 import { templateWeek } from './week';
+import { seedCourses } from '@/content';
 
 type ConfirmOpts = { title: string; body: string; yes?: string };
 
@@ -95,9 +96,19 @@ export function AppDataProvider({ store, now: fixedNow, children }: { store: Sto
         store.list<DayRecord>('days'),
         store.get<Roadmap>('roadmap/main'),
       ]);
+      let courses = co;
+      if (!s && co.length === 0) {
+        // First run on this store: add the plan's courses so today's lessons have links and guides.
+        // Saved in the background through the write queue: loading never waits on it, a failure shows one toast.
+        const seeded = (courses = seedCourses());
+        write('settings/main', async () => {
+          for (const x of seeded) await store.set(`courses/${x.id}`, x);
+          await store.set('settings/main', { uni: false });
+        });
+      }
       setSettings(s ?? { uni: false });
       setCards(c);
-      setCourses(co);
+      setCourses(courses);
       setWeeks(byId(w));
       setDays(Object.fromEntries(d.map(({ id, ...x }) => [id, { ...emptyDay(id), ...x } as DayRecord])));
       setRoadmap(r ?? { done: {} });
@@ -108,7 +119,7 @@ export function AppDataProvider({ store, now: fixedNow, children }: { store: Sto
     } finally {
       setReady(true);
     }
-  }, [store, toast]);
+  }, [store, toast, write]);
 
   useEffect(() => {
     void reload();

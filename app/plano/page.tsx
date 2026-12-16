@@ -21,9 +21,9 @@ export default function PlanoPage() {
         <h1 className="text-[28px] font-bold md:text-[34px]">Estágio ou vaga júnior com IA</h1>
         <p className="text-ink2">Como engenheiro de IA ou Forward Deployed Engineer.</p>
       </header>
-      <div role="group" aria-label="Seção do plano" className="flex w-fit flex-wrap gap-1 rounded-lg border border-ln bg-sf2 p-1">
+      <div role="group" aria-label="Seção do plano" className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-ln bg-sf2 p-1">
         {VIEWS.map((v) => (
-          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`min-h-11 rounded-md px-3 font-semibold ${view === v ? 'bg-sf text-pri' : 'text-ink2'}`}>{v}</button>
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`min-h-11 shrink-0 rounded-md px-3 font-semibold ${view === v ? 'bg-sf text-pri' : 'text-ink2'}`}>{v}</button>
         ))}
       </div>
       {view === 'Roteiro' && <Roteiro />}

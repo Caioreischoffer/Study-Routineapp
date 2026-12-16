@@ -22,9 +22,9 @@ export default function RotinaPage() {
     <div className="grid gap-4">
       <header className="grid gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <StreakFire area="study" count={t.streaks.study.current} lit={t.streaks.study.todayDone} />
-          <StreakFire area="training" count={t.streaks.training.current} lit={t.streaks.training.todayDone} />
-          <StreakFire area="food" count={t.streaks.food.current} lit={t.streaks.food.todayDone} />
+          <StreakFire area="study" count={t.streaks.study.current} lit={t.streaks.study.todayDone} showLabel />
+          <StreakFire area="training" count={t.streaks.training.current} lit={t.streaks.training.todayDone} showLabel />
+          <StreakFire area="food" count={t.streaks.food.current} lit={t.streaks.food.todayDone} showLabel />
         </div>
         <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">
           {DIAS[t.dayIdx]}, {t.date.getDate()} de {MESES[t.date.getMonth()]}
@@ -53,7 +53,7 @@ export default function RotinaPage() {
         <Section title="🏋️ Treino" aside={t.training ? <Pill tone="pr">{t.session?.title ?? 'Treino'}</Pill> : <Pill>Descanso</Pill>}>
           <ul>
             {t.training && (
-              <CheckRow label={`Treino feito: ${t.session?.title ?? 'treino'}`} checked={t.rec.training} onChange={(on) => t.updateDay({ training: on })} meta={t.schedule.find((b) => b.kind === 'training')?.start} />
+              <CheckRow label={`Concluir treino: ${t.session?.title ?? 'treino'}`} checked={t.rec.training} onChange={(on) => t.updateDay({ training: on })} meta={t.schedule.find((b) => b.kind === 'training')?.start} />
             )}
             <CheckRow label="Mobilidade da manhã" checked={t.rec.mobility.am} onChange={(on) => t.updateDay({ mobility: { ...t.rec.mobility, am: on } })} meta="15 min" />
             <CheckRow label="Mobilidade da noite" checked={t.rec.mobility.pm} onChange={(on) => t.updateDay({ mobility: { ...t.rec.mobility, pm: on } })} meta="10 min" />

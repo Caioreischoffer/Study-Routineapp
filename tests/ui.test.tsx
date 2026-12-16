@@ -19,6 +19,10 @@ describe('UI kit', () => {
     render(<StreakFire area="study" count={12} lit />);
     expect(screen.getByLabelText('Sequência de estudos: 12 dias, hoje feito')).toBeInTheDocument();
   });
+  it('can show a visible area name next to the fire', () => {
+    render(<StreakFire area="food" count={2} lit={false} showLabel />);
+    expect(screen.getByLabelText('Sequência de alimentação: 2 dias, hoje ainda não')).toHaveTextContent('Comida');
+  });
   it('has six tabs and marks the current one', () => {
     render(<Nav dueCount={3} />);
     const links = screen.getAllByRole('link');

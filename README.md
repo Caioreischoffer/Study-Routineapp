@@ -1,38 +1,51 @@
-# Plano de estudos 2027
+# Plano 2027
 
-Um app de estudos pessoal, num único arquivo HTML, para sair do primeiro ano de Engenharia de Software e chegar a um estágio ou vaga júnior com IA em 2027.
+App pessoal de rotina: estudos, treino, alimentação, revisão e o plano de carreira. Next.js + TypeScript, instalável no celular (PWA). Os dados ficam no aparelho, ou no Supabase quando você entra com sua conta.
 
-Ele organiza 3 horas de estudo por dia, mostra a aula exata de cada curso no dia certo, usa revisão espaçada para não esquecer o que foi estudado e acompanha a rotina do dia, das 06:30 às 22:30. A semana é planejada todo domingo.
+## Rodar no computador
 
-## O que o app faz
+Precisa do Node 22.
 
-| Tela | Para que serve |
-|---|---|
-| **Hoje** | Indicadores do dia, próxima tarefa com a aula do dia, timer de foco (25/50 min), tarefas, hábitos e a rotina do dia com o horário atual destacado |
-| **Semana** | Os 7 dias com status (Concluído, Parcial, Não iniciado), tarefas editáveis e o planejamento de domingo |
-| **Revisão** | Cartões com recordação ativa: responda de memória, confira e avalie (Errei, Difícil, Bom, Fácil) |
-| **Cursos** | Cursos por prioridade (no máximo 2 ativos), listas de aulas para marcar e colar |
-| **Plano** | Roteiro de 2027 em 4 fases, rotina de estudo, treinos e mobilidade (aba Corpo), plano de primeira renda e comandos de skills |
+```bash
+npm install
+npm run dev          # http://localhost:3000
+npm test             # testes (Vitest)
+npm run typecheck
+npm run build
+```
 
-## Como usar
+Sem `.env.local`, o app salva tudo só no navegador (aparece "Salvando só neste aparelho").
 
-- **No navegador:** abra `index.html`. Sem servidor e sem instalar nada. Fora do Claude, os dados ficam salvos no `localStorage` do navegador.
-- **Como artifact no Claude:** publicado com o banco de dados do artifact, os dados ficam na conta e aparecem iguais em qualquer aparelho.
-- **No GitHub Pages:** ative Pages na branch principal (pasta raiz).
+## Sincronizar com o Supabase
+
+1. Crie um projeto no Supabase.
+2. Rode `supabase/migrations/0001_docs.sql` no SQL Editor. Ele cria a tabela `docs` com RLS: cada usuário só lê e grava as próprias linhas.
+3. Em Authentication → URL Configuration, coloque a URL do app (ex.: `https://seu-app.vercel.app`) em Site URL e em Redirect URLs.
+4. Copie `.env.example` para `.env.local` e preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Settings → API). Na Vercel, as mesmas duas variáveis vão em Settings → Environment Variables.
+5. Abra `/entrar`, receba o link no e-mail e toque nele no mesmo aparelho.
+
+## Instalar no Android (Galaxy S25 Ultra)
+
+1. Abra o endereço do app no Chrome.
+2. Menu ⋮ → **Adicionar à tela inicial** → **Instalar**.
+3. O app abre em tela cheia, com ícone próprio, e funciona sem internet (as páginas ficam em cache).
+
+## Trazer os dados do app antigo (v2)
+
+1. No app antigo (`legacy/index.html`): Plano → Backup → **Baixar backup**.
+2. No app novo: Plano → Backup → **Escolher arquivo…** → **Substituir**.
+   Cartões, cursos, semanas e configurações entram; campos que faltam no backup antigo recebem valores padrão.
 
 ## Estrutura
 
-```
-index.html                  o app inteiro (HTML, CSS e JavaScript)
-docs/DESIGN.md              paleta, referências e decisões de design
-skills/refero-design/       skill do Claude Code: pesquisar no Refero antes de criar qualquer interface
-```
+- `app/` páginas: `rotina`, `estudos` (hoje, semana, cursos), `treino`, `alimentacao`, `revisao`, `plano`, `entrar`.
+- `lib/` lógica pura e testada: horários do dia (`schedule`), semana de estudos (`week`), revisão espaçada (`srs`), sequências (`streaks`), armazenamento (`store/`).
+- `content/` guias das aulas (CS50P), modelos de guia por tipo de tarefa, semana de treino, fases do plano.
+- `components/` interface; `components/ui/` peças comuns.
+- `tests/` testes; `legacy/` o app v2, que continua funcionando até o v3 estar no ar.
+- `docs/DESIGN.md` paleta e decisões de design; `docs/superpowers/` desenho e plano do v3.
 
 ## Skills usados
 
-- [`refero-design`](skills/refero-design/SKILL.md), criado neste projeto. Antes de criar uma interface, o Claude pesquisa referências reais em refero.design e styles.refero.design, escreve um resumo de design e segue as regras de "faça e não faça" do estilo escolhido. Para instalar, copie a pasta para `~/.claude/skills/`.
+- [`refero-design`](skills/refero-design/SKILL.md), criado neste projeto: antes de criar uma interface, o Claude pesquisa referências reais em refero.design e segue as regras do estilo escolhido. Para instalar, copie a pasta para `~/.claude/skills/`.
 - [ganeko-skills](https://github.com/YudiG12/ganeko-skills): `/lesson`, `/quiz` e `/spaced-repetition`, usados na sexta-feira de revisão.
-
-## Tecnologia
-
-HTML, CSS e JavaScript puros, num único arquivo. A única coisa carregada de fora são as fontes do Google Fonts.

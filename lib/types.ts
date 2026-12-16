@@ -43,6 +43,8 @@ export type Course = {
   prat: Lesson[];
   next?: string;
   pct?: number;
+  /** Lessons came from content/ (links and guides apply by index). */
+  source?: 'content';
 };
 
 export type Card = {

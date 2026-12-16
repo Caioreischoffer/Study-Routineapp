@@ -81,3 +81,11 @@ describe('v2 data', () => {
     expect(a.days[0].tasks.find((x) => x.q === 'aulas')!.view.source).toBe('CS50P');
   });
 });
+
+describe('assignment starts today', () => {
+  it('gives today the next lesson even when an earlier day was skipped', () => {
+    const a = assignLessons(templateWeek('2026-12-14', false), [cs50(5)], undefined, 2);
+    expect(a.days[2].tasks.find((x) => x.q === 'aulas')!.view.lessonIndex).toBe(0);
+    expect(a.days[0].tasks.find((x) => x.q === 'aulas')!.view.lessonIndex).toBe(1);
+  });
+});

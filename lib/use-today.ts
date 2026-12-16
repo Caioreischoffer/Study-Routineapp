@@ -1,5 +1,4 @@
 'use client';
-import { lessonLookup } from '@/content';
 import { useAppData, weekIdOf } from './app-data';
 import { startOfDay, weekdayIndex } from './date';
 import { currentBlock } from './schedule';
@@ -17,7 +16,7 @@ export function useToday() {
   const schedule = scheduleFor(date, rec, d.settings);
   const { current, next } = currentBlock(schedule, d.now);
   const week = d.week(weekId);
-  const assigned = assignLessons(week, d.courses, lessonLookup);
+  const assigned = assignLessons(week, d.courses, undefined, weekId === weekIdOf(d.now) ? dayIdx : 0);
   const studyTasks = assigned.days[dayIdx].tasks;
   const streaks = streaksFor({ weeks: d.weeks, days: d.days, today: d.today, currentWeek: week });
 

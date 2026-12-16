@@ -37,9 +37,9 @@ export type LessonLookup = (courseId: string, index: number, list: 'aulas' | 'pr
 
 /**
  * Gives each course-linked task its lesson: done tasks keep the lesson they were done on;
- * open tasks take the next lessons not done and not already taken this week, in order.
+ * open tasks take the next lessons not done and not already taken this week, starting at `startDay` (today).
  */
-export function assignLessons(week: Week, courses: Course[], lookup?: LessonLookup): AssignedWeek {
+export function assignLessons(week: Week, courses: Course[], lookup?: LessonLookup, startDay?: number): AssignedWeek {
   const used = new Map<string, Set<number>>();
   for (const d of week.days) for (const t of d.tasks) {
     if (t.c && t.q && t.done && t.li != null) {
@@ -49,11 +49,7 @@ export function assignLessons(week: Week, courses: Course[], lookup?: LessonLook
     }
   }
   const ptr = new Map<string, number>();
-  return {
-    ...week,
-    days: week.days.map((d) => ({
-      ...d,
-      tasks: d.tasks.map((t) => {
+  const assign = (t: Task): AssignedWeek['days'][number]['tasks'][number] => {
         const plain = { ...t, view: { title: t.t, source: '', progress: '', lessonIndex: null as number | null } };
         if (!t.c || !t.q) return plain;
         const co = courses.find((x) => x.id === t.c);
@@ -75,9 +71,13 @@ export function assignLessons(week: Week, courses: Course[], lookup?: LessonLook
         ptr.set(k, i + 1);
         if (i >= list.length) return { ...t, view: { title: 'lista concluída', source, progress, lessonIndex: null } };
         return { ...t, view: view(i) };
-      }),
-    })),
   };
+  // Today first, then the rest of the week, then earlier days: a skipped day never holds back today's lesson.
+  const n = week.days.length;
+  const order = Array.from({ length: n }, (_, k) => (k + (startDay ?? 0)) % n);
+  const out: AssignedWeek['days'] = week.days.map((d) => ({ ...d, tasks: [] }));
+  for (const i of order) out[i].tasks = week.days[i].tasks.map(assign);
+  return { ...week, days: out };
 }
 
 export function weekPercent(w: Week): number {

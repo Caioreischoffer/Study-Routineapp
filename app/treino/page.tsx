@@ -1,15 +1,22 @@
 'use client';
+import { useState } from 'react';
 import { StreakFire } from '@/components/StreakFire';
+import { MobilityPlayer } from '@/components/treino/MobilityPlayer';
+import { Button } from '@/components/ui/Button';
 import { CheckRow } from '@/components/ui/CheckRow';
 import { Pill } from '@/components/ui/Pill';
 import { Section } from '@/components/ui/Section';
+import { ROUTINES, routineSeconds } from '@/content/mobility';
 import { SLEEP_RULES, TRAINING_WEEK } from '@/content/routine';
+import { useAppData } from '@/lib/app-data';
 import { DIAS } from '@/lib/date';
 import { useToday } from '@/lib/use-today';
 
-/** Phase 1: today's session and mobility check-offs. The guided stretching walkthrough comes in phase 2. */
+/** Today's session, mobility check-offs and the guided stretching walkthrough. */
 export default function TreinoPage() {
   const t = useToday();
+  const { toast } = useAppData();
+  const [guide, setGuide] = useState<'am' | 'pm' | null>(null);
   const block = t.schedule.find((b) => b.kind === 'training');
   return (
     <div className="grid gap-4">
@@ -24,8 +31,23 @@ export default function TreinoPage() {
       <Section title="Hoje">
         <ul>
           {t.training && <CheckRow label={`Concluir treino: ${t.session?.title ?? 'treino'}`} checked={t.rec.training} onChange={(on) => t.updateDay({ training: on })} meta={t.session?.intensity} />}
-          <CheckRow label="Mobilidade da manhã" checked={t.rec.mobility.am} onChange={(on) => t.updateDay({ mobility: { ...t.rec.mobility, am: on } })} meta="15 min · passo a passo guiado chega na próxima fase" />
-          <CheckRow label="Mobilidade da noite" checked={t.rec.mobility.pm} onChange={(on) => t.updateDay({ mobility: { ...t.rec.mobility, pm: on } })} meta="10 min" />
+          {(['am', 'pm'] as const).map((k) => {
+            const r = ROUTINES[k];
+            return (
+              <CheckRow
+                key={k}
+                label={r.title}
+                checked={t.rec.mobility[k]}
+                onChange={(on) => t.updateDay({ mobility: { ...t.rec.mobility, [k]: on } })}
+                meta={`${Math.round(routineSeconds(r) / 60)} min · ${r.steps.length} alongamentos guiados`}
+                right={
+                  <Button className="shrink-0 px-3 text-sm" aria-label={`Começar passo a passo: ${r.title.toLowerCase()}`} onClick={() => setGuide(k)}>
+                    Começar passo a passo
+                  </Button>
+                }
+              />
+            );
+          })}
         </ul>
       </Section>
       <div className="grid items-start gap-4 md:grid-cols-2">
@@ -42,6 +64,17 @@ export default function TreinoPage() {
           <ul className="grid list-disc gap-1 p-4 pl-9">{SLEEP_RULES.map((r) => <li key={r}>{r}</li>)}</ul>
         </Section>
       </div>
+      {guide && (
+        <MobilityPlayer
+          routine={ROUTINES[guide]}
+          onExit={() => setGuide(null)}
+          onDone={() => {
+            t.updateDay({ mobility: { ...t.rec.mobility, [guide]: true } });
+            setGuide(null);
+            toast(`${ROUTINES[guide].title} concluída.`);
+          }}
+        />
+      )}
     </div>
   );
 }

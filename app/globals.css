@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+
+/* Design tokens (docs/DESIGN.md): indigo primary, cool grey neutrals, soft status colours.
+   Contrast checked for WCAG AA in light and dark. */
+:root {
+  color-scheme: light dark;
+  --p50: #eef0fd; --p100: #dfe3fb; --p200: #c3cbf7; --p300: #9eabf1; --p400: #7486ea;
+  --p500: #5266e0; --p600: #3f50c9; --p700: #3441a3; --p800: #2d3884; --p900: #29326a;
+  --g50: #f8f9fb; --g100: #f1f3f7; --g200: #e3e7ee; --g300: #cdd3de; --g400: #9aa3b5;
+  --g500: #6b7489; --g600: #525a6d; --g700: #3e4556; --g800: #262b38; --g900: #161a24;
+
+  --bg: light-dark(var(--g100), #10131b);
+  --sf: light-dark(#ffffff, #181c26);
+  --sf2: light-dark(var(--g50), #1f2431);
+  --ln: light-dark(var(--g200), #2a3040);
+  --ln-in: light-dark(#858ea2, #646d82);
+  --ink: light-dark(var(--g900), #e8ebf2);
+  --ink2: light-dark(var(--g600), #a6aec0);
+  --ink3: light-dark(#5f687c, #8790a4);
+  --pri: light-dark(var(--p500), var(--p400));
+  --pri-btn: #5266e0;
+  --pri-btn-h: #3f50c9;
+  --pri-bg: light-dark(var(--p50), #20264a);
+  --pri-tx: light-dark(var(--p700), #b3beff);
+  --ck: #1f8a4c;
+  --ok: light-dark(#1f8a4c, #4cc283); --ok-bg: light-dark(#e3f5ea, #153526); --ok-tx: light-dark(#17663a, #86dba9);
+  --wn-bg: light-dark(#fdf1d8, #3a2c0f); --wn-tx: light-dark(#7d5200, #f3c56b);
+  --dg: light-dark(#c9252d, #ef5a61); --dg-bg: light-dark(#fde4e4, #3d1719); --dg-tx: light-dark(#a51d24, #f6a0a4);
+  --nu-bg: light-dark(var(--g100), #242a37); --nu-tx: light-dark(var(--g600), #b3bacb);
+  --fire: #f97316;
+  --err-toast: #b3242b;
+}
+
+@theme inline {
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --color-bg: var(--bg); --color-sf: var(--sf); --color-sf2: var(--sf2);
+  --color-ln: var(--ln); --color-ln-in: var(--ln-in);
+  --color-ink: var(--ink); --color-ink2: var(--ink2); --color-ink3: var(--ink3);
+  --color-pri: var(--pri); --color-pri-btn: var(--pri-btn); --color-pri-btn-h: var(--pri-btn-h);
+  --color-pri-bg: var(--pri-bg); --color-pri-tx: var(--pri-tx); --color-ck: var(--ck);
+  --color-ok: var(--ok); --color-ok-bg: var(--ok-bg); --color-ok-tx: var(--ok-tx);
+  --color-wn-bg: var(--wn-bg); --color-wn-tx: var(--wn-tx);
+  --color-dg: var(--dg); --color-dg-bg: var(--dg-bg); --color-dg-tx: var(--dg-tx);
+  --color-nu-bg: var(--nu-bg); --color-nu-tx: var(--nu-tx);
+  --color-fire: var(--fire);
+}
+
+html { -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg); color: var(--ink); font-size: 17px; line-height: 1.55; }
+:focus-visible { outline: 3px solid var(--p300); outline-offset: 2px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

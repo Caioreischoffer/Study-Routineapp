@@ -1,0 +1,16 @@
+{
+ "app": "plano27",
+ "version": 1,
+ "exported": "2026-12-16T12:00:00.000Z",
+ "settings": { "uni": false },
+ "cards": [
+  { "id": "c1", "con": "list comprehension", "top": "CS50P", "pts": ["[x for x in l]"], "due": "2026-12-17", "ivl": 1, "ease": 2.5, "reps": 1, "hist": [], "created": "2026-12-15" },
+  { "id": "c2", "con": "escopo", "top": "CS50P", "pts": ["global vs local"], "due": "2026-12-16", "created": "2026-12-15" }
+ ],
+ "courses": [
+  { "id": "cs50p", "name": "CS50P — Introdução a Python", "plat": "Harvard (edX)", "st": "ativo", "o": 1, "aulas": [{ "t": "Aula 0", "done": true }] }
+ ],
+ "weeks": [
+  { "id": "2026-12-14", "days": [{ "f": "Python", "tasks": [{ "t": "Revisar cartões vencidos", "m": 15, "done": true }], "life": {} }] }
+ ]
+}

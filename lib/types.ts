@@ -62,3 +62,12 @@ export type TaskView = { title: string; source: string; progress: string; lesson
 export type AssignedTask = Task & { view: TaskView };
 export type AssignedDay = Omit<Day, 'tasks'> & { tasks: AssignedTask[] };
 export type AssignedWeek = Omit<Week, 'days'> & { days: AssignedDay[] };
+
+export type Settings = {
+  uni: boolean;
+  /** Custom default day (Configurações); falls back to DEFAULT_DAY. */
+  defaults?: import('./schedule').Block[];
+  notifications?: Record<string, boolean>;
+};
+
+export type Roadmap = { done: Record<string, boolean> };

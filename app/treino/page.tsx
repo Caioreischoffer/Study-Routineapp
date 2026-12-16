@@ -41,8 +41,8 @@ export default function TreinoPage() {
                 onChange={(on) => t.updateDay({ mobility: { ...t.rec.mobility, [k]: on } })}
                 meta={`${Math.round(routineSeconds(r) / 60)} min · ${r.steps.length} alongamentos guiados`}
                 right={
-                  <Button className="shrink-0 px-3 text-sm" aria-label={`Começar passo a passo: ${r.title.toLowerCase()}`} onClick={() => setGuide(k)}>
-                    Começar passo a passo
+                  <Button className="mr-4 shrink-0 px-3 text-sm" aria-label={`Começar passo a passo: ${r.title.toLowerCase()}`} onClick={() => setGuide(k)}>
+                    ▶ Começar
                   </Button>
                 }
               />

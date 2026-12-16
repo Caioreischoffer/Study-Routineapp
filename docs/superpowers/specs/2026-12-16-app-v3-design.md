@@ -1,6 +1,6 @@
 # Plano 2027 v3: design
 
-Date: 2026-12-16 · Status: draft for approval
+Date: 2026-12-16 · Status: approved (2026-12-16)
 
 ## 1. Intent
 
@@ -62,6 +62,16 @@ Bottom tab bar on the phone (thumb reach), top tabs on desktop:
 `Rotina · Estudos · Treino · Alimentação · Revisão · Plano`
 
 Badges: Revisão shows due-card count; Rotina shows the next block's time.
+
+### 5.1b Flexible day (decided 2026-12-16)
+
+The routine is never fixed. There is a **default day per weekday**, and **any single day can be changed** without touching the defaults.
+
+- Default times (starting values, editable in Configurações): wake 06:30 · mobility (15 min) 07:00 · breakfast 07:45 · study 08:30–12:00 · morning snack 10:15 · lunch 12:30 · pre-workout snack 14:45 · training 15:30 · dinner 19:00 · evening snack 21:00 · wind-down 21:15 · evening mobility (10 min) 21:45 · lights out 22:30.
+- **Day variants** (one tap on the Rotina screen, "Mudar o dia"): *Treino de manhã* (training moves to the morning, study moves to the afternoon), *Sem treino*, *Dia livre* (no study), *Personalizado* (edit any block's time).
+- **Anchored blocks:** meals and snacks are tied to what they serve: pre-workout snack = training start − 45 min, post-training meal follows training, so moving training moves them too. Free blocks keep their time unless edited.
+- Any block can be moved for **today only** (drag or edit time); a "voltar ao padrão" button undoes it.
+- Notifications, the timeline and "Agora" always use **that day's effective schedule** (default + variant + today's edits), computed by one pure function (`lib/schedule`), tested.
 
 ### 5.2 Rotina (home, today)
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Plano de estudos v2</title>
+<title>Plano de estudos 2027</title>
 <meta name="claude:search" content="Aplicativo de estudos em português com barra de navegação no topo e telas Hoje, Semana, Revisão, Cursos e Plano. A tela Hoje abre com quatro indicadores, a próxima aula, um timer de foco e hábitos; status aparecem como etiquetas coloridas suaves com texto. Tem revisão espaçada com cartões, cursos com aulas para marcar e um roteiro até o estágio em IA. Visual de painel administrativo limpo, azul índigo sobre cinza frio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,8 +14,8 @@
 --p50:#eef0fd;--p100:#dfe3fb;--p200:#c3cbf7;--p300:#9eabf1;--p400:#7486ea;--p500:#5266e0;--p600:#3f50c9;--p700:#3441a3;--p800:#2d3884;--p900:#29326a;
 --g50:#f8f9fb;--g100:#f1f3f7;--g200:#e3e7ee;--g300:#cdd3de;--g400:#9aa3b5;--g500:#6b7489;--g600:#525a6d;--g700:#3e4556;--g800:#262b38;--g900:#161a24;
 --bg:light-dark(var(--g100),#10131b);--sf:light-dark(#fff,#181c26);--sf2:light-dark(var(--g50),#1f2431);
---ln:light-dark(var(--g200),#2a3040);--ink:light-dark(var(--g900),#e8ebf2);--ink2:light-dark(var(--g600),#a6aec0);--ink3:light-dark(var(--g500),#8790a4);
---pri:light-dark(var(--p500),var(--p400));--pri-h:light-dark(var(--p600),var(--p300));--pri-ink:#fff;
+--ln:light-dark(var(--g200),#2a3040);--ln-in:light-dark(#858ea2,#646d82);--ink:light-dark(var(--g900),#e8ebf2);--ink2:light-dark(var(--g600),#a6aec0);--ink3:light-dark(#5f687c,#8790a4);
+--pri:light-dark(var(--p500),var(--p400));--pri-h:light-dark(var(--p600),var(--p300));--pri-ink:#fff;--pri-btn:var(--p500);--pri-btn-h:var(--p600);--ck:#1f8a4c;
 --pri-bg:light-dark(var(--p50),#20264a);--pri-tx:light-dark(var(--p700),#b3beff);
 --ok-bg:light-dark(#e3f5ea,#153526);--ok-tx:light-dark(#17663a,#86dba9);--ok:light-dark(#1f8a4c,#4cc283);
 --wn-bg:light-dark(#fdf1d8,#3a2c0f);--wn-tx:light-dark(#7d5200,#f3c56b);
@@ -31,10 +31,10 @@ p{margin:0}a{color:var(--pri)}
 button,select,input,textarea{font:inherit;color:inherit}
 button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ln);background:var(--sf);cursor:pointer;font-weight:600;font-size:16px}
 button:hover{background:var(--sf2)}
-button.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
-button.pri:hover{background:var(--pri-h);border-color:var(--pri-h)}
+button.pri{background:var(--pri-btn);border-color:var(--pri-btn);color:var(--pri-ink)}
+button.pri:hover{background:var(--pri-btn-h);border-color:var(--pri-btn-h)}
 button.dang{background:var(--dg);border-color:var(--dg);color:#fff}
-input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);width:100%}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--ln-in);border-radius:8px;background:var(--sf);width:100%}
 textarea{min-height:120px;resize:vertical}
 :focus-visible{outline:3px solid var(--p300);outline-offset:2px}
 .mut{color:var(--ink2)}.sm{font-size:16px}.xs{font-size:14px;color:var(--ink3)}
@@ -44,7 +44,7 @@ textarea{min-height:120px;resize:vertical}
 header.top{position:sticky;top:0;z-index:20;background:var(--sf);border-bottom:1px solid var(--ln)}
 .tb{max-width:1180px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:24px;min-height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;white-space:nowrap}
-.brand i{width:28px;height:28px;border-radius:8px;background:var(--pri);display:grid;place-content:center;color:#fff;font-style:normal;font-size:15px}
+.brand i{width:28px;height:28px;border-radius:8px;background:var(--pri-btn);display:grid;place-content:center;color:#fff;font-style:normal;font-size:15px}
 nav.tabs{display:flex;gap:4px;overflow-x:auto;align-self:stretch}
 nav.tabs a{display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--ink2);text-decoration:none;font-weight:600;font-size:16px;border-bottom:2px solid transparent;white-space:nowrap;min-height:44px}
 nav.tabs a:hover{color:var(--ink)}
@@ -57,7 +57,7 @@ nav.tabs a[aria-current=page]{color:var(--pri);border-bottom-color:var(--pri)}
 main{max-width:1180px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left,0px)) 80px}
 .view{display:none}.view.on{display:block}
 .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:22px}
-.kick{font-size:14px;font-weight:600;color:var(--pri);margin-bottom:8px;display:block}
+.kick{font-size:14px;font-weight:600;color:var(--pri-tx);margin-bottom:8px;display:block}
 .ph p.mut{margin-top:6px}
 .card{background:var(--sf);border:1px solid var(--ln);border-radius:10px}
 .card>.hd{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--ln)}
@@ -80,7 +80,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-le
 .bar.ok i{background:var(--ok)}
 
 /* pills: soft tone + text, never color alone */
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap;background:var(--nu-bg);color:var(--nu-tx)}
+.pill{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap;background:var(--nu-bg);color:var(--nu-tx)}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .pill.ok{background:var(--ok-bg);color:var(--ok-tx)}
 .pill.wn{background:var(--wn-bg);color:var(--wn-tx)}
@@ -99,10 +99,10 @@ ul.tasks li:first-child{border-top:0}
 ul.tasks label{display:flex;gap:12px;align-items:center;flex:1;cursor:pointer}
 ul.tasks .t{display:block;font-weight:600}
 ul.tasks .done .t{color:var(--ink3)}
-.x{min-height:36px;min-width:36px;padding:0;border:0;background:none;color:var(--ink3);font-size:20px;line-height:1}
+.x{min-height:44px;min-width:44px;flex:none;padding:0;border:0;background:none;color:var(--ink3);font-size:20px;line-height:1}
 .x:hover{background:var(--dg-bg);color:var(--dg-tx)}
-input.ck{appearance:none;-webkit-appearance:none;width:24px;height:24px;min-height:24px;padding:0;border:2px solid var(--g400);border-radius:6px;flex:none;cursor:pointer;display:grid;place-content:center;background:var(--sf)}
-input.ck:checked{background:var(--ok);border-color:var(--ok)}
+input.ck{appearance:none;-webkit-appearance:none;width:24px;height:24px;min-height:24px;padding:0;border:2px solid var(--ln-in);border-radius:6px;flex:none;cursor:pointer;display:grid;place-content:center;background:var(--sf)}
+input.ck:checked{background:var(--ck);border-color:var(--ck)}
 input.ck:checked::after{content:"";width:11px;height:6px;border:2.5px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
 form.add{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;gap:8px;padding:12px 18px;border-top:1px solid var(--ln)}
 form.add button{padding:0}
@@ -114,12 +114,12 @@ form.add button{padding:0}
 .habits button::before{content:"";width:16px;height:16px;border-radius:4px;border:2px solid var(--g400);flex:none}
 .habits button[aria-pressed=true]{background:var(--ok-bg);border-color:transparent;color:var(--ok-tx)}
 .habits button[aria-pressed=true]::before{background:var(--ok);border-color:var(--ok)}
-.habits.mini button{min-height:40px;font-size:14px;padding:0 8px}
+.habits.mini button{min-height:44px;font-size:14px;padding:0 8px}
 
 /* timer */
 .tm{font-size:clamp(46px,6vw,58px);font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0 16px}
 .seg{display:inline-flex;background:var(--sf2);border:1px solid var(--ln);border-radius:8px;padding:3px;gap:2px;flex-wrap:wrap}
-.seg button{border:0;background:none;min-height:40px;padding:0 14px;color:var(--ink2);border-radius:6px;font-size:15px}
+.seg button{border:0;background:none;min-height:44px;padding:0 14px;color:var(--ink2);border-radius:6px;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--sf);color:var(--pri);box-shadow:0 0 0 1px var(--ln)}
 
 /* week table */
@@ -144,7 +144,7 @@ details.crs>summary{list-style:none;display:grid;grid-template-columns:minmax(0,
 details.crs>summary::-webkit-details-marker{display:none}
 details.crs[open]>summary{background:var(--sf2)}
 details.crs .in{padding:18px;border-top:1px solid var(--ln);display:grid;gap:16px}
-.pr{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:15px;font-weight:700}
+.prg{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:15px;font-weight:700}
 .stc{justify-self:end}
 @media(max-width:700px){details.crs>summary{grid-template-columns:minmax(0,1fr) auto}details.crs>summary .nxt{grid-column:1/-1}}
 ul.ls{list-style:none;margin:0;padding:0;columns:2 260px;column-gap:24px}
@@ -181,7 +181,7 @@ ul.ls label{display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointe
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
 .cmd{display:flex;align-items:center;gap:8px;background:var(--sf2);border:1px solid var(--ln);border-radius:8px;padding:4px 4px 4px 12px;margin-top:12px}
 .cmd code{flex:1;font-size:15px;overflow-wrap:anywhere}
-.cmd button{min-height:38px;padding:0 12px;font-size:14px}
+.cmd button{min-height:44px;padding:0 12px;font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .pp{display:none}.pp.on{display:block}
 
@@ -196,10 +196,15 @@ dialog.warn form{border-top:4px solid var(--dg);border-radius:12px}
 .offdays label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:500;color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;display:grid;gap:8px;width:min(440px,92vw)}
 .tst{background:var(--g900);color:#fff;border-radius:10px;padding:12px 16px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;gap:10px;align-items:center}
-.tst.err{background:var(--dg);}
+.tst.err{background:#b3242b;color:#fff}
 :root[data-theme=dark] .tst:not(.err){background:#e8ebf2;color:#161a24}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tst:not(.err){background:#e8ebf2;color:#161a24}}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+h1[tabindex]:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;padding:0}
+.file:focus-within{outline:3px solid var(--p300);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -219,7 +224,7 @@ dialog.warn form{border-top:4px solid var(--dg);border-radius:12px}
  <div id="sunday"></div>
  <div class="kpis">
   <div class="card kpi"><span class="xs">Progresso do dia</span><div class="v" id="k-pct">0%</div><div class="bar ok"><i id="k-bar" style="width:0"></i></div></div>
-  <div class="card kpi"><span class="xs">Minutos estudados</span><div class="v" id="k-min">0</div><span class="xs" id="k-min2">de 0 planejados</span></div>
+  <div class="card kpi"><span class="xs">Minutos concluídos</span><div class="v" id="k-min">0</div><span class="xs" id="k-min2">de 0 planejados</span></div>
   <div class="card kpi"><span class="xs">Cartões para hoje</span><div class="v" id="k-due">0</div><span class="xs" id="k-due2"></span></div>
   <div class="card kpi"><span class="xs">Semana</span><div class="v" id="k-wk">0%</div><div class="bar"><i id="k-wkb" style="width:0"></i></div></div>
  </div>
@@ -230,7 +235,7 @@ dialog.warn form{border-top:4px solid var(--dg);border-radius:12px}
   </div>
   <div class="stack">
    <div class="card"><div class="hd"><h2 id="tm-l">Foco</h2></div><div class="bd">
-    <div class="tm" id="tm-t" aria-live="polite">50:00</div>
+    <div class="tm" id="tm-t" role="timer" aria-labelledby="tm-l">50:00</div>
     <div class="row"><button class="pri" id="tm-go">Iniciar</button><button id="tm-rs">Zerar</button></div>
     <div class="seg" style="margin-top:14px" role="group" aria-label="Duração"><button data-min="25" aria-pressed="false">25 min</button><button data-min="50" aria-pressed="true">50 min</button><button data-min="10" aria-pressed="false">Pausa 10</button></div>
    </div></div>
@@ -260,14 +265,15 @@ dialog.warn form{border-top:4px solid var(--dg);border-radius:12px}
 
 <section class="view" id="cursos">
  <div class="ph"><div><span class="kick">Cursos</span><h1>Seus cursos</h1><p class="mut">No máximo 2 ativos + faculdade. Abra um curso para marcar aulas ou colar a lista dele.</p></div>
-  <div class="seg" role="group" aria-label="Filtro" id="cf"><button data-cf="agora" aria-pressed="true">Agora</button><button data-cf="depois" aria-pressed="false">Depois</button><button data-cf="todos" aria-pressed="false">Todos</button></div></div>
+  <div class="row"><div class="seg" role="group" aria-label="Filtro" id="cf"><button data-cf="agora" aria-pressed="true">Agora</button><button data-cf="depois" aria-pressed="false">Depois</button><button data-cf="todos" aria-pressed="false">Todos</button></div><button class="pri" id="crs-new">Novo curso</button></div></div>
  <p class="pill wn plain" id="c-warn" style="margin-bottom:12px;display:none"></p>
+ <div class="sun" id="c-seed" style="display:none"><span id="c-seed-t"></span><button class="pri" id="c-seed-go">Adicionar cursos do plano</button></div>
  <div class="card"><div class="dh" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) 170px"><span>Curso</span><span>Progresso e próxima aula</span><span style="text-align:right">Status</span></div><div id="courses"></div></div>
 </section>
 
 <section class="view" id="plano">
  <div class="ph"><div><span class="kick">Plano 2027</span><h1>Estágio ou vaga júnior com IA</h1><p class="mut">Como engenheiro de IA ou Forward Deployed Engineer.</p></div>
-  <div class="seg" role="group" aria-label="Seção do plano" id="pv"><button data-pv="roteiro" aria-pressed="true">Roteiro</button><button data-pv="rotina" aria-pressed="false">Rotina</button><button data-pv="corpo" aria-pressed="false">Corpo</button><button data-pv="dinheiro" aria-pressed="false">Dinheiro</button><button data-pv="skills" aria-pressed="false">Skills</button></div></div>
+  <div class="seg" role="group" aria-label="Seção do plano" id="pv"><button data-pv="roteiro" aria-pressed="true">Roteiro</button><button data-pv="rotina" aria-pressed="false">Rotina</button><button data-pv="corpo" aria-pressed="false">Corpo</button><button data-pv="dinheiro" aria-pressed="false">Dinheiro</button><button data-pv="skills" aria-pressed="false">Skills</button><button data-pv="dados" aria-pressed="false">Backup</button></div></div>
  <div class="pp on" data-pp="roteiro"><div class="steps" id="steps"></div></div>
  <div class="pp" data-pp="rotina">
   <div class="card"><div class="hd"><h2>Um dia de estudo: 3 horas</h2></div><div class="bd"><div class="dayplan" id="dayplan"></div><ul class="legend" id="legend"></ul></div></div>
@@ -294,13 +300,17 @@ dialog.warn form{border-top:4px solid var(--dg);border-radius:12px}
   <div class="cols" id="skill-list"></div>
   <p class="xs" style="margin-top:14px;max-width:75ch">A revisão deste app usa um agendador simples, parecido com o do Anki clássico. O /spaced-repetition usa FSRS. Use um dos dois por conceito.</p>
  </div>
+ <div class="pp" data-pp="dados"><div class="cols">
+  <div class="card"><div class="hd"><h2>Exportar seus dados</h2></div><div class="bd"><p class="mut">Baixa um arquivo com semanas, cartões, cursos e configurações. Guarde uma cópia toda semana, principalmente se usa o app fora do Claude: limpar os dados do navegador apaga tudo.</p><div class="row" style="margin-top:14px"><button class="pri" id="bk-exp">Baixar backup</button></div><p class="xs" id="bk-src" style="margin-top:10px"></p></div></div>
+  <div class="card"><div class="hd"><h2>Restaurar um backup</h2></div><div class="bd"><p class="mut">Substitui os cartões, cursos e configurações atuais pelos do arquivo. Semanas do arquivo substituem as semanas com a mesma data.</p><div class="row" style="margin-top:14px"><label class="file" style="display:inline-flex"><span class="sr">Escolher arquivo de backup</span><input type="file" id="bk-imp" accept="application/json,.json"><span aria-hidden="true" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--ln);border-radius:8px;font-weight:600;background:var(--sf)">Escolher arquivo…</span></label></div></div></div>
+ </div></div>
 </section>
 </main>
 
 <div id="toast" aria-live="polite"></div>
 
-<dialog id="plan"><form id="plan-form">
- <h2>Planejar a próxima semana</h2><p class="mut sm" id="plan-sum"></p>
+<dialog id="plan" aria-labelledby="plan-h"><form id="plan-form">
+ <h2 id="plan-h">Planejar a próxima semana</h2><p class="mut sm" id="plan-sum"></p>
  <label class="fld">O que deu certo nesta semana?<textarea id="p-win"></textarea></label>
  <label class="fld">O que travou e o que muda?<textarea id="p-block"></textarea></label>
  <label class="fld">Foco da próxima semana<input id="p-focus" placeholder="Ex.: terminar a aula 2 do CS50P"></label>
@@ -308,8 +318,8 @@ dialog.warn form{border-top:4px solid var(--dg);border-radius:12px}
  <div class="right"><button type="button" id="plan-cancel">Cancelar</button><button class="pri">Criar próxima semana</button></div>
 </form></dialog>
 
-<dialog id="cdlg"><form id="card-form">
- <h2>Novo cartão</h2>
+<dialog id="cdlg" aria-labelledby="cdlg-h"><form id="card-form">
+ <h2 id="cdlg-h">Novo cartão</h2>
  <label class="fld">Conceito<input id="c-con" required placeholder="Ex.: list comprehension"></label>
  <label class="fld">Tópico ou curso<input id="c-top" list="topics" placeholder="Ex.: CS50P"></label><datalist id="topics"></datalist>
  <label class="fld">Pontos principais, um por linha<textarea id="c-pts" required placeholder="Ex.: cria uma lista a partir de outra numa linha&#10;[expr for x in lista if cond]"></textarea></label>
@@ -317,7 +327,16 @@ dialog.warn form{border-top:4px solid var(--dg);border-radius:12px}
  <div class="right"><button type="button" id="c-cancel">Cancelar</button><button class="pri">Adicionar</button></div>
 </form></dialog>
 
-<dialog id="del" class="warn"><form id="del-form">
+<dialog id="crsdlg" aria-labelledby="crsdlg-h"><form id="crs-form">
+ <h2 id="crsdlg-h">Novo curso</h2>
+ <label class="fld">Nome<input id="n-name" required placeholder="Ex.: CS50P — Introdução a Python"></label>
+ <div class="ctl"><label>Plataforma<input id="n-plat" placeholder="Ex.: edX, Udemy, Alura"></label>
+ <label>Status<select id="n-st"></select></label></div>
+ <label class="fld">Aulas, uma por linha (opcional)<textarea id="n-aulas" placeholder="Pode colar a lista do curso aqui"></textarea></label>
+ <div class="right"><button type="button" id="n-cancel">Cancelar</button><button class="pri">Criar curso</button></div>
+</form></dialog>
+
+<dialog id="del" class="warn" aria-labelledby="del-t" aria-describedby="del-d"><form id="del-form">
  <h2 id="del-t">Apagar?</h2><p class="mut" id="del-d"></p>
  <div class="right"><button type="button" id="del-no">Cancelar</button><button class="dang" id="del-yes">Apagar</button></div>
 </form></dialog>
@@ -394,6 +413,14 @@ function tpl(uni){
 }
 const STS=['ativo','apoio','recesso','estacionado','concluído'];
 const STP={ativo:['pr','Ativo'],apoio:['','Apoio'],recesso:['wn','Pausado (recesso)'],estacionado:['','Estacionado'],'concluído':['ok','Concluído']};
+/* courses the weekly template links tasks to (task.c === course id) */
+const SEED=[
+ {id:'cs50p',name:'CS50P — Introdução a Python',plat:'Harvard (edX)',st:'ativo',o:1},
+ {id:'aws-aip',name:'AWS AI Practitioner',plat:'Udemy',st:'ativo',o:2},
+ {id:'rds-web',name:'Rei dos Sites — HTML, CSS e JS',plat:'Rei dos Sites',st:'apoio',o:3},
+ {id:'ms-prof',name:'Soft skills — Microlins',plat:'Microlins',st:'apoio',o:4}];
+const missingSeed=()=>SEED.filter(s=>!courses.some(c=>c.id===s.id));
+const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
 const PHASES=[
  {end:'2027-02-28',when:'dez 2026 – fev 2027',t:'Base: Python, IA e hábito',i:['CS50P quase no fim (o curso encerra em 30/06/2027)','AWS AI Practitioner terminado e prova marcada','Git e GitHub todo dia, com commits pequenos','Portfólio pessoal animado no ar (Rei dos Sites aos sábados)','30 cartões de revisão ativos']},
  {end:'2027-05-31',when:'mar – mai 2027',t:'Construir com IA',i:['Alura: formação de IA com LLMs no lugar do AWS AI Practitioner','APIs de modelos de linguagem: prompts, saída estruturada, ferramentas','RAG e agentes (Rei dos Sites: IA e OpenClaw)','FastAPI e SQL básico','Projeto: assistente que responde sobre os documentos de um negócio']},
@@ -413,14 +440,16 @@ const SKILLS=[
 let db=null,settings={uni:false},cards=[],courses=[],weeks={},curId=iso(monday(today())),rv={i:0,step:0,ans:''},cf='agora',openDays=new Set(),openC=new Set(),cq='';
 const todayId=()=>iso(monday(today()));
 const LS='plano27v2:';
+/* while the account database is still connecting, writes go to the browser and are remembered here so they can be sent once it connects */
+let dbWaiting=false;const pend=new Set();
 const store={
  async get(p){if(db){const s=await db.doc(p).get();return s.exists?s.data():null}try{return JSON.parse(localStorage.getItem(LS+p))}catch(e){return null}},
- async set(p,d){if(db)return db.doc(p).set(d);try{localStorage.setItem(LS+p,JSON.stringify(d))}catch(e){}},
- async del(p){if(db)return db.doc(p).delete();try{localStorage.removeItem(LS+p)}catch(e){}},
+ async set(p,d){if(db)return db.doc(p).set(d);if(dbWaiting)pend.add(p);try{localStorage.setItem(LS+p,JSON.stringify(d))}catch(e){throw new Error('o armazenamento do navegador está cheio ou bloqueado')}},
+ async del(p){if(db)return db.doc(p).delete();if(dbWaiting)pend.add(p);try{localStorage.removeItem(LS+p)}catch(e){}},
  async list(c){if(db){const s=await db.collection(c).get();return s.docs.map(x=>({...x.data(),id:x.data().id||x.id}))}
   const out=[],pre=LS+c+'/';try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(pre))out.push({...JSON.parse(localStorage.getItem(k)),id:k.slice(pre.length)})}}catch(e){}return out}
 };
-function toast(msg,err){const t=document.createElement('div');t.className='tst'+(err?' err':'');t.textContent=msg;$('#toast').append(t);setTimeout(()=>t.remove(),err?7000:3000)}
+function toast(msg,err){const t=document.createElement('div');t.className='tst'+(err?' err':'');if(err)t.setAttribute('role','alert');t.textContent=msg;$('#toast').append(t);setTimeout(()=>t.remove(),err?7000:3000)}
 const q={};
 function save(p,d){const c=JSON.parse(JSON.stringify(d,(k,v)=>k[0]==='_'?undefined:v));q[p]=(q[p]||Promise.resolve()).then(()=>store.set(p,c)).catch(e=>toast('Não consegui salvar: '+e.message,1));}
 
@@ -490,14 +519,14 @@ function rToday(){
 function rWeek(){
  const w=weeks[curId];if(!w)return;const mon=parse(curId),t=iso(today());
  $('#wk-label').textContent=short(mon)+' – '+short(add(mon,6))+' de '+add(mon,6).getFullYear();
- $('#w-note').textContent=w.planned?(w.focus?'Foco: '+w.focus:'Semana planejada.'):'Modelo sugerido. Edite ou marque algo e ela fica salva.';
+ $('#w-note').textContent=w.planned?(w.focus?'Foco: '+w.focus:'Semana planejada.'):curId<todayId()?'Nada foi registrado nesta semana. Abaixo está só o modelo, não o que aconteceu.':'Modelo sugerido. Edite ou marque algo e ela fica salva.';
  $('#set-uni').checked=!!settings.uni;
  $('#days').innerHTML=w.days.map((d,i)=>{
   const day=add(mon,i),isT=iso(day)===t,s=sum(d.tasks),p=s.tot?Math.round(s.done/s.tot*100):0,key=w.id+i,open=openDays.has(key);
   return `<details class="day${isT?' today':''}" data-k="${key}"${open?' open':''}><summary>
    <span><b>${DIAS[i]}</b><span class="xs" style="display:block">${short(day)}</span></span>
    <span class="c2">${esc(d.f)}</span>
-   <span class="c3 pr" style="grid-template-columns:minmax(0,1fr) 42px"><span class="bar ok"><i style="width:${p}%"></i></span><span>${p}%</span></span>
+   <span class="c3 prg" style="grid-template-columns:minmax(0,1fr) 42px"><span class="bar ok"><i style="width:${p}%"></i></span><span>${p}%</span></span>
    <span>${dayPill(d)}</span></summary>
    <div class="in"><ul class="tasks">${d.tasks.map((x,j)=>taskLi(w,i,x,j)).join('')||'<li class="empty">Dia livre.</li>'}</ul>${addForm(w,i)}<div style="padding:12px 18px;border-top:1px solid var(--ln)">${lifeBtns(w,i,true)}</div></div></details>`}).join('');
 }
@@ -535,12 +564,14 @@ function cNext(c){for(const k of ['aulas','prat']){const n=(c[k]||[]).find(x=>!x
 function rCourses(){
  const act=courses.filter(c=>c.st==='ativo').length,wn=$('#c-warn');
  wn.textContent=act>2?'Você tem '+act+' cursos ativos. Passe algum para apoio ou estacionado.':'';wn.style.display=act>2?'inline-flex':'none';
+ const ms=missingSeed();$('#c-seed').style.display=ms.length?'flex':'none';
+ $('#c-seed-t').textContent=ms.length?'As tarefas da semana usam '+ms.length+' curso'+(ms.length>1?'s':'')+' que ainda não existe'+(ms.length>1?'m':'')+' aqui: '+ms.map(s=>s.name.split(' —')[0]).join(', ')+'.':'';
  const ok=c=>cf==='todos'||(cf==='agora'?['ativo','apoio','recesso'].includes(c.st):['estacionado','concluído'].includes(c.st));
  const s=courses.filter(ok).sort((a,b)=>STS.indexOf(a.st)-STS.indexOf(b.st)||(a.o||0)-(b.o||0));
  $('#courses').innerHTML=s.map(c=>{const id=esc(c.id),p=cProg(c),has=['aulas','prat'].filter(k=>c[k]&&c[k].length),sp=STP[c.st]||['',c.st];
   return `<details class="crs" data-c="${id}"${openC.has(c.id)?' open':''}><summary>
   <span><b>${esc(c.name)}</b><span class="xs" style="display:block">${esc(c.plat)}</span></span>
-  <span class="nxt"><span class="pr"><span class="bar"><i style="width:${p}%"></i></span><span>${p}%</span></span><span class="xs" style="display:block;margin-top:4px">${has.length?'Próxima: ':''}${esc(cNext(c))}</span></span>
+  <span class="nxt"><span class="prg"><span class="bar"><i style="width:${p}%"></i></span><span>${p}%</span></span><span class="xs" style="display:block;margin-top:4px">${has.length?'Próxima: ':''}${esc(cNext(c))}</span></span>
   <span class="stc"><span class="pill ${sp[0]}">${esc(sp[1])}</span></span></summary>
   <div class="in">
    <div class="ctl">
@@ -552,7 +583,8 @@ function rCourses(){
    <details><summary style="cursor:pointer;min-height:40px;color:var(--pri);font-weight:600">${has.length?'Editar listas de aulas':'Colar a lista de aulas deste curso'}</summary>
     <div class="ctl" style="margin-top:10px"><label>Aulas, uma por linha<textarea id="ta-${id}-aulas">${esc((c.aulas||[]).map(x=>x.t).join('\n'))}</textarea></label><label>Exercícios, um por linha (opcional)<textarea id="ta-${id}-prat">${esc((c.prat||[]).map(x=>x.t).join('\n'))}</textarea></label></div>
     <div class="right" style="margin-top:10px"><button data-savels="${id}">Salvar listas</button></div></details>
-  </div></details>`}).join('')||'<p class="empty">Nenhum curso aqui.</p>';
+   <div class="right"><button data-crsdel="${id}">Apagar curso</button></div>
+  </div></details>`}).join('')||`<p class="empty">${courses.length?'Nenhum curso neste filtro.':'Nenhum curso ainda. Use “Novo curso” ou adicione os cursos do plano.'}</p>`;
 }
 function rStatic(){
  const tot=DAY.reduce((a,x)=>a+x[0],0);
@@ -578,7 +610,7 @@ async function go(id){curId=id;try{await getWeek(id);assign(weeks[id]);rWeek()}c
 
 /* confirm dialog for destructive actions */
 const dd=$('#del');let onDel=null;
-function confirmDel(title,desc,fn){$('#del-t').textContent=title;$('#del-d').textContent=desc;onDel=fn;try{dd.showModal()}catch(e){dd.setAttribute('open','')}$('#del-no').focus()}
+function confirmDel(title,desc,fn,yes){$('#del-t').textContent=title;$('#del-d').textContent=desc;$('#del-yes').textContent=yes||'Apagar';onDel=fn;try{dd.showModal()}catch(e){dd.setAttribute('open','')}$('#del-no').focus()}
 $('#del-no').onclick=()=>dd.close();
 $('#del-form').addEventListener('submit',e=>{e.preventDefault();dd.close();if(onDel)onDel();onDel=null});
 
@@ -624,8 +656,50 @@ document.addEventListener('click',async e=>{
  const cp=e.target.closest('[data-copy]');if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy);cp.textContent='Copiado'}catch(err){toast('Não consegui copiar. Selecione o texto e copie.',1)}setTimeout(()=>cp.textContent='Copiar',1800);return}
  const f=e.target.closest('[data-cf]');if(f){cf=f.dataset.cf;$$('#cf button').forEach(b=>b.setAttribute('aria-pressed',b===f));rCourses();return}
  const pv=e.target.closest('[data-pv]');if(pv){$$('#pv button').forEach(b=>b.setAttribute('aria-pressed',b===pv));$$('.pp').forEach(p=>p.classList.toggle('on',p.dataset.pp===pv.dataset.pv));return}
+ const cd=e.target.closest('[data-crsdel]');if(cd){const c=courses.find(x=>x.id===cd.dataset.crsdel);if(!c)return;
+  confirmDel('Apagar curso?','“'+c.name+'” e as listas de aulas dele serão apagados. Tarefas da semana ligadas a ele voltam ao texto genérico. Isso não pode ser desfeito.',()=>{
+   courses=courses.filter(x=>x.id!==c.id);openC.delete(c.id);q['courses/'+c.id]=(q['courses/'+c.id]||Promise.resolve()).then(()=>store.del('courses/'+c.id)).catch(err=>toast('Não consegui apagar: '+err.message,1));renderAll();toast('Curso apagado.')});return}
  if(e.target.closest('#sun-go'))openPlan();
 });
+
+/* courses: create and add the plan's starter courses */
+const crsdlg=$('#crsdlg');
+$('#n-st').innerHTML=STS.map(x=>`<option value="${x}">${STP[x][1]}</option>`).join('');
+$('#crs-new').onclick=()=>{$('#crs-form').reset();$('#n-st').value=courses.filter(c=>c.st==='ativo').length>=2?'apoio':'ativo';try{crsdlg.showModal()}catch(e){crsdlg.setAttribute('open','')}$('#n-name').focus()};
+$('#n-cancel').onclick=()=>crsdlg.close();
+$('#crs-form').addEventListener('submit',e=>{
+ e.preventDefault();const name=$('#n-name').value.trim();if(!name)return;
+ const slug=name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'curso';
+ const c={id:slug+'-'+Math.random().toString(36).slice(2,6),name,plat:$('#n-plat').value.trim(),st:$('#n-st').value,o:courses.length+1,aulas:lines($('#n-aulas').value).map(t=>({t,done:false})),prat:[]};
+ courses.push(c);save('courses/'+c.id,c);openC.add(c.id);crsdlg.close();
+ if(cf==='depois'&&!['estacionado','concluído'].includes(c.st)){cf='agora';$$('#cf button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cf==='agora'))}
+ renderAll();toast('Curso “'+name+'” criado.');
+});
+$('#c-seed-go').onclick=()=>{const ms=missingSeed();ms.forEach(s=>{const c={...s,aulas:[],prat:[]};courses.push(c);save('courses/'+c.id,c)});renderAll();toast(ms.length+' curso'+(ms.length>1?'s':'')+' adicionado'+(ms.length>1?'s':'')+'. Abra cada um para colar a lista de aulas.')};
+
+/* backup: export everything to a JSON file, restore from one */
+const strip=o=>JSON.parse(JSON.stringify(o,(k,v)=>k[0]==='_'?undefined:v));
+async function flush(){await Promise.all(Object.values(q))}
+$('#bk-exp').onclick=async()=>{
+ try{await flush();const ws=await store.list('weeks');
+  const data={app:'plano27',version:1,exported:new Date().toISOString(),settings,cards:strip(cards),courses:strip(courses),weeks:strip(ws)};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='plano-estudos-backup-'+iso(today())+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  toast('Backup baixado: '+cards.length+' cartões, '+courses.length+' cursos, '+ws.length+' semanas.');
+ }catch(err){toast('Não consegui gerar o backup: '+err.message,1)}
+};
+$('#bk-imp').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;let data;
+ try{data=JSON.parse(await f.text());if(data.app!=='plano27'||!Array.isArray(data.cards)||!Array.isArray(data.courses)||!Array.isArray(data.weeks))throw new Error('este arquivo não é um backup deste app')}
+ catch(err){toast('Não consegui ler o arquivo: '+err.message,1);return}
+ confirmDel('Restaurar este backup?','O arquivo de '+String(data.exported||'').slice(0,10)+' tem '+data.cards.length+' cartões, '+data.courses.length+' cursos e '+data.weeks.length+' semanas. Seus cartões, cursos e configurações atuais serão substituídos. Isso não pode ser desfeito.',async()=>{
+  try{await flush();
+   const kc=new Set(data.cards.map(x=>x.id)),ko=new Set(data.courses.map(x=>x.id));
+   const ops=[...cards.filter(c=>!kc.has(c.id)).map(c=>store.del('cards/'+c.id)),...courses.filter(c=>!ko.has(c.id)).map(c=>store.del('courses/'+c.id)),
+    ...data.cards.map(c=>store.set('cards/'+c.id,c)),...data.courses.map(c=>store.set('courses/'+c.id,c)),...data.weeks.filter(w=>w&&w.id).map(w=>store.set('weeks/'+w.id,w)),store.set('settings/main',data.settings||{uni:false})];
+   await Promise.all(ops);await load();toast('Backup restaurado.');
+  }catch(err){toast('A restauração parou no meio: '+err.message+'. Tente de novo com o mesmo arquivo.',1)}
+ },'Substituir');
+};
 $('#wk-prev').onclick=()=>go(iso(add(parse(curId),-7)));
 $('#wk-next').onclick=()=>go(iso(add(parse(curId),7)));
 $('#wk-today').onclick=()=>go(todayId());
@@ -675,7 +749,7 @@ $('#c-table').addEventListener('click',e=>{
 
 const tm={len:3000,left:3000,end:0,id:null,label:'Foco'};let actx=null;
 function rT(){const s=Math.max(0,tm.left);$('#tm-t').textContent=pad(Math.floor(s/60))+':'+pad(s%60);$('#tm-go').textContent=tm.id?'Pausar':(tm.left<tm.len&&tm.left>0?'Continuar':'Iniciar');$('#tm-l').textContent=tm.label;
- $$('[data-min]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.min*60===tm.len));document.title=tm.id?$('#tm-t').textContent+' · '+tm.label:'Plano de estudos v2'}
+ $$('[data-min]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.min*60===tm.len));document.title=tm.id?$('#tm-t').textContent+' · '+tm.label:'Plano de estudos 2027'}
 function setT(min,label){stopT();tm.len=tm.left=min*60;tm.label=label;rT()}
 function stopT(){if(tm.id){clearInterval(tm.id);tm.id=null}}
 function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=660;g.gain.value=.08;o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.5)}catch(e){}}
@@ -689,10 +763,12 @@ $('#tm-rs').onclick=()=>{stopT();tm.left=tm.len;rT()};
 $$('[data-min]').forEach(b=>b.onclick=()=>setT(+b.dataset.min,+b.dataset.min===10?'Pausa':'Foco'));
 
 const VIEWS=['hoje','semana','revisao','cursos','plano'];
-function show(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'hoje';
+function show(e){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'hoje';
  $$('.view').forEach(s=>s.classList.toggle('on',s.id===v));
  $$('nav.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- window.scrollTo(0,0)}
+ window.scrollTo(0,0);
+ /* on a tab change, move keyboard and screen reader focus to the new page's title */
+ if(e){const t=$('#'+v+' h1');if(t){t.setAttribute('tabindex','-1');t.focus({preventScroll:true})}}}
 addEventListener('hashchange',show);
 
 rStatic();show();rT();
@@ -700,7 +776,14 @@ rStatic();show();rT();
  if(window.claude&&window.claude.use){
   const r=await Promise.race([window.claude.use('db').catch(()=>null),new Promise(res=>setTimeout(()=>res('wait'),10000))]);
   if(r&&r!=='wait')db=r;
-  else if(r==='wait'){toast('A conexão com seus dados está lenta. Salvando neste navegador por enquanto.',1);window.claude.use('db').then(x=>{if(x&&!db){db=x;load();toast('Conectado aos seus dados.')}}).catch(()=>{})}
+  else if(r==='wait'){
+   dbWaiting=true;toast('A conexão com seus dados está lenta. Salvando neste navegador por enquanto.',1);
+   window.claude.use('db').then(async x=>{if(!x||db)return;
+    /* send what was changed while waiting before reading from the account, so those edits are not lost */
+    await flush();db=x;dbWaiting=false;let n=0;
+    for(const p of pend){try{const v=JSON.parse(localStorage.getItem(LS+p));v?await db.doc(p).set(v):await db.doc(p).delete();n++}catch(err){toast('Não consegui enviar uma alteração: '+err.message,1)}}
+    pend.clear();await load();toast('Conectado aos seus dados.'+(n?' '+n+' alteraç'+(n>1?'ões feitas':'ão feita')+' enquanto isso '+(n>1?'foram enviadas':'foi enviada')+'.':''));
+   }).catch(()=>{dbWaiting=false})}
   else toast('Sem acesso aos dados da conta. Salvando só neste navegador.',1);
  }
  await load();

@@ -36,7 +36,7 @@ export default function CalendarioPage() {
           <span />
           {dates.map((x, i) => (
             <button key={x} type="button" aria-pressed={x === sel} aria-label={`${DIAS[i]}, ${shortDate(parseIso(x))}`} onClick={() => setSel(x)}
-              className={`min-h-14 rounded-lg text-center leading-tight ${x === sel ? 'bg-pri-btn text-white' : x === t.today ? 'bg-pri-bg text-pri-tx' : 'hover:bg-sf2'}`}>
+              className={`min-h-14 rounded-lg text-center leading-tight ${x === sel ? 'bg-pri-btn text-pri-on' : x === t.today ? 'bg-pri-bg text-pri-tx' : 'hover:bg-sf2'}`}>
               <span className="block text-xs">{DIAS[i].slice(0, 3)}</span><b>{parseIso(x).getDate()}</b>
             </button>
           ))}

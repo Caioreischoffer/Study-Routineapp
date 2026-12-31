@@ -8,7 +8,8 @@ import MentePage from '@/app/mente/page';
 import HojePage from '@/app/rotina/page';
 import TreinoPage from '@/app/treino/page';
 import TrilhaPage from '@/app/estudos/trilha/page';
-import { shelf } from '@/content/books';
+import { BOOKS, shelf } from '@/content/books';
+import { SESSIONS } from '@/content/meditation';
 import { mealOptions, WEEK_PLAN } from '@/content/nutrition/plan';
 import { EXERCISES, WORKOUT_WEEK } from '@/content/workouts';
 import { iso, toMinutes } from '@/lib/date';
@@ -77,12 +78,13 @@ describe('workouts', () => {
   it('logs a set, shows the last load and swaps a machine', async () => {
     const { store } = renderWithData(<TreinoPage />, { now: MON });
     const card = await screen.findByRole('article', { name: 'Supino na máquina' });
-    await userEvent.type(within(card).getByLabelText('Carga (kg)'), '22,5');
-    await userEvent.type(within(card).getByLabelText('Repetições'), '10');
-    await userEvent.click(within(card).getByRole('button', { name: 'Série 1' }));
+    await userEvent.type(within(card).getByLabelText('Carga (kg)'), '20');
+    await userEvent.click(within(card).getByRole('button', { name: 'Mais carga (kg)' }));
+    for (let i = 0; i < 2; i++) await userEvent.click(within(card).getByRole('button', { name: 'Mais repetições' }));
+    await userEvent.click(within(card).getByRole('button', { name: 'Série 1 feita' }));
     await waitFor(async () => expect((await store.get<LiftLog>('lifts/2027-01-04'))?.sets.supino_maquina).toEqual([{ kg: 22.5, reps: 10 }]));
-    await userEvent.click(within(card).getByText(/Como fazer, trocar/));
-    await userEvent.click(within(card).getByRole('button', { name: /Flexão de braço/ }));
+    await userEvent.click(within(card).getByRole('button', { name: /^Ajuda com/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Flexão de braço/ }));
     expect(await screen.findByRole('article', { name: 'Flexão de braço' })).toBeInTheDocument();
   });
 });
@@ -119,6 +121,20 @@ describe('screens', () => {
     await userEvent.click(screen.getByRole('button', { name: /Diário/ }));
     await userEvent.type(screen.getByLabelText('Texto do diário'), 'Primeiro dia.');
     await waitFor(async () => expect((await store.get<{ text: string }>('journal/2027-01-04'))?.text).toBe('Primeiro dia.'), { timeout: 3000 });
+  });
+  it('guides a first meditation line by line', async () => {
+    renderWithData(<MentePage />, { now: MON });
+    await userEvent.click(await screen.findByRole('button', { name: /Primeira vez/ }));
+    expect(screen.getByText(/Sente de um jeito confortável/)).toBeInTheDocument();
+    expect(screen.getByRole('timer', { name: 'Tempo restante' })).toHaveTextContent('03:00');
+  });
+  it('sessions are in order and end on time; every book has its spine photo', () => {
+    for (const s of SESSIONS) {
+      expect(s.lines[0].at).toBe(0);
+      s.lines.slice(1).forEach((l, i) => expect(l.at - s.lines[i].at).toBeGreaterThanOrEqual(8));
+      expect(s.lines.at(-1)!.at).toBeLessThan(s.minutes * 60);
+    }
+    for (const b of BOOKS) expect(existsSync(`public/livros/${b.id}.webp`), b.id).toBe(true);
   });
   it('the shelf merges saved pages over the starting list', () => {
     const s = shelf({ meditacoes: { id: 'meditacoes', page: 40 } as Book });

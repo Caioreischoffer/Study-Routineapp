@@ -12,7 +12,7 @@ import { useToday } from '@/lib/use-today';
 const MSG: Record<PushState, string> = {
   unsupported: 'Este navegador não recebe avisos. No celular, abra pelo Chrome e instale o app na tela inicial.',
   'signed-out': 'Entre na sua conta para receber avisos com o app fechado.',
-  denied: 'Os avisos estão bloqueados. No Android: Configurações → Apps → Plano 2027 (ou Chrome) → Notificações → Permitir.',
+  denied: 'Os avisos estão bloqueados. No Android: Configurações → Apps → Caio X (ou Chrome) → Notificações → Permitir.',
   off: 'Os avisos estão desligados neste aparelho.',
   on: 'Avisos ligados neste aparelho.',
 };
@@ -42,11 +42,11 @@ export default function NotificacoesPage() {
         <div className="grid gap-3 p-4">
           <p role="status">{s ? MSG[s] : 'Verificando…'}</p>
           <div className="flex flex-wrap gap-2">
-            {s === 'signed-out' && <Link href="/entrar" className="inline-flex min-h-11 items-center rounded-lg bg-pri-btn px-4 font-semibold text-white">Entrar</Link>}
+            {s === 'signed-out' && <Link href="/entrar" className="inline-flex min-h-11 items-center rounded-lg bg-pri-btn px-4 font-semibold text-pri-on">Entrar</Link>}
             {s === 'off' && <Button variant="primary" disabled={busy} onClick={() => run(enablePush, 'Avisos ligados.')}>Ligar avisos</Button>}
             {s === 'on' && <><Button variant="primary" disabled={busy} onClick={() => run(testPush, 'Teste enviado. Deve chegar em alguns segundos.')}>Enviar um teste</Button><Button variant="ghost" disabled={busy} onClick={() => run(disablePush, '')}>Desligar</Button></>}
           </div>
-          <p className="text-sm text-ink2">No Samsung, para não atrasar: Configurações → Apps → Chrome → Bateria → <b>Sem restrição</b>.</p>
+          <details className="text-sm text-ink2"><summary className="min-h-11 cursor-pointer content-center font-semibold">O aviso atrasa?</summary>No Samsung: Configurações → Apps → Chrome → Bateria → <b>Sem restrição</b>.</details>
         </div>
       </Section>
       <Section title="O que avisar">

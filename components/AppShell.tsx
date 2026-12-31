@@ -9,6 +9,7 @@ import { createSupabaseStore, type DocsClient } from '@/lib/store/supabase';
 import { adoptLocal, createSyncedStore, type SyncedStore, type SyncStatus } from '@/lib/store/synced';
 import type { Store } from '@/lib/store/types';
 import { supabaseClient } from '@/lib/supabase-client';
+import { applyTheme } from '@/lib/theme';
 
 type Shell = { store: Store; synced: SyncedStore | null };
 
@@ -26,7 +27,8 @@ function SyncLine({ synced }: { synced: SyncedStore | null }) {
 }
 
 function Chrome({ children, synced }: { children: ReactNode; synced: SyncedStore | null }) {
-  const { cards, today, ready } = useAppData();
+  const { cards, today, ready, settings } = useAppData();
+  useEffect(() => { if (ready) applyTheme(settings.theme); }, [ready, settings.theme]);
   return (
     <>
       <Nav dueCount={dueCards(cards, today).length} />

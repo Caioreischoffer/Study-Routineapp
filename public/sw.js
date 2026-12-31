@@ -1,5 +1,5 @@
 // Offline shell: cache the app pages and static files so the app opens without a connection.
-const CACHE = 'plano27-v2';
+const CACHE = 'caiox-v3';
 const SHELL = ['/rotina', '/estudos', '/treino', '/alimentacao', '/revisao', '/plano', '/mente', '/calendario', '/mais', '/mais/notificacoes', '/estudos/trilha', '/manifest.webmanifest', '/icon-192.png'];
 
 self.addEventListener('install', (e) => {
@@ -48,7 +48,7 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data.json(); } catch { /* keep the defaults */ }
-  e.waitUntil(self.registration.showNotification(d.title || 'Plano 2027', { body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag, data: { url: d.url || '/rotina' } }));
+  e.waitUntil(self.registration.showNotification(d.title || 'Caio X', { body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag, data: { url: d.url || '/rotina' } }));
 });
 
 self.addEventListener('notificationclick', (e) => {

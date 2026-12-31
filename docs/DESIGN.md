@@ -7,11 +7,11 @@
 - Bordas de 1px em vez de sombras. Cantos de 6 a 10px.
 - Texto do corpo com 16px ou mais e áreas de toque com 44px ou mais. Funciona em 360px de largura e nos temas claro e escuro.
 
-## Paleta em 3 níveis (método do livro *Refactoring UI*)
+## Temas (Caio X, dez. 2026)
 
-- **Primária:** índigo, escala de 10 tons de `#eef0fd` a `#29326a`. Botão principal em `#5266e0` (contraste 4,8:1 com branco, AA).
-- **Neutros:** cinza frio, escala de 10 tons de `#f8f9fb` a `#161a24`. Cobrem cerca de 90% da interface.
-- **Apoio (status):** sucesso verde, atenção âmbar, perigo vermelho, neutro cinza. Sempre como etiqueta suave com texto, nunca só a cor.
+Três temas em `app/globals.css`, escolhidos em **Mais → Cores**: **Noite verde** (padrão), **Brasa** e **Areia**. Cada um tem uma cor de destaque (`--pri`), neutros próprios e uma cor por área (`--c-estudo`, `--c-corpo`, `--c-comida`, `--c-mente`, `--c-lazer`). Texto sobre o destaque usa `--pri-on`, nunca branco fixo. `tests/theme.test.ts` confere o contraste AA.
+
+Imagem antes de texto: foto do exercício, lombada real do livro, ícone do alimento. Explicações ficam atrás de um toque.
 
 Fonte: DM Sans.
 

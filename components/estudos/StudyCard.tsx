@@ -28,7 +28,7 @@ export function StudyCard({ task, guide, open, onToggle, onMinutes, onCreateCard
         {task.done && <Pill tone="ok">Feito</Pill>}
       </div>
       {v.url && !task.done && (
-        <a href={v.url} target="_blank" rel="noopener noreferrer" className="mx-4 mb-4 flex min-h-12 items-center justify-center rounded-lg bg-pri-btn px-4 font-semibold text-white hover:bg-pri-btn-h">Abrir aula ↗</a>
+        <a href={v.url} target="_blank" rel="noopener noreferrer" className="mx-4 mb-4 flex min-h-12 items-center justify-center rounded-lg bg-pri-btn px-4 font-semibold text-pri-on hover:bg-pri-btn-h">Abrir aula ↗</a>
       )}
       <details open={open} className="group border-t border-ln">
         <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 font-semibold text-pri [&::-webkit-details-marker]:hidden">

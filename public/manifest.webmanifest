@@ -1,12 +1,12 @@
 {
-  "name": "Plano 2027",
-  "short_name": "Plano 2027",
+  "name": "Caio X",
+  "short_name": "Caio X",
   "start_url": "/rotina",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f1f3f7",
-  "theme_color": "#5266e0",
+  "background_color": "#0b0f0d",
+  "theme_color": "#0b0f0d",
   "lang": "pt-BR",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },

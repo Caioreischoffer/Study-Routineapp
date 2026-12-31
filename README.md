@@ -1,4 +1,4 @@
-# Plano 2027
+# Caio X
 
 App pessoal de rotina: estudos, treino, alimentação, revisão e o plano de carreira. Next.js + TypeScript, instalável no celular (PWA). Os dados ficam no aparelho, ou no Supabase quando você entra com sua conta.
 

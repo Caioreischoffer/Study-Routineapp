@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Checkbox } from '@/components/ui/Checkbox';
-import { colorOf, counts, iconOf, isDone, linkOf } from '@/lib/habits';
+import { colorOf, counts, iconOf, isDone, isEssential, linkOf } from '@/lib/habits';
 import type { Block } from '@/lib/schedule';
 import type { DayRecord } from '@/lib/store/types';
 
@@ -25,7 +25,7 @@ export function DayList({ blocks, current, next, rec, study, onCheck }: {
           const done = isDone(b, rec, study);
           const now = b === current;
           const link = linkOf(b);
-          const text = <><span className={`block font-semibold ${done ? 'text-ink3 line-through decoration-1' : ''}`}>{b.title}</span>{b.kind === 'study' && study.length > 0 && <span className="text-sm text-ink3">{study.filter((x) => x.done).length} de {study.length} tarefas</span>}</>;
+          const text = <><span className={`block font-semibold ${done ? 'text-ink3 line-through decoration-1' : ''}`}>{b.title}{isEssential(b) && <span aria-label="essencial"> ⭐</span>}</span>{b.kind === 'study' && study.length > 0 && <span className="text-sm text-ink3">{study.filter((x) => x.done).length} de {study.length} tarefas</span>}</>;
           return (
             <li key={b.key} aria-current={now ? 'time' : undefined} className={`flex min-h-14 items-center gap-3 border-t border-ln px-4 first:border-t-0 ${now ? 'bg-pri-bg' : ''}`}>
               <time className="w-12 flex-none text-ink3 tabular-nums">{b.start}</time>

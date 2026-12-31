@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { Journal } from '@/components/mente/Journal';
 import { Meditation } from '@/components/mente/Meditation';
 import { Shelf } from '@/components/mente/Shelf';
-import { Section } from '@/components/ui/Section';
 import { useToday } from '@/lib/use-today';
 
 const VIEWS = [['meditar', '🧘 Meditar'], ['diario', '✍️ Diário'], ['livros', '📖 Livros']] as const;
@@ -22,7 +21,7 @@ export default function MentePage() {
       <div role="group" aria-label="Seção" className="grid grid-cols-3 gap-1 rounded-lg border border-ln bg-sf2 p-1">
         {VIEWS.map(([k, l]) => <button key={k} type="button" aria-pressed={v === k} onClick={() => setV(k)} className={`min-h-11 rounded-md font-semibold ${v === k ? 'bg-sf text-pri' : 'text-ink2'}`}>{l}</button>)}
       </div>
-      {v === 'meditar' && <Section title="Respirar"><Meditation done={!!t.rec.done?.meditation} onDone={() => { t.updateDay({ done: { ...t.rec.done, meditation: true } }); t.toast('Meditação feita.'); }} /></Section>}
+      {v === 'meditar' && <Meditation done={!!t.rec.done?.meditation} onDone={() => { t.updateDay({ done: { ...t.rec.done, meditation: true } }); t.toast('Meditação feita.'); }} />}
       {v === 'diario' && <Journal t={t} />}
       {v === 'livros' && <Shelf t={t} />}
     </div>

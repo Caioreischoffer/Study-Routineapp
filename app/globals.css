@@ -1,32 +1,32 @@
 @import 'tailwindcss';
 
-/* Design tokens (docs/DESIGN.md): indigo primary, cool grey neutrals, soft status colours.
-   Contrast checked for WCAG AA in light and dark. */
+/* Design tokens (docs/DESIGN.md). Three themes, picked in Mais → Cores; contrast checked by tests/theme.test.ts. */
 :root {
-  color-scheme: light dark;
-  --p50: #eef0fd; --p100: #dfe3fb; --p200: #c3cbf7; --p300: #9eabf1; --p400: #7486ea;
-  --p500: #5266e0; --p600: #3f50c9; --p700: #3441a3; --p800: #2d3884; --p900: #29326a;
-  --g50: #f8f9fb; --g100: #f1f3f7; --g200: #e3e7ee; --g300: #cdd3de; --g400: #9aa3b5;
-  --g500: #6b7489; --g600: #525a6d; --g700: #3e4556; --g800: #262b38; --g900: #161a24;
-
-  --bg: light-dark(var(--g100), #10131b);
-  --sf: light-dark(#ffffff, #181c26);
-  --sf2: light-dark(var(--g50), #1f2431);
-  --ln: light-dark(var(--g200), #2a3040);
-  --ln-in: light-dark(#858ea2, #646d82);
-  --ink: light-dark(var(--g900), #e8ebf2);
-  --ink2: light-dark(var(--g600), #a6aec0);
-  --ink3: light-dark(#5f687c, #8790a4);
-  --pri: light-dark(var(--p500), var(--p400));
-  --pri-btn: #5266e0;
-  --pri-btn-h: #3f50c9;
-  --pri-bg: light-dark(var(--p50), #20264a);
-  --pri-tx: light-dark(var(--p700), #b3beff);
+  color-scheme: dark;
+  --bg: #0b0f0d; --sf: #141a17; --sf2: #1c2420; --ln: #28332d; --ln-in: #6b7a72;
+  --ink: #eef4f0; --ink2: #b4c1b9; --ink3: #8f9d95;
+  --pri: #4ade80; --pri-btn: #4ade80; --pri-btn-h: #6ee79a; --pri-on: #06210f; --pri-bg: #12301f; --pri-tx: #86efac; --p300: #86efac;
+  --c-estudo: #7cc4ff; --c-corpo: #ff9d6b; --c-comida: #4ade80; --c-mente: #c4a7ff; --c-lazer: #f5d565; --c-rotina: #7b8a82;
+}
+:root[data-tema='brasa'] {
+  --bg: #100d0c; --sf: #1a1513; --sf2: #251e1b; --ln: #372c27; --ln-in: #857469;
+  --ink: #f8f2ef; --ink2: #c8bab3; --ink3: #a3948c;
+  --pri: #ff8f55; --pri-btn: #ff8f55; --pri-btn-h: #ffa676; --pri-on: #2a0f02; --pri-bg: #3a1f11; --pri-tx: #ffb48a; --p300: #ffb48a;
+  --c-estudo: #8ab8ff; --c-corpo: #ff8f55; --c-comida: #9bd66b; --c-mente: #e3a3ff; --c-lazer: #ffd166; --c-rotina: #8d7d74;
+}
+:root[data-tema='areia'] {
+  color-scheme: light;
+  --bg: #f6f1e7; --sf: #fffdf8; --sf2: #f1eadc; --ln: #e2d8c5; --ln-in: #877b65;
+  --ink: #2a241b; --ink2: #5a5142; --ink3: #6b614f;
+  --pri: #1f6b4a; --pri-btn: #1f6b4a; --pri-btn-h: #17553a; --pri-on: #ffffff; --pri-bg: #e0ede3; --pri-tx: #17553a; --p300: #6fb193;
+  --c-estudo: #2c6e9b; --c-corpo: #b8502a; --c-comida: #1f6b4a; --c-mente: #7a4f9e; --c-lazer: #a87412; --c-rotina: #a39a86;
+}
+:root {
   --ck: #1f8a4c;
-  --ok: light-dark(#1f8a4c, #4cc283); --ok-bg: light-dark(#e3f5ea, #153526); --ok-tx: light-dark(#17663a, #86dba9);
-  --wn-bg: light-dark(#fdf1d8, #3a2c0f); --wn-tx: light-dark(#7d5200, #f3c56b);
-  --dg: light-dark(#c9252d, #ef5a61); --dg-bg: light-dark(#fde4e4, #3d1719); --dg-tx: light-dark(#a51d24, #f6a0a4);
-  --nu-bg: light-dark(var(--g100), #242a37); --nu-tx: light-dark(var(--g600), #b3bacb);
+  --ok: light-dark(#1f8a4c, #4cc283); --ok-bg: light-dark(#e0f1e5, #14331f); --ok-tx: light-dark(#17663a, #86dba9);
+  --wn-bg: light-dark(#faecd0, #3a2c0f); --wn-tx: light-dark(#7d5200, #f3c56b);
+  --dg: light-dark(#c9252d, #d6353d); --dg-bg: light-dark(#fde4e4, #3d1719); --dg-tx: light-dark(#a51d24, #f6a0a4);
+  --nu-bg: var(--sf2); --nu-tx: var(--ink2);
   --fire: #f97316;
   --err-toast: #b3242b;
 }
@@ -36,7 +36,7 @@
   --color-bg: var(--bg); --color-sf: var(--sf); --color-sf2: var(--sf2);
   --color-ln: var(--ln); --color-ln-in: var(--ln-in);
   --color-ink: var(--ink); --color-ink2: var(--ink2); --color-ink3: var(--ink3);
-  --color-pri: var(--pri); --color-pri-btn: var(--pri-btn); --color-pri-btn-h: var(--pri-btn-h);
+  --color-pri: var(--pri); --color-pri-btn: var(--pri-btn); --color-pri-btn-h: var(--pri-btn-h); --color-pri-on: var(--pri-on);
   --color-pri-bg: var(--pri-bg); --color-pri-tx: var(--pri-tx); --color-ck: var(--ck);
   --color-ok: var(--ok); --color-ok-bg: var(--ok-bg); --color-ok-tx: var(--ok-tx);
   --color-wn-bg: var(--wn-bg); --color-wn-tx: var(--wn-tx);
@@ -54,14 +54,11 @@ body { background: var(--bg); color: var(--ink); font-size: 17px; line-height: 1
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* Category colours: always next to an icon or a label. */
-:root {
-  --c-estudo: light-dark(#5266e0, #7486ea); --c-corpo: light-dark(#d9480f, #ff8a4c); --c-comida: light-dark(#1f8a4c, #4cc283);
-  --c-mente: light-dark(#8a3ffc, #b794ff); --c-lazer: light-dark(#0b7285, #3bc9db); --c-rotina: light-dark(#858ea2, #6d768a);
-}
 @keyframes frame-b { 0%, 45% { opacity: 0; } 55%, 100% { opacity: 1; } }
 .frame-b { animation: frame-b 1.6s ease-in-out infinite alternate; }
 @keyframes breathe { 0%, 100% { transform: scale(.6); } 40%, 50% { transform: scale(1); } }
 .breathe { animation: breathe 10s ease-in-out infinite; }
+@keyframes peek { from { opacity: 0; margin-left: .25rem; } }
+.peek { animation: peek .2s ease-out; }
 /* Reduced motion: the two photos sit side by side instead of alternating. */
 @media (prefers-reduced-motion: reduce) { .frame-b { animation: none; opacity: 1; clip-path: inset(0 0 0 50%); } .breathe { animation: none; } }

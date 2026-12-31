@@ -166,7 +166,7 @@ describe('Treino · mobilidade guiada', () => {
     fireEvent.click(start);
     expect(screen.getByRole('dialog', { name: 'Mobilidade da manhã' })).toBeInTheDocument();
     for (let i = 0; i < 100 && screen.queryByRole('dialog'); i++) fireEvent.click(screen.getByRole('button', { name: 'Pular' }));
-    await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Mobilidade da manhã' })).toBeChecked());
-    expect(screen.getByRole('checkbox', { name: 'Mobilidade da noite' })).not.toBeChecked();
+    await waitFor(() => expect(screen.getByRole('button', { name: /manhã \(feita hoje\)/ })).toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: /noite \(feita hoje\)/ })).toBeNull();
   });
 });

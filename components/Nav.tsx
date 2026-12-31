@@ -18,7 +18,7 @@ export function Nav({ dueCount = 0 }: { dueCount?: number }) {
     <nav aria-label="Navegação" className="fixed inset-x-0 bottom-0 z-40 border-t border-ln bg-sf pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:bottom-auto md:border-t-0 md:border-b md:pb-0">
       <div className="mx-auto flex max-w-6xl md:items-center md:gap-1 md:px-4">
         <span className="hidden items-center gap-2 pr-6 font-bold md:flex">
-          <span className="grid size-7 place-content-center rounded-lg bg-pri-btn text-sm text-white">27</span>Plano 2027
+          <span className="grid size-7 place-content-center rounded-lg bg-pri-btn text-sm text-pri-on">X</span>Caio X
         </span>
         {TABS.map((t) => {
           const on = path === t.href || path.startsWith(`${t.href}/`) || t.also.some((x) => path === x);

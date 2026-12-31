@@ -4,13 +4,11 @@ import { MealCard } from '@/components/comida/MealCard';
 import { StreakFire } from '@/components/StreakFire';
 import { Button } from '@/components/ui/Button';
 import { CheckRow } from '@/components/ui/CheckRow';
-import { Pill } from '@/components/ui/Pill';
 import { ProgressBar } from '@/components/ui/ProgressBar';
-import { Section } from '@/components/ui/Section';
 import { GUIDE, REFERENCES } from '@/content/nutrition/guide';
 import { TARGETS, WEEK_PLAN, chosenItems, itemTotals } from '@/content/nutrition/plan';
 import { SHOPPING, SHOPPING_SECTIONS, SHOPPING_TOTAL, brl } from '@/content/nutrition/shopping';
-import { DIAS } from '@/lib/date';
+import { addDays, DIAS, iso, parseIso, shortDate } from '@/lib/date';
 import { DEFAULT_DAY, MEAL_KEYS, type MealKey } from '@/lib/schedule';
 import { useToday } from '@/lib/use-today';
 
@@ -64,7 +62,10 @@ export default function AlimentacaoPage() {
   const [day, setDay] = useState(t.dayIdx);
   const plan = WEEK_PLAN[day];
   const isToday = day === t.dayIdx;
-  const pick = (k: MealKey) => (isToday ? t.rec.mealChoice?.[k] : undefined) ?? day;
+  // A weekday that already passed means that day next week.
+  const date = iso(addDays(t.date, (day - t.dayIdx + 7) % 7));
+  const rec = t.day(date);
+  const pick = (k: MealKey) => rec.mealChoice?.[k] ?? day;
   const totals = itemTotals(MEAL_KEYS.filter((k) => plan.meals[k]).flatMap((k) => chosenItems(day, k, pick(k)) ?? []));
   const shop = useShoppingChecks();
 
@@ -75,50 +76,38 @@ export default function AlimentacaoPage() {
 
   return (
     <div className="grid gap-4">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold text-pri-tx">Alimentação · {DIAS[t.dayIdx]}</p>
-          <h1 className="text-[28px] font-bold md:text-[34px]">Cardápio da semana</h1>
-          <p className="text-ink2">Escolha uma das 3 opções de cada refeição e marque quando comer.</p>
-        </div>
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="text-[28px] font-bold md:text-[34px]">{isToday ? 'Comer hoje' : `${DIAS[day]}, ${shortDate(parseIso(date))}`}</h1>
         <StreakFire area="food" count={t.streaks.food.current} lit={t.streaks.food.todayDone} size="lg" />
       </header>
 
       <nav aria-label="Dia da semana" className="grid grid-cols-7 gap-1">
         {SHORT.map((s, i) => (
-          <button
-            key={s}
-            type="button"
-            aria-pressed={i === day}
-            onClick={() => setDay(i)}
-            className={`min-h-11 rounded-lg border text-sm font-semibold ${i === day ? 'border-pri-btn bg-pri-btn text-white' : 'border-ln bg-sf text-ink2 hover:bg-sf2'} ${i === t.dayIdx && i !== day ? 'underline underline-offset-4' : ''}`}
-          >
+          <button key={s} type="button" aria-pressed={i === day} onClick={() => setDay(i)}
+            className={`min-h-11 rounded-lg border text-sm font-semibold ${i === day ? 'border-pri-btn bg-pri-btn text-pri-on' : 'border-ln bg-sf text-ink2 hover:bg-sf2'} ${i === t.dayIdx && i !== day ? 'underline underline-offset-4' : ''}`}>
             {s}
           </button>
         ))}
       </nav>
 
-      <Section title="Resumo do dia" aside={<Pill tone={plan.training ? 'pr' : 'nu'}>{plan.training ?? 'Descanso'}</Pill>}>
-        <div className="grid gap-3 p-4">
+      <section aria-label={`Refeições de ${DIAS[day].toLowerCase()}`} className="grid items-start gap-3 lg:grid-cols-2">
+        {meals.map((m) => (
+          <MealCard key={m.key} day={day} mealKey={m.key} title={m.title} start={m.start} choice={pick(m.key)}
+            onChoose={(from) => t.saveDay({ ...rec, mealChoice: { ...rec.mealChoice, [m.key]: from } })}
+            checked={!!t.rec.meals[m.key]} onCheck={isToday ? (on) => t.updateDay({ meals: { ...t.rec.meals, [m.key]: on } }) : undefined} />
+        ))}
+      </section>
+
+      <details className={details}>
+        <summary className={summaryCls}>Calorias e proteína <span className="text-base font-semibold text-pri-tx">{num(totals.kcal)} kcal</span>{chevron}</summary>
+        <div className="grid gap-3 border-t border-ln p-4">
           <Macro label="Calorias" value={totals.kcal} target={TARGETS.kcal} unit="kcal" />
           <Macro label="Proteína" value={totals.protein} target={TARGETS.protein} unit="g" />
           <Macro label="Carboidratos" value={totals.carbs} target={TARGETS.carbs} unit="g" />
           <Macro label="Gorduras" value={totals.fat} target={TARGETS.fat} unit="g" />
-          <p className="text-sm text-ink2">
-            Fibra {num(totals.fiber)} g · Cálcio {totals.calcium} mg · Água {num(TARGETS.fluidsL[0])} a {num(TARGETS.fluidsL[1])} L
-          </p>
+          <p className="text-sm text-ink2">Água: {num(TARGETS.fluidsL[0])} a {num(TARGETS.fluidsL[1])} L</p>
         </div>
-      </Section>
-
-      <Section title={`Refeições de ${DIAS[day].toLowerCase()}`}>
-        <div>
-          {meals.map((m) => (
-            <MealCard key={m.key} day={day} mealKey={m.key} title={m.title} start={m.start} choice={pick(m.key)}
-              onChoose={isToday ? (from) => t.updateDay({ mealChoice: { ...t.rec.mealChoice, [m.key]: from } }) : undefined}
-              checked={!!t.rec.meals[m.key]} onCheck={isToday ? (on) => t.updateDay({ meals: { ...t.rec.meals, [m.key]: on } }) : undefined} />
-          ))}
-        </div>
-      </Section>
+      </details>
 
       <details className={details}>
         <summary className={summaryCls}>
@@ -126,7 +115,7 @@ export default function AlimentacaoPage() {
           {chevron}
         </summary>
         <div className="border-t border-ln">
-          <p className="px-4 pt-3 text-sm text-ink2">Para o cardápio principal (opção 1). Se trocar muito, ajuste a lista. Preços são uma estimativa (supermercado no Rio, fim de 2026). Arroz, feijão, azeite e pasta de amendoim rendem mais de uma semana.</p>
+          <p className="px-4 pt-3 text-sm text-ink2">Semana inteira, com a opção 1. Preços estimados.</p>
           {SHOPPING_SECTIONS.map((sec) => {
             const items = SHOPPING.filter((s) => s.section === sec);
             if (!items.length) return null;

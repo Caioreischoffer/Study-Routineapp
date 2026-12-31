@@ -15,7 +15,7 @@ describe('Alimentação', () => {
     const lunch = within(meals).getByRole('group', { name: /Almoço/ });
     expect(within(lunch).getByText(/Sobrecoxa de frango/)).toBeInTheDocument();
     expect(within(lunch).getByText(/Feijão carioca/)).toBeInTheDocument();
-    expect(within(lunch).getByText(/kcal/)).toBeInTheDocument();
+    expect(within(lunch).getAllByRole('button', { name: /^Opção \d/ })).toHaveLength(3);
     expect(screen.getByRole('button', { name: 'Qua', pressed: true })).toBeInTheDocument();
   });
 
@@ -27,9 +27,9 @@ describe('Alimentação', () => {
 
   it('shows the day summary against the targets', async () => {
     renderWithData(<AlimentacaoPage />);
-    const summary = await screen.findByRole('region', { name: /Resumo do dia/ });
-    expect(within(summary).getByRole('progressbar', { name: /Proteína/ })).toBeInTheDocument();
-    expect(within(summary).getByText(/2600 kcal/)).toBeInTheDocument();
+    await userEvent.click(await screen.findByText(/Calorias e proteína/));
+    expect(screen.getByRole('progressbar', { name: /Proteína/ })).toBeInTheDocument();
+    expect(screen.getByText(/2600 kcal/)).toBeInTheDocument();
   });
 
   it('picks another day: Sunday has no pre-workout snack and no check-offs', async () => {
@@ -39,6 +39,17 @@ describe('Alimentação', () => {
     expect(within(meals).queryByRole('group', { name: /pré-treino/ })).toBeNull();
     expect(within(meals).getByRole('group', { name: /Jantar/ })).toBeInTheDocument();
     expect(within(meals).queryByRole('checkbox')).toBeNull();
+  });
+
+  it('lets you choose meals for another day, saved on that date', async () => {
+    const { store } = renderWithData(<AlimentacaoPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Sex' }));
+    const lunch = screen.getByRole('group', { name: 'Opções de almoço' });
+    await userEvent.click(within(lunch).getByRole('button', { name: /^Opção 2/ }));
+    await waitFor(async () => expect((await store.get<{ mealChoice: Record<string, number> }>('days/2026-12-18'))?.mealChoice.lunch).toBeTypeOf('number'));
+    await userEvent.click(screen.getByRole('button', { name: 'Seg' }));
+    await userEvent.click(within(screen.getByRole('group', { name: 'Opções de almoço' })).getByRole('button', { name: /^Opção 3/ }));
+    await waitFor(async () => expect(await store.get('days/2026-12-21')).not.toBeNull()); // Monday passed: next Monday
   });
 
   it('has a shopping list with a total and checkable items', async () => {

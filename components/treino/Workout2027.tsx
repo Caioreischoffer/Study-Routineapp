@@ -33,39 +33,33 @@ export function Workout2027({ t }: { t: Today }) {
     <>
       <nav aria-label="Treino da semana" className="grid grid-cols-5 gap-1">
         {CHIP.map((c, i) => (
-          <button key={c} type="button" aria-pressed={i === day} onClick={() => setDay(i)} className={`min-h-14 rounded-lg border px-0.5 text-[13px] leading-tight font-semibold ${i === day ? 'border-pri-btn bg-pri-btn text-white' : 'border-ln bg-sf text-ink2'}`}>
+          <button key={c} type="button" aria-pressed={i === day} onClick={() => setDay(i)} className={`min-h-14 rounded-lg border px-0.5 text-[13px] leading-tight font-semibold ${i === day ? 'border-pri-btn bg-pri-btn text-pri-on' : 'border-ln bg-sf text-ink2'}`}>
             <span className="block text-xs font-normal">{DIAS[i].slice(0, 3)}{i === t.dayIdx && ' · hoje'}</span>{c}
           </button>
         ))}
       </nav>
       <div className="grid gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div><h2 className="text-2xl font-bold">{w.title}</h2><p className="text-ink2">{w.focus}</p></div>
-          <Pill tone={w.intensity === 'Leve' ? 'ok' : 'pr'}>{w.intensity}</Pill>
-        </div>
-        {sets === 2 && <p className="rounded-lg bg-pri-bg px-3 py-2 text-pri-tx">Até 17 de janeiro são 2 séries com carga leve, para o corpo se adaptar. Pare se sentir dor aguda.</p>}
-        {live ? <ProgressBar value={(done / total) * 100} tone="ok" label="Séries feitas" /> : <p className="text-sm text-ink3">Prévia. O registro de cargas aparece no dia do treino.</p>}
+        <div className="flex items-center justify-between gap-2"><h2 className="text-lg font-bold">{w.focus}</h2>{sets === 2 && <Pill tone="ok">carga leve</Pill>}</div>
+        {live && <ProgressBar value={(done / total) * 100} tone="ok" label={`${done} de ${total} séries feitas`} />}
       </div>
-      <div className="grid items-start gap-3 lg:grid-cols-2">
+      <div className={`grid items-start gap-3 ${live ? 'sm:grid-cols-2' : 'grid-cols-2 lg:grid-cols-3'}`}>
         {w.items.map((it, i) => live ? (
           <ExerciseCard key={it.ex} item={it} n={i + 1} sets={sets} date={t.today} lifts={t.lifts} chosen={pick(it.ex)} saved={log.sets[pick(it.ex)] ?? []}
             onSwap={(o) => t.saveLift({ ...log, swaps: { ...log.swaps, [it.ex]: o } })}
             onSave={(s) => t.saveLift({ ...log, workout: w.id, sets: { ...log.sets, [pick(it.ex)]: s } })} />
         ) : (
-          <Preview key={it.ex} name={it.ex} line={`${sets} × ${it.min} a ${it.max}${EXERCISES[it.ex].timed ? ' s' : ''}`} n={i + 1} />
+          <Preview key={it.ex} name={it.ex} line={`${sets} × ${it.min}–${it.max}${EXERCISES[it.ex].timed ? ' s' : ''}`} n={i + 1} />
         ))}
       </div>
       {live && <Button variant={t.rec.training ? 'secondary' : 'primary'} className="min-h-14 text-lg" onClick={() => { t.updateDay({ training: !t.rec.training }); if (!t.rec.training) t.toast('Treino concluído. Boa!'); }}>{t.rec.training ? '✓ Treino concluído (desfazer)' : 'Concluir treino'}</Button>}
-      <Section title="Sua evolução">
-        <div className="grid gap-3 p-4">
-          {shown ? (
-            <>
-              <select aria-label="Exercício" value={shown} onChange={(e) => setEx(e.target.value)} className="min-h-11 rounded-lg border border-ln-in bg-sf px-3">{tracked.map((e) => <option key={e} value={e}>{EXERCISES[e].name}</option>)}</select>
-              <LoadChart points={history(t.lifts, shown)} unit={EXERCISES[shown].timed ? 's' : 'kg'} />
-            </>
-          ) : <p className="text-ink2">O gráfico aparece quando você repetir um exercício em dois treinos.</p>}
-        </div>
-      </Section>
+      {shown && (
+        <Section title="Evolução">
+          <div className="grid gap-3 p-4">
+            <select aria-label="Exercício" value={shown} onChange={(e) => setEx(e.target.value)} className="min-h-11 rounded-lg border border-ln-in bg-sf px-3">{tracked.map((e) => <option key={e} value={e}>{EXERCISES[e].name}</option>)}</select>
+            <LoadChart points={history(t.lifts, shown)} unit={EXERCISES[shown].timed ? 's' : 'kg'} />
+          </div>
+        </Section>
+      )}
     </>
   );
 }
@@ -73,9 +67,9 @@ export function Workout2027({ t }: { t: Today }) {
 function Preview({ name, line, n }: { name: string; line: string; n: number }) {
   const ex = EXERCISES[name];
   return (
-    <article aria-label={ex.name} className="flex gap-3 rounded-xl border border-ln bg-sf p-3">
-      <div className="w-32 flex-none"><ExercisePhoto ex={ex} /></div>
-      <div><h3 className="text-lg leading-tight font-bold">{n}. {ex.name}</h3><p className="text-sm text-ink3">{ex.muscles}</p><p className="mt-1 font-semibold">{line}</p><p className="text-sm text-ink2">{ex.cues[0]}</p></div>
+    <article aria-label={ex.name} className="relative overflow-hidden rounded-2xl border border-ln bg-sf">
+      <ExercisePhoto ex={ex} />
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-3 pt-10 text-white"><h3 className="leading-tight font-bold">{n}. {ex.name}</h3><p className="text-sm">{line}</p></div>
     </article>
   );
 }

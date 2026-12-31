@@ -18,7 +18,7 @@ export default function PlanoPage() {
   return (
     <div className="grid gap-4">
       <header>
-        <p className="text-sm font-semibold text-pri-tx">Plano 2027</p>
+        <p className="text-sm font-semibold text-pri-tx">Metas</p>
         <h1 className="text-[28px] font-bold md:text-[34px]">Estágio ou vaga júnior com IA</h1>
         <p className="text-ink2">Como engenheiro de IA ou Forward Deployed Engineer.</p>
       </header>

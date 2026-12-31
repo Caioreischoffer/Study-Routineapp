@@ -71,6 +71,8 @@ export type Settings = {
   defaults?: import('./schedule').Block[];
   /** Start times moved in Configurações for the 2027 routine, by group and block key. */
   times?: { week?: Record<string, string>; weekend?: Record<string, string> };
+  /** Colours: see lib/theme. */
+  theme?: string;
   /** Reminder switches by block kind; missing = the default in lib/notify. */
   notifications?: Record<string, boolean>;
 };
@@ -78,7 +80,7 @@ export type Settings = {
 export type Roadmap = { done: Record<string, boolean> };
 
 export type BookStatus = 'lendo' | 'pausado' | 'quero' | 'estante' | 'lido' | 'removido';
-export type Book = { id: string; title: string; author: string; status: BookStatus; order: number; page?: number; pages?: number; /** `pages` came from another edition: show the percentage as approximate. */ approx?: boolean; note?: string; updated?: string };
+export type Book = { id: string; title: string; author: string; status: BookStatus; order: number; page?: number; pages?: number; /** `pages` came from another edition: show the percentage as approximate. */ approx?: boolean; /** Front cover photo (small data URL), taken in the app. */ cover?: string; note?: string; updated?: string };
 
 /** One gym session: sets done per exercise. `kg` is seconds for timed exercises. */
 export type LiftSet = { kg: number; reps: number };

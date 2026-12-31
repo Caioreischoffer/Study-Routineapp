@@ -38,8 +38,8 @@ export function Journal({ t }: { t: Today }) {
   }, [saved]);
 
   const pages = Object.values(t.journal).filter((e) => e.text?.trim()).sort((a, b) => a.date.localeCompare(b.date));
-  const ask = () => navigator.clipboard.writeText(`Claude, vamos escrever meu diário de hoje (${long(t.today)}). Faça uma pergunta por vez, no máximo 4, e depois monte o texto em primeira pessoa, com as minhas palavras, como uma página de livro. Não invente nada. Pergunta para começar: ${promptFor(t.today)}`)
-    .then(() => t.toast('Copiado. Cole numa conversa com o Claude.'), () => t.toast('Não consegui copiar.', true));
+  /** Opens a Claude chat with the request already written; it interviews, then writes the page. */
+  const ask = `https://claude.ai/new?q=${encodeURIComponent(`Claude, vamos escrever meu diário de hoje (${long(t.today)}). Faça uma pergunta por vez, no máximo 4, e depois monte o texto em primeira pessoa, com as minhas palavras, como uma página de livro. Não invente nada. Pergunta para começar: ${promptFor(t.today)}`)}`;
   const download = () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([pages.map((p) => `# ${p.title || long(p.date)}\n\n${long(p.date)}\n\n${p.text}\n`).join('\n')], { type: 'text/markdown' }));
@@ -73,8 +73,8 @@ export function Journal({ t }: { t: Today }) {
         <input aria-label="Título do capítulo" placeholder="Título do capítulo (opcional)" value={title} onChange={(e) => setTitle(e.target.value)} className="min-h-12 rounded-lg border border-ln-in bg-sf px-3 font-serif text-xl font-bold" />
         <textarea aria-label="Texto do diário" placeholder="Hoje…" rows={9} value={text} onChange={(e) => setText(e.target.value)} className="rounded-lg border border-ln-in bg-sf p-3 font-serif text-[19px] leading-relaxed" />
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={ask}>Escrever com o Claude</Button>
-          <Button variant={t.rec.done?.journal ? 'secondary' : 'primary'} disabled={!text.trim() && !t.rec.done?.journal} onClick={() => { save(); t.updateDay({ done: { ...t.rec.done, journal: !t.rec.done?.journal } }); }}>{t.rec.done?.journal ? '✓ Página de hoje feita' : 'Fechar a página de hoje'}</Button>
+          <a href={ask} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-ln px-4 font-semibold">✨ Escrever com o Claude ↗</a>
+          <Button variant={t.rec.done?.journal ? 'secondary' : 'primary'} disabled={!text.trim() && !t.rec.done?.journal} onClick={() => { save(); t.updateDay({ done: { ...t.rec.done, journal: !t.rec.done?.journal } }); }}>{t.rec.done?.journal ? '✓ Feito' : 'Pronto por hoje'}</Button>
           <span className="text-sm text-ink3">Salva sozinho</span>
         </div>
       </div>

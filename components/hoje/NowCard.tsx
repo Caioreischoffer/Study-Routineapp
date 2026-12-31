@@ -34,17 +34,17 @@ export function NowCard({ t, detail, onDone }: { t: Today; detail: (b: Block) =>
         <div className="flex items-center gap-4">
           <span aria-hidden className="grid size-16 flex-none place-content-center rounded-2xl text-4xl" style={{ background: `color-mix(in srgb, ${colorOf(b)} 16%, transparent)` }}>{iconOf(b)}</span>
           <div className="min-w-0">
-            <p className="font-semibold text-ink3">Agora · até {b.end}, faltam {left(toMinutes(b.end) - now)}</p>
-            <h2 className="text-[26px] leading-tight font-bold">{b.title}</h2>
+            <p className="font-semibold text-ink3">Agora · faltam {left(toMinutes(b.end) - now)}</p>
+            <h2 className="text-[30px] leading-tight font-bold">{b.title}</h2>
           </div>
         </div>
         {detail(b) && <p className="text-lg text-ink2">{detail(b)}</p>}
         <div className="flex flex-wrap gap-2">
-          {link && !done && <Link href={link} className="inline-flex min-h-12 flex-1 items-center justify-center rounded-lg bg-pri-btn px-5 text-lg font-semibold text-white hover:bg-pri-btn-h">Começar</Link>}
+          {link && !done && <Link href={link} className="inline-flex min-h-12 flex-1 items-center justify-center rounded-lg bg-pri-btn px-5 text-lg font-semibold text-pri-on hover:bg-pri-btn-h">Começar</Link>}
           {canCheck && !done && <Button className="min-h-12 flex-1" onClick={() => onDone(b)}>Já fiz</Button>}
           {done && <p className="font-semibold text-ok-tx">✓ Feito</p>}
         </div>
-        {t.next && <p className="border-t border-ln pt-3 text-ink2"><b>Depois, {t.next.start}:</b> {iconOf(t.next)} {t.next.title}</p>}
+        {t.next && <p className="border-t border-ln pt-3 text-ink2"><b>{t.next.start}</b> {iconOf(t.next)} {t.next.title}</p>}
       </div>
     </section>
   );

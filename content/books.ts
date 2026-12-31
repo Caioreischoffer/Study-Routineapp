@@ -30,3 +30,28 @@ export function shelf(saved: Record<string, Book>): Book[] {
     .filter((x) => x.status !== 'removido')
     .sort((a, z) => (a.order ?? 99) - (z.order ?? 99));
 }
+
+/** One line about each book, in our own words. */
+export const ABOUT: Record<string, string> = {
+  'meditacoes': 'Anotações que um imperador romano fez para si mesmo sobre disciplina, calma e o que está no nosso controle.',
+  'falar-bem': 'Técnicas de oratória para perder o medo, prender a atenção e convencer.',
+  'psicologia-financeira': 'Histórias curtas que mostram que lidar bem com dinheiro depende mais de comportamento do que de inteligência.',
+  'kobe': 'Lições da carreira de Kobe Bryant sobre treino, foco e vontade de melhorar. Está em inglês.',
+  'codigo-limpo': 'Como escrever código fácil de ler, testar e mudar, com exemplos em Java.',
+  'arte-da-guerra': 'Estratégia chinesa antiga: conhecer a si e ao adversário e vencer com o menor esforço.',
+  'mente-milionaria': 'Como as crenças que você tem sobre dinheiro influenciam seus resultados.',
+  'tecnicas-de-invasao': 'Introdução prática à segurança ofensiva: como os ataques funcionam e onde os sistemas falham.',
+  'monge-executivo': 'Um executivo em crise aprende, num mosteiro, que liderar é servir.',
+  'revolucao-dos-bichos': 'Animais tomam a fazenda em busca de igualdade, e o poder muda tudo. Uma fábula política curta.',
+  'pai-rico': 'Compara duas visões sobre dinheiro e explica a diferença entre ativo e passivo.',
+  'filho-rico': 'Conselhos de um investidor ao filho sobre dinheiro, trabalho e vida.',
+  'leis-do-sucesso': 'As ideias de Napoleon Hill sobre propósito, hábito e persistência, em versão atual.',
+  'investidor-inteligente': 'O clássico sobre investir com paciência e margem de segurança. Denso, bom para ler aos poucos.',
+  '1808': 'A fuga da corte portuguesa para o Brasil e como ela transformou o país.',
+  '1822': 'Os bastidores da Independência e os riscos de tudo dar errado.',
+  '1889': 'O fim do Império e a Proclamação da República.',
+  'cpp-embarcados': 'C++ moderno para programar microcontroladores e outros dispositivos.',
+};
+
+/** Books with a photo of their real spine in public/livros. */
+export const hasSpine = (id: string) => id in ABOUT;

@@ -29,7 +29,7 @@ export default function TrilhaPage() {
         {STEPS.map(([i, t, s], n) => <li key={t} className="rounded-xl border border-ln bg-sf p-2 text-center"><span aria-hidden className="block text-3xl">{i}</span><b className="block text-sm sm:text-base">{n + 1}. {t}</b><span className="hidden text-sm text-ink2 sm:block">{s}</span></li>)}
       </ol>
       <div role="group" aria-label="Curso" className="flex gap-2 overflow-x-auto pb-1">
-        {courses.map((x) => <button key={x.id} type="button" aria-pressed={x === c} onClick={() => setId(x.id)} className={`min-h-11 shrink-0 rounded-full border px-4 font-semibold ${x === c ? 'border-pri-btn bg-pri-btn text-white' : 'border-ln bg-sf'}`}>{x.name.split(' —')[0]}</button>)}
+        {courses.map((x) => <button key={x.id} type="button" aria-pressed={x === c} onClick={() => setId(x.id)} className={`min-h-11 shrink-0 rounded-full border px-4 font-semibold ${x === c ? 'border-pri-btn bg-pri-btn text-pri-on' : 'border-ln bg-sf'}`}>{x.name.split(' —')[0]}</button>)}
       </div>
       {c && c.aulas.length > 0 ? (
         <>
@@ -38,7 +38,7 @@ export default function TrilhaPage() {
             {c.aulas.map((l, i) => (
               <li key={i} className={`w-[64%] ${SHIFT[i % 4]}`}>
                 <button type="button" onClick={() => setOpen(i)} aria-current={i === cur ? 'step' : undefined} className="flex w-full items-center gap-3 text-left">
-                  <span aria-hidden className={`grid size-16 flex-none place-content-center rounded-full border-4 text-xl font-bold ${l.done ? 'border-ok bg-ok-bg text-ok-tx' : i === cur ? 'border-pri bg-pri-btn text-white' : 'border-ln bg-sf text-ink3'}`}>{l.done ? '✓' : i + 1}</span>
+                  <span aria-hidden className={`grid size-16 flex-none place-content-center rounded-full border-4 text-xl font-bold ${l.done ? 'border-ok bg-ok-bg text-ok-tx' : i === cur ? 'border-pri bg-pri-btn text-pri-on' : 'border-ln bg-sf text-ink3'}`}>{l.done ? '✓' : i + 1}</span>
                   <span className="leading-tight"><b className={i === cur ? 'text-pri-tx' : l.done ? 'text-ink3' : ''}>{l.t}</b>{i === cur && <span className="block text-sm text-ink2">Você está aqui</span>}</span>
                 </button>
               </li>
@@ -49,7 +49,7 @@ export default function TrilhaPage() {
       <Dialog open={open !== null} onClose={() => setOpen(null)} title={open !== null ? c.aulas[open]?.t ?? '' : ''}>
         {open !== null && c.aulas[open] && (
           <div className="grid gap-4">
-            {(c.aulas[open].url ?? content?.lessons[open]?.url) && <a href={c.aulas[open].url ?? content?.lessons[open]?.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 w-fit items-center rounded-lg bg-pri-btn px-5 font-semibold text-white">Abrir aula ↗</a>}
+            {(c.aulas[open].url ?? content?.lessons[open]?.url) && <a href={c.aulas[open].url ?? content?.lessons[open]?.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 w-fit items-center rounded-lg bg-pri-btn px-5 font-semibold text-pri-on">Abrir aula ↗</a>}
             <GuideView guide={content?.lessons[open]?.guide ?? TEMPLATES.lesson} />
             <button type="button" className="min-h-11 rounded-lg border border-ln font-semibold" onClick={() => { const n = structuredClone(c); n.aulas[open].done = !n.aulas[open].done; d.saveCourse(n); setOpen(null); }}>{c.aulas[open].done ? 'Marcar como não vista' : 'Marcar como vista'}</button>
           </div>

@@ -2,57 +2,83 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBeeper, useWakeLock } from '@/components/treino/MobilityPlayer';
 import { Button } from '@/components/ui/Button';
+import { lineAt, SESSIONS, type Session } from '@/content/meditation';
 
 const pad = (n: number) => String(n).padStart(2, '0');
-const TIPS = ['Solte os ombros e o rosto.', 'Sinta o ar entrando e saindo.', 'A mente fugiu? Tudo bem, volte para a respiração.', 'Perceba o corpo apoiado.'];
 
-/** Breathing timer: 4 s in, 6 s out, a tone at the start and at the end. */
+/** Reads a line in Portuguese with the phone's own voice, slowly. */
+function speak(text: string) {
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'pt-BR';
+    u.rate = 0.82;
+    u.pitch = 0.95;
+    const v = speechSynthesis.getVoices().find((x) => x.lang.replace('_', '-') === 'pt-BR');
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch { /* the text on screen still guides */ }
+}
+const hush = () => { try { speechSynthesis.cancel(); } catch { /* no voice here */ } };
+
+/** Pick a session, press play, follow the voice. */
 export function Meditation({ done, onDone }: { done: boolean; onDone: () => void }) {
-  const [min, setMin] = useState(10);
-  const [left, setLeft] = useState<number | null>(null);
+  const [s, setS] = useState<Session | null>(null);
+  const [sec, setSec] = useState(0);
   const [paused, setPaused] = useState(false);
-  const end = useRef(0);
+  const [voice, setVoice] = useState(true);
+  const from = useRef(0);
   const beep = useBeeper(true);
   const cb = useRef(onDone);
   cb.current = onDone;
-  const running = left !== null && !paused;
+  const running = !!s && !paused;
   useWakeLock(running);
+
   useEffect(() => {
     if (!running) return;
-    const id = setInterval(() => {
-      const s = Math.max(0, Math.round((end.current - Date.now()) / 1000));
-      setLeft(s);
-      if (s === 0) { setLeft(null); beep.stop(); cb.current(); }
-    }, 250);
+    const id = setInterval(() => setSec(Math.floor((Date.now() - from.current) / 1000)), 250);
     return () => clearInterval(id);
   }, [running]);
+  const line = s ? lineAt(s, sec) : null;
+  useEffect(() => { if (line && running && voice) speak(line.text); }, [line?.text, running]);
+  useEffect(() => {
+    if (!s || sec < s.minutes * 60) return;
+    setS(null);
+    beep.stop();
+    cb.current();
+  }, [s, sec]);
+  useEffect(() => hush, []);
 
-  const start = () => { end.current = Date.now() + min * 60_000; setPaused(false); setLeft(min * 60); beep.start(); };
-  const toggle = () => { if (paused) end.current = Date.now() + (left ?? 0) * 1000; setPaused(!paused); };
-  const spent = left === null ? 0 : min * 60 - left;
+  const start = (x: Session) => { from.current = Date.now(); setSec(0); setPaused(false); setS(x); beep.start(); };
+  const toggle = () => { if (paused) from.current = Date.now() - sec * 1000; else hush(); setPaused(!paused); };
 
-  return (
-    <div className="grid justify-items-center gap-5 px-3 py-6 text-center">
-      <div className="grid size-60 place-items-center rounded-full" style={{ background: 'color-mix(in srgb, var(--c-mente) 10%, transparent)' }}>
-        <div className={`grid size-52 place-items-center rounded-full ${running ? 'breathe' : ''}`} style={{ background: 'color-mix(in srgb, var(--c-mente) 28%, transparent)' }}>
-          <span aria-hidden className="text-5xl">🧘</span>
+  if (s && line) {
+    const left = Math.max(0, s.minutes * 60 - sec);
+    return (
+      <div className="grid justify-items-center gap-6 px-4 py-8 text-center">
+        <div className="grid size-56 place-items-center rounded-full" style={{ background: 'color-mix(in srgb, var(--c-mente) 12%, transparent)' }}>
+          <div className={`size-48 rounded-full ${running ? 'breathe' : ''}`} style={{ background: 'color-mix(in srgb, var(--c-mente) 55%, transparent)' }} />
+        </div>
+        <p aria-live="polite" className="min-h-24 max-w-md text-2xl leading-snug font-semibold">{line.text}</p>
+        <div role="timer" aria-label="Tempo restante" className="text-ink3 tabular-nums">{pad(Math.floor(left / 60))}:{pad(left % 60)}</div>
+        <div className="flex gap-2">
+          <Button variant="ghost" aria-pressed={voice} aria-label="Voz" onClick={() => { if (voice) hush(); setVoice(!voice); }}>{voice ? '🔊' : '🔇'}</Button>
+          <Button variant="primary" className="px-8" onClick={toggle}>{paused ? 'Continuar' : 'Pausar'}</Button>
+          <Button variant="ghost" onClick={() => { hush(); setS(null); }}>Sair</Button>
         </div>
       </div>
-      {left === null ? (
-        <>
-          {done && <p className="font-semibold text-ok-tx">✓ Meditação de hoje feita</p>}
-          <div role="group" aria-label="Duração" className="flex flex-wrap justify-center gap-2">{[2, 5, 10, 15].map((m) => <Button key={m} aria-pressed={m === min} onClick={() => setMin(m)} className={`px-3 whitespace-nowrap ${m === min ? 'border-pri text-pri' : ''}`}>{m} min</Button>)}</div>
-          <Button variant="primary" className="min-h-14 w-full max-w-xs text-lg" onClick={start}>Começar</Button>
-          <p className="text-ink2">Dia corrido? Dois minutos já contam.</p>
-        </>
-      ) : (
-        <>
-          <div role="timer" aria-label="Tempo restante" className="text-5xl font-bold tabular-nums">{pad(Math.floor(left / 60))}:{pad(left % 60)}</div>
-          <p className="text-xl font-semibold">{paused ? 'Pausado' : spent % 10 < 4 ? 'Inspire' : 'Solte o ar'}</p>
-          <p className="text-ink2">{TIPS[Math.floor(spent / 40) % TIPS.length]}</p>
-          <div className="flex gap-2"><Button onClick={toggle}>{paused ? 'Continuar' : 'Pausar'}</Button><Button variant="ghost" onClick={() => setLeft(null)}>Parar</Button></div>
-        </>
-      )}
+    );
+  }
+  return (
+    <div className="grid gap-3">
+      {done && <p className="font-semibold text-ok-tx">✓ Feita hoje</p>}
+      {SESSIONS.map((x, i) => (
+        <button key={x.id} type="button" onClick={() => start(x)} className={`flex min-h-24 items-center gap-4 rounded-2xl border-2 bg-sf px-5 text-left ${i === 0 ? 'border-pri' : 'border-ln'}`}>
+          <span aria-hidden className="text-4xl">{x.icon}</span>
+          <span className="flex-1"><b className="block text-xl">{x.title}</b><span className="text-ink3">{x.minutes} min, com voz</span></span>
+          <span aria-hidden className="grid size-12 place-content-center rounded-full bg-pri-btn text-xl text-pri-on">▶</span>
+        </button>
+      ))}
+      <a href="https://open.spotify.com/search/medita%C3%A7%C3%A3o%20guiada%20iniciantes" target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center justify-center rounded-2xl border border-ln bg-sf font-semibold">🎧 Ouvir uma no Spotify ↗</a>
     </div>
   );
 }

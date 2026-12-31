@@ -302,7 +302,8 @@ function scheduleFor(date, rec, settings) {
     return effectiveSchedule(date, {
       defaults: baseDay(date, settings.times),
       variants: VARIANTS_2027,
-      variant: rec.variant,
+      // Nothing to move on a weekend: there is no gym.
+      variant: rec.variant === "morning_training" && !s ? "default" : rec.variant,
       edits: rec.edits,
       trainingTitle: s?.title
     });

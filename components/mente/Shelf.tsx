@@ -9,7 +9,7 @@ import { shelf } from '@/content/books';
 import type { Book, BookStatus } from '@/lib/types';
 import type { Today } from '@/lib/use-today';
 
-const LABEL: Record<Exclude<BookStatus, 'removido'>, [string, Tone]> = { lendo: ['Lendo', 'pr'], pausado: ['Pausado', 'wn'], quero: ['Quero ler', 'nu'], lido: ['Lido', 'ok'] };
+const LABEL: Record<Exclude<BookStatus, 'removido'>, [string, Tone]> = { lendo: ['Lendo', 'pr'], pausado: ['Pausado', 'wn'], quero: ['Quero ler', 'nu'], estante: ['Na estante', 'nu'], lido: ['Lido', 'ok'] };
 const SPINE = ['#3f50c9', '#a63d2f', '#1f7a4c', '#8a5a14', '#6b3fa0', '#0b6b7d', '#a02c62', '#4b5563'];
 const field = 'min-h-11 w-full rounded-lg border border-ln-in bg-sf px-3 text-base font-normal text-ink';
 
@@ -21,9 +21,13 @@ export function Shelf({ t }: { t: Today }) {
   const books = shelf(t.books);
   const [edit, setEdit] = useState<Book | null>(null);
   const reading = books.filter((b) => b.status === 'lendo');
-  const groups: [string, BookStatus[]][] = [['Próximos', ['pausado', 'quero']], ['Já li', ['lido']]];
+  const groups: [string, BookStatus[]][] = [['Próximos', ['pausado', 'quero']], ['Na estante', ['estante']], ['Já li', ['lido']]];
   const save = (b: Book) => { t.saveBook(b); setEdit(null); };
-  const line = (b: Book) => [b.page ? `Página ${b.page}${b.pages ? ` de ${b.pages}` : ''}` : '', b.note].filter(Boolean).join(' · ');
+  const line = (b: Book) => {
+    const about = b.approx ? 'cerca de ' : '';
+    const pages = b.page ? `Página ${b.page}${b.pages ? ` de ${about}${b.pages}` : ''}` : b.pages ? `${b.approx ? '≈ ' : ''}${b.pages} páginas` : '';
+    return [pages, b.page && b.pages ? `${b.approx ? '≈ ' : ''}${Math.round((b.page / b.pages) * 100)}%` : '', b.note].filter(Boolean).join(' · ');
+  };
 
   return (
     <div className="grid gap-4">
@@ -36,7 +40,7 @@ export function Shelf({ t }: { t: Today }) {
               <p className="font-semibold">{line(b)}</p>
               {b.pages && b.page ? <ProgressBar value={(b.page / b.pages) * 100} label={`Progresso em ${b.title}`} /> : null}
               <div className="flex flex-wrap gap-2">
-                <Button variant="primary" onClick={() => { t.saveBook({ ...b, page: Math.min(b.pages ?? 9999, (b.page ?? 0) + 5) }); t.updateDay({ done: { ...t.rec.done, reading: true } }); t.toast('+5 páginas. Leitura de hoje feita.'); }}>Li 5 páginas</Button>
+                <Button variant="primary" onClick={() => { t.saveBook({ ...b, page: Math.min(b.pages && !b.approx ? b.pages : 9999, (b.page ?? 0) + 5) }); t.updateDay({ done: { ...t.rec.done, reading: true } }); t.toast('+5 páginas. Leitura de hoje feita.'); }}>Li 5 páginas</Button>
                 <Button onClick={() => setEdit(b)}>Mudar página</Button>
               </div>
             </div>
@@ -65,7 +69,7 @@ export function Shelf({ t }: { t: Today }) {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
             const n = (k: string) => { const v = Number(f.get(k)); return v > 0 ? Math.round(v) : undefined; };
-            save({ ...edit, title: String(f.get('title')).trim(), author: String(f.get('author')).trim(), status: f.get('status') as BookStatus, page: n('page'), pages: n('pages'), note: String(f.get('note')).trim() || undefined });
+            save({ ...edit, approx: edit.approx && n('pages') === edit.pages, title: String(f.get('title')).trim(), author: String(f.get('author')).trim(), status: f.get('status') as BookStatus, page: n('page'), pages: n('pages'), note: String(f.get('note')).trim() || undefined });
           }}>
             <div className="grid grid-cols-2 gap-3">
               <label className="grid gap-1 font-semibold text-ink2">Página atual<input name="page" type="number" min="0" defaultValue={edit.page ?? ''} className={field} /></label>

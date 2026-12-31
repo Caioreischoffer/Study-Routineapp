@@ -14,7 +14,7 @@ import { isNewRoutine } from '@/lib/routine2027';
 import type { LiftLog } from '@/lib/types';
 import type { Today } from '@/lib/use-today';
 
-const CHIP = ['Push', 'Pull', 'Pernas', 'Superior', 'Inferior'];
+const CHIP = WORKOUT_WEEK.flatMap((w) => (w ? [w.title] : []));
 
 export function Workout2027({ t }: { t: Today }) {
   const [day, setDay] = useState(t.dayIdx > 4 ? 0 : t.dayIdx);

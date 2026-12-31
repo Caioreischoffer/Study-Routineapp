@@ -14,7 +14,7 @@ const i = (food: FoodId, grams: number): MealItem => ({ food, grams });
 export const WEEK_PLAN: DayPlan[] = [
   // Segunda
   {
-    training: 'Push',
+    training: 'Push + Muay Thai',
     meals: {
       breakfast: [i('pao_frances', 100), i('ovo', 100), i('queijo_minas', 30), i('leite', 250), i('mamao', 150)],
       snack_am: [i('iogurte', 170), i('aveia', 30), i('banana', 70)],
@@ -26,7 +26,7 @@ export const WEEK_PLAN: DayPlan[] = [
   },
   // Terça
   {
-    training: 'Pull + Muay Thai',
+    training: 'Pernas',
     meals: {
       breakfast: [i('aveia', 60), i('leite', 300), i('banana', 70), i('ovo', 100), i('pasta_amendoim', 15)],
       snack_am: [i('pao_integral', 50), i('queijo_minas', 30), i('maca', 130)],
@@ -38,7 +38,7 @@ export const WEEK_PLAN: DayPlan[] = [
   },
   // Quarta
   {
-    training: 'Pernas',
+    training: 'Pull',
     meals: {
       breakfast: [i('pao_frances', 100), i('ovo', 100), i('mucarela', 30), i('leite', 250), i('laranja', 140)],
       snack_am: [i('iogurte', 170), i('aveia', 30), i('mamao', 150)],
@@ -50,7 +50,7 @@ export const WEEK_PLAN: DayPlan[] = [
   },
   // Quinta
   {
-    training: 'Superior + Muay Thai',
+    training: 'Inferior',
     meals: {
       breakfast: [i('cuscuz', 150), i('ovo', 100), i('queijo_minas', 30), i('leite', 250), i('mamao', 150)],
       snack_am: [i('iogurte', 170), i('aveia', 30), i('banana', 70)],
@@ -62,7 +62,7 @@ export const WEEK_PLAN: DayPlan[] = [
   },
   // Sexta
   {
-    training: 'Inferior',
+    training: 'Superior + Muay Thai',
     meals: {
       breakfast: [i('aveia', 60), i('leite', 300), i('banana', 100), i('ovo', 100), i('pasta_amendoim', 15)],
       snack_am: [i('pao_integral', 50), i('mucarela', 30), i('laranja', 140)],

@@ -77,8 +77,8 @@ export type Settings = {
 
 export type Roadmap = { done: Record<string, boolean> };
 
-export type BookStatus = 'lendo' | 'pausado' | 'quero' | 'lido' | 'removido';
-export type Book = { id: string; title: string; author: string; status: BookStatus; order: number; page?: number; pages?: number; note?: string; updated?: string };
+export type BookStatus = 'lendo' | 'pausado' | 'quero' | 'estante' | 'lido' | 'removido';
+export type Book = { id: string; title: string; author: string; status: BookStatus; order: number; page?: number; pages?: number; /** `pages` came from another edition: show the percentage as approximate. */ approx?: boolean; note?: string; updated?: string };
 
 /** One gym session: sets done per exercise. `kg` is seconds for timed exercises. */
 export type LiftSet = { kg: number; reps: number };

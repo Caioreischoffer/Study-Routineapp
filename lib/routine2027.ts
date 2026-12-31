@@ -35,7 +35,10 @@ const WEEKDAY: Block[] = [
   b('sleep', 'sleep', '22:30', '24:00', 'Dormir'),
 ];
 
-/** Tuesday and Thursday: class at 19:00, dinner after it. */
+/** Class days, Monday = 0: the school only has Monday, Wednesday and Friday; Wednesday is left free. */
+export const MUAY_DAYS = [0, 4];
+
+/** Class at 19:00, dinner after it. */
 const MUAY_DAY: Block[] = WEEKDAY.flatMap((x) => {
   if (x.key === 'games') return [{ ...x, end: '18:30' }];
   if (x.key === 'dinner') return [b('muay', 'muay', '19:00', '20:00', 'Muay Thai'), { ...x, start: '20:20', end: '21:00' }];
@@ -63,11 +66,11 @@ const WEEKEND: Block[] = [
 /** The normal day for a date, with the times moved in Configurações. */
 export function baseDay(date: Date, times?: { week?: Record<string, string>; weekend?: Record<string, string> }): Block[] {
   const i = weekdayIndex(date);
-  const base = i > 4 ? WEEKEND : i === 1 || i === 3 ? MUAY_DAY : WEEKDAY;
+  const base = i > 4 ? WEEKEND : MUAY_DAYS.includes(i) ? MUAY_DAY : WEEKDAY;
   const moved = (i > 4 ? times?.weekend : times?.week) ?? {};
   return base.map((x) => {
     const start = moved[x.key];
-    if (!start || (x.key === 'dinner' && (i === 1 || i === 3))) return { ...x };
+    if (!start || (x.key === 'dinner' && MUAY_DAYS.includes(i))) return { ...x };
     return { ...x, start, end: fromMinutes(toMinutes(start) + toMinutes(x.end) - toMinutes(x.start)) };
   });
 }

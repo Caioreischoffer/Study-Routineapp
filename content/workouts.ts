@@ -1,4 +1,4 @@
-/** 5-day split starting 4 Jan 2027: push, pull, legs, upper, lower. Photos: free-exercise-db. */
+/** 5-day split starting 4 Jan 2027: push, legs, pull, lower, upper. Photos: free-exercise-db. */
 
 export type Exercise = {
   id: string;
@@ -64,8 +64,8 @@ const LEGS: Workout = { id: 'pernas', title: 'Pernas', focus: 'Coxa, posterior e
 const UPPER: Workout = { id: 'superior', title: 'Superior', focus: 'Peito, costas, ombro e braço, mais leve', intensity: 'Leve', items: [w('supino_halter', 10, 15), w('puxada_triangulo', 10, 15), w('remada_maquina', 10, 15), w('elevacao_lateral', 12, 15, 60), w('rosca_martelo', 10, 15, 60)] };
 const LOWER: Workout = { id: 'inferior', title: 'Inferior', focus: 'Glúteo, posterior e coxa', intensity: 'Moderada', items: [w('agachamento_goblet', 8, 12, 120), w('stiff', 8, 12, 120), w('afundo', 8, 12), w('flexora_sentado', 10, 15), w('panturrilha_sentado', 12, 15, 60)] };
 
-/** Monday first; no gym on the weekend. */
-export const WORKOUT_WEEK: (Workout | null)[] = [PUSH, PULL, LEGS, UPPER, LOWER, null, null];
+/** Monday first; no gym on the weekend. Legs stay on Tuesday and Thursday, away from Muay Thai (Monday and Friday). */
+export const WORKOUT_WEEK: (Workout | null)[] = [PUSH, LEGS, PULL, LOWER, UPPER, null, null];
 
 /** Two light weeks first (2 sets), then 3. */
 export const setsFor = (date: string) => (date < '2027-01-18' ? 2 : 3);

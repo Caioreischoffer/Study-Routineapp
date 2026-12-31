@@ -127,7 +127,7 @@ var PULL = { id: "pull", title: "Pull", focus: "Costas e b\xEDceps", intensity: 
 var LEGS = { id: "pernas", title: "Pernas", focus: "Coxa, posterior e panturrilha", intensity: "Moderada", items: [w("leg_press", 8, 12, 120), w("flexora_deitado", 10, 15), w("extensora", 10, 15), w("panturrilha_pe", 12, 15, 60), w("prancha", 20, 40, 60)] };
 var UPPER = { id: "superior", title: "Superior", focus: "Peito, costas, ombro e bra\xE7o, mais leve", intensity: "Leve", items: [w("supino_halter", 10, 15), w("puxada_triangulo", 10, 15), w("remada_maquina", 10, 15), w("elevacao_lateral", 12, 15, 60), w("rosca_martelo", 10, 15, 60)] };
 var LOWER = { id: "inferior", title: "Inferior", focus: "Gl\xFAteo, posterior e coxa", intensity: "Moderada", items: [w("agachamento_goblet", 8, 12, 120), w("stiff", 8, 12, 120), w("afundo", 8, 12), w("flexora_sentado", 10, 15), w("panturrilha_sentado", 12, 15, 60)] };
-var WORKOUT_WEEK = [PUSH, PULL, LEGS, UPPER, LOWER, null, null];
+var WORKOUT_WEEK = [PUSH, LEGS, PULL, LOWER, UPPER, null, null];
 
 // lib/routine2027.ts
 var ROUTINE_START = "2027-01-04";
@@ -166,6 +166,7 @@ var WEEKDAY = [
   b("winddown", "winddown", "22:10", "22:30", "Luz baixa e preparar o amanh\xE3"),
   b("sleep", "sleep", "22:30", "24:00", "Dormir")
 ];
+var MUAY_DAYS = [0, 4];
 var MUAY_DAY = WEEKDAY.flatMap((x) => {
   if (x.key === "games") return [{ ...x, end: "18:30" }];
   if (x.key === "dinner") return [b("muay", "muay", "19:00", "20:00", "Muay Thai"), { ...x, start: "20:20", end: "21:00" }];
@@ -190,11 +191,11 @@ var WEEKEND = [
 ];
 function baseDay(date, times) {
   const i = weekdayIndex(date);
-  const base = i > 4 ? WEEKEND : i === 1 || i === 3 ? MUAY_DAY : WEEKDAY;
+  const base = i > 4 ? WEEKEND : MUAY_DAYS.includes(i) ? MUAY_DAY : WEEKDAY;
   const moved = (i > 4 ? times?.weekend : times?.week) ?? {};
   return base.map((x) => {
     const start = moved[x.key];
-    if (!start || x.key === "dinner" && (i === 1 || i === 3)) return { ...x };
+    if (!start || x.key === "dinner" && MUAY_DAYS.includes(i)) return { ...x };
     return { ...x, start, end: fromMinutes(toMinutes(start) + toMinutes(x.end) - toMinutes(x.start)) };
   });
 }

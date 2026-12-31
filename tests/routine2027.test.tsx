@@ -31,11 +31,12 @@ describe('routine from 4 January', () => {
   });
   it('has the agreed times on Monday', () => {
     const at = Object.fromEntries(sched(0).map((b) => [b.key, b.start]));
-    expect(at).toMatchObject({ wake: '06:30', drive: '06:45', mob_am: '07:15', shower: '07:30', meditation: '07:45', breakfast: '08:00', study: '08:30', lunch: '12:00', training: '14:30', pickup: '16:00', games: '17:30', journal: '21:30', reading: '21:40', sleep: '22:30' });
+    expect(at).toMatchObject({ wake: '06:30', drive: '06:45', mob_am: '07:15', shower: '07:30', meditation: '07:45', breakfast: '08:00', study: '08:30', lunch: '12:00', training: '14:30', pickup: '16:00', games: '17:30', muay: '19:00', dinner: '20:20', journal: '21:30', reading: '21:40', sleep: '22:30' });
     expect(sched(0).find((b) => b.key === 'training')?.title).toBe('Treino: Push');
   });
-  it('has Muay Thai at 19:00 on Tuesday and Thursday only, plus the gym', () => {
-    expect([0, 1, 2, 3, 4, 5, 6].filter((n) => sched(n).some((b) => b.kind === 'muay' && b.start === '19:00'))).toEqual([1, 3]);
+  it('has Muay Thai at 19:00 on Monday and Friday only, and never on a leg day', () => {
+    expect([0, 1, 2, 3, 4, 5, 6].filter((n) => sched(n).some((b) => b.kind === 'muay' && b.start === '19:00'))).toEqual([0, 4]);
+    for (const n of [0, 4]) expect(['pernas', 'inferior']).not.toContain(WORKOUT_WEEK[n]!.id);
     expect([0, 1, 2, 3, 4, 5, 6].filter((n) => sched(n).some((b) => b.kind === 'training'))).toEqual([0, 1, 2, 3, 4]);
   });
   it('never overlaps, except the snack inside the study block', () => {
@@ -48,20 +49,20 @@ describe('routine from 4 January', () => {
     const days = Object.fromEntries([0, 1, 2, 3, 4].map((n) => { const d = iso(day(n)); return [d, { ...emptyDay(d), training: true, done: { muay: true } }]; }));
     const run = () => streaksFor({ weeks: {}, days, today: iso(day(7)), currentWeek: templateWeek('2027-01-11', false) }).training.current;
     expect(run()).toBe(5);
-    days[iso(day(3))].done = { muay: false };
-    expect(run()).toBe(1);
+    days[iso(day(4))].done = { muay: false };
+    expect(run()).toBe(0);
   });
 });
 
 describe('reminders', () => {
   it('come at the right minute, once relevant, and skip what is done', () => {
-    const rec = emptyDay(iso(day(1)));
-    const all = remindersFor(sched(1), rec, { uni: false });
+    const rec = emptyDay(iso(day(0)));
+    const all = remindersFor(sched(0), rec, { uni: false });
     expect(dueNow(all, toMinutes('14:15')).map((r) => r.key)).toEqual(['training']);
     expect(dueNow(all, toMinutes('18:30')).map((r) => r.key)).toEqual(['muay']);
     expect(dueNow(all, toMinutes('03:00'))).toEqual([]);
-    expect(remindersFor(sched(1), { ...rec, training: true }, { uni: false }).some((r) => r.key === 'training')).toBe(false);
-    expect(remindersFor(sched(1), rec, { uni: false, notifications: { muay: false } }).some((r) => r.key === 'muay')).toBe(false);
+    expect(remindersFor(sched(0), { ...rec, training: true }, { uni: false }).some((r) => r.key === 'training')).toBe(false);
+    expect(remindersFor(sched(0), rec, { uni: false, notifications: { muay: false } }).some((r) => r.key === 'muay')).toBe(false);
   });
 });
 
@@ -122,11 +123,11 @@ describe('screens', () => {
   it('the shelf merges saved pages over the starting list', () => {
     const s = shelf({ meditacoes: { id: 'meditacoes', page: 40 } as Book });
     expect(s.find((b) => b.id === 'meditacoes')).toMatchObject({ title: 'Meditações', page: 40, status: 'lendo' });
-    expect(s).toHaveLength(8);
+    expect(s).toHaveLength(18);
   });
   it('Calendário shows another day', async () => {
     renderWithData(<CalendarioPage />, { now: MON });
-    await userEvent.click(await screen.findByRole('button', { name: /Terça, 5 jan/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /Sexta, 8 jan/ }));
     expect(screen.getByText('Muay Thai')).toBeInTheDocument();
   });
   it('Trilha marks where you are', async () => {

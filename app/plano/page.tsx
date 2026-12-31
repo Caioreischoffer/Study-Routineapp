@@ -93,9 +93,9 @@ function Times2027() {
         <div role="group" aria-label="Dias" className="flex gap-2">
           {(['week', 'weekend'] as const).map((x) => <Button key={x} aria-pressed={g === x} className={g === x ? 'border-pri text-pri' : ''} onClick={() => setG(x)}>{x === 'week' ? 'Segunda a sexta' : 'Fim de semana'}</Button>)}
         </div>
-        <p className="text-ink2">Vale a partir de 4 de janeiro. Na terça e na quinta, o jantar fica depois do Muay Thai.</p>
+        <p className="text-ink2">Vale a partir de 4 de janeiro. Na segunda e na sexta, o jantar fica depois do Muay Thai.</p>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {baseDay(new Date(2027, 0, g === 'week' ? 4 : 9), d.settings.times).filter((b) => b.key in T27).map((b) => (
+          {baseDay(new Date(2027, 0, g === 'week' ? 5 : 9), d.settings.times).filter((b) => b.key in T27).map((b) => (
             <label key={b.key} className="grid gap-1 text-sm font-semibold text-ink2">
               {T27[b.key]}
               <input type="time" aria-label={`${T27[b.key]} em 2027`} value={b.start} onChange={(e) => e.target.value && save({ ...moved, [b.key]: e.target.value })} className="min-h-11 rounded-lg border border-ln-in bg-sf px-3 text-base text-ink" />

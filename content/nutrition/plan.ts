@@ -12,9 +12,9 @@ const i = (food: FoodId, grams: number): MealItem => ({ food, grams });
 
 /** Monday = 0 … Sunday = 6, like weekdayIndex. Sunday has no pre-workout snack: its calories go to lunch and dinner. */
 export const WEEK_PLAN: DayPlan[] = [
-  // Segunda — Kickboxing
+  // Segunda
   {
-    training: 'Kickboxing',
+    training: 'Push',
     meals: {
       breakfast: [i('pao_frances', 100), i('ovo', 100), i('queijo_minas', 30), i('leite', 250), i('mamao', 150)],
       snack_am: [i('iogurte', 170), i('aveia', 30), i('banana', 70)],
@@ -24,9 +24,9 @@ export const WEEK_PLAN: DayPlan[] = [
       snack_pm: [i('leite', 200)],
     },
   },
-  // Terça — Academia (corpo inteiro)
+  // Terça
   {
-    training: 'Academia',
+    training: 'Pull + Muay Thai',
     meals: {
       breakfast: [i('aveia', 60), i('leite', 300), i('banana', 70), i('ovo', 100), i('pasta_amendoim', 15)],
       snack_am: [i('pao_integral', 50), i('queijo_minas', 30), i('maca', 130)],
@@ -36,9 +36,9 @@ export const WEEK_PLAN: DayPlan[] = [
       snack_pm: [i('iogurte', 170)],
     },
   },
-  // Quarta — Natação
+  // Quarta
   {
-    training: 'Natação',
+    training: 'Pernas',
     meals: {
       breakfast: [i('pao_frances', 100), i('ovo', 100), i('mucarela', 30), i('leite', 250), i('laranja', 140)],
       snack_am: [i('iogurte', 170), i('aveia', 30), i('mamao', 150)],
@@ -48,9 +48,9 @@ export const WEEK_PLAN: DayPlan[] = [
       snack_pm: [i('leite', 200)],
     },
   },
-  // Quinta — Kickboxing
+  // Quinta
   {
-    training: 'Kickboxing',
+    training: 'Superior + Muay Thai',
     meals: {
       breakfast: [i('cuscuz', 150), i('ovo', 100), i('queijo_minas', 30), i('leite', 250), i('mamao', 150)],
       snack_am: [i('iogurte', 170), i('aveia', 30), i('banana', 70)],
@@ -60,9 +60,9 @@ export const WEEK_PLAN: DayPlan[] = [
       snack_pm: [i('leite', 200)],
     },
   },
-  // Sexta — Academia (corpo inteiro)
+  // Sexta
   {
-    training: 'Academia',
+    training: 'Inferior',
     meals: {
       breakfast: [i('aveia', 60), i('leite', 300), i('banana', 100), i('ovo', 100), i('pasta_amendoim', 15)],
       snack_am: [i('pao_integral', 50), i('mucarela', 30), i('laranja', 140)],
@@ -72,9 +72,9 @@ export const WEEK_PLAN: DayPlan[] = [
       snack_pm: [i('iogurte', 170)],
     },
   },
-  // Sábado — Treino leve
+  // Sábado
   {
-    training: 'Treino leve',
+    training: 'Dia livre',
     meals: {
       breakfast: [i('pao_frances', 100), i('ovo', 100), i('requeijao', 20), i('leite', 250), i('manga', 150)],
       snack_am: [i('iogurte', 170), i('aveia', 30)],
@@ -116,4 +116,21 @@ export function itemTotals(items: MealItem[]): Totals {
 
 export function dayTotals(day: DayPlan): Totals {
   return itemTotals(Object.values(day.meals).flat());
+}
+
+/** Three versions of a meal: the day's own, then the two closest in energy and protein from the rest of the week. */
+export function mealOptions(day: number, key: MealKey): { from: number; items: MealItem[]; totals: Totals }[] {
+  const all = WEEK_PLAN.flatMap((d, from) => (d.meals[key] ? [{ from, items: d.meals[key]!, totals: itemTotals(d.meals[key]!) }] : []));
+  const base = all.find((x) => x.from === day);
+  if (!base) return [];
+  const sig = (x: { items: MealItem[] }) => x.items.map((i) => i.food).sort().join();
+  const gap = (x: { totals: Totals }) => Math.abs(x.totals.kcal - base.totals.kcal) + 4 * Math.abs(x.totals.protein - base.totals.protein);
+  const seen = new Set([sig(base)]);
+  const rest = all.filter((x) => x !== base).sort((a, b) => gap(a) - gap(b)).filter((x) => !seen.has(sig(x)) && seen.add(sig(x)));
+  return [base, ...rest.slice(0, 2)];
+}
+
+/** What a meal is made of today, after the chosen option. */
+export function chosenItems(day: number, key: MealKey, choice?: number): MealItem[] | undefined {
+  return WEEK_PLAN[choice ?? day]?.meals[key] ?? WEEK_PLAN[day].meals[key];
 }

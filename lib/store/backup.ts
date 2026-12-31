@@ -1,4 +1,4 @@
-import type { Card, Course, Roadmap, Settings, Week } from '../types';
+import type { Book, Card, Course, JournalEntry, LiftLog, Roadmap, Settings, Week } from '../types';
 import type { DayRecord, Store } from './types';
 
 export type BackupV3 = {
@@ -11,6 +11,9 @@ export type BackupV3 = {
   weeks: Week[];
   days: DayRecord[];
   roadmap: Roadmap | null;
+  books?: Book[];
+  lifts?: LiftLog[];
+  journal?: JournalEntry[];
 };
 
 const NOT_BACKUP = 'este arquivo não é um backup deste app';
@@ -41,17 +44,23 @@ export function parseBackup(json: unknown): BackupV3 {
     weeks,
     days,
     roadmap: isObj(json.roadmap) ? (json.roadmap as Roadmap) : null,
+    books: arr(json.books).filter((x) => typeof x.id === 'string') as unknown as Book[],
+    lifts: arr(json.lifts).filter((x) => typeof x.date === 'string' && isObj(x.sets)) as unknown as LiftLog[],
+    journal: arr(json.journal).filter((x) => typeof x.date === 'string') as unknown as JournalEntry[],
   };
 }
 
 export async function exportBackup(store: Store): Promise<BackupV3> {
-  const [settings, cards, courses, weeks, days, roadmap] = await Promise.all([
+  const [settings, cards, courses, weeks, days, roadmap, books, lifts, journal] = await Promise.all([
     store.get<Settings>('settings/main'),
     store.list<Card>('cards'),
     store.list<Course>('courses'),
     store.list<Week>('weeks'),
     store.list<DayRecord>('days'),
     store.get<Roadmap>('roadmap/main'),
+    store.list<Book>('books'),
+    store.list<LiftLog>('lifts'),
+    store.list<JournalEntry>('journal'),
   ]);
   return {
     app: 'plano27',
@@ -63,6 +72,9 @@ export async function exportBackup(store: Store): Promise<BackupV3> {
     weeks,
     days: days.map(({ id: _id, ...d }) => d as DayRecord),
     roadmap,
+    books,
+    lifts,
+    journal,
   };
 }
 
@@ -78,6 +90,9 @@ export async function restoreBackup(store: Store, data: BackupV3): Promise<void>
     ...data.courses.map((c) => store.set(`courses/${c.id}`, c)),
     ...data.weeks.map((w) => store.set(`weeks/${w.id}`, w)),
     ...data.days.map((d) => store.set(`days/${d.date}`, d)),
+    ...(data.books ?? []).map((b) => store.set(`books/${b.id}`, b)),
+    ...(data.lifts ?? []).map((l) => store.set(`lifts/${l.date}`, l)),
+    ...(data.journal ?? []).map((e) => store.set(`journal/${e.date}`, e)),
     store.set('settings/main', data.settings),
     ...(data.roadmap ? [store.set('roadmap/main', data.roadmap)] : []),
   ]);

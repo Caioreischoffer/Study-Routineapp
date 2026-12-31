@@ -9,9 +9,9 @@ export function templateWeek(id: string, uni: boolean): Week {
   const cards = T('Criar 2–4 cartões do que aprendi', 15, 'cards');
   const py = uni
     ? [T('Faculdade: aula + atividade da Uniasselvi', 90, 'lesson'), T('Exercícios da faculdade ou do CS50P', 50, 'practice')]
-    : [C('CS50P: 1 aula com anotações', 90, 'lesson', 'cs50p', 'aulas', 'CS50P'), C('CS50P: problem set da aula', 50, 'practice', 'cs50p', 'prat', 'CS50P')];
+    : [C('CS50P: 1 aula', 90, 'lesson', 'cs50p', 'aulas', 'CS50P'), C('CS50P: problem set da aula', 50, 'practice', 'cs50p', 'prat', 'CS50P')];
   const ia = [
-    C('IA: 1 seção do AWS AI Practitioner (Udemy), com anotações', 90, 'lesson', 'aws-aip', 'aulas', 'AWS AI Practitioner'),
+    C('IA: 1 seção do AWS AI Practitioner (Udemy)', 90, 'lesson', 'aws-aip', 'aulas', 'AWS AI Practitioner'),
     T('Simulado ou perguntas de revisão da seção', 50, 'quiz'),
   ];
   const days: { f: string; tasks: Task[] }[] = [

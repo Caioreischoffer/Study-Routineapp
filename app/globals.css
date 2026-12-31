@@ -48,7 +48,20 @@
 html { -webkit-tap-highlight-color: transparent; }
 body { background: var(--bg); color: var(--ink); font-size: 17px; line-height: 1.55; }
 :focus-visible { outline: 3px solid var(--p300); outline-offset: 2px; }
-button, input, select, textarea { font: inherit; color: inherit; }
+/* In the base layer, so utility classes such as text-white win. */
+@layer base { button, input, select, textarea { font: inherit; color: inherit; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Category colours: always next to an icon or a label. */
+:root {
+  --c-estudo: light-dark(#5266e0, #7486ea); --c-corpo: light-dark(#d9480f, #ff8a4c); --c-comida: light-dark(#1f8a4c, #4cc283);
+  --c-mente: light-dark(#8a3ffc, #b794ff); --c-lazer: light-dark(#0b7285, #3bc9db); --c-rotina: light-dark(#858ea2, #6d768a);
+}
+@keyframes frame-b { 0%, 45% { opacity: 0; } 55%, 100% { opacity: 1; } }
+.frame-b { animation: frame-b 1.6s ease-in-out infinite alternate; }
+@keyframes breathe { 0%, 100% { transform: scale(.6); } 40%, 50% { transform: scale(1); } }
+.breathe { animation: breathe 10s ease-in-out infinite; }
+/* Reduced motion: the two photos sit side by side instead of alternating. */
+@media (prefers-reduced-motion: reduce) { .frame-b { animation: none; opacity: 1; clip-path: inset(0 0 0 50%); } .breathe { animation: none; } }

@@ -45,7 +45,7 @@ function reducer(phases: Phase[]) {
 }
 
 type Ctx = AudioContext;
-function useBeeper(on: boolean) {
+export function useBeeper(on: boolean) {
   const ctx = useRef<Ctx | null>(null);
   const onRef = useRef(on);
   onRef.current = on;
@@ -89,7 +89,7 @@ function useBeeper(on: boolean) {
 }
 
 /** Keeps the screen on while `active`; the browser drops the lock when the tab hides, so it is re-requested on return. */
-function useWakeLock(active: boolean) {
+export function useWakeLock(active: boolean) {
   useEffect(() => {
     if (!active || typeof navigator === 'undefined' || !('wakeLock' in navigator)) return;
     let lock: WakeLockSentinel | null = null;

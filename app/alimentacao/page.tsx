@@ -1,14 +1,14 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { MealCard } from '@/components/comida/MealCard';
 import { StreakFire } from '@/components/StreakFire';
 import { Button } from '@/components/ui/Button';
 import { CheckRow } from '@/components/ui/CheckRow';
 import { Pill } from '@/components/ui/Pill';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Section } from '@/components/ui/Section';
-import { FOODS } from '@/content/nutrition/foods';
 import { GUIDE, REFERENCES } from '@/content/nutrition/guide';
-import { TARGETS, WEEK_PLAN, dayTotals, itemTotals, type MealItem } from '@/content/nutrition/plan';
+import { TARGETS, WEEK_PLAN, chosenItems, itemTotals } from '@/content/nutrition/plan';
 import { SHOPPING, SHOPPING_SECTIONS, SHOPPING_TOTAL, brl } from '@/content/nutrition/shopping';
 import { DIAS } from '@/lib/date';
 import { DEFAULT_DAY, MEAL_KEYS, type MealKey } from '@/lib/schedule';
@@ -18,29 +18,6 @@ const SHORT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const SHOP_KEY = 'plano.alimentacao.compras';
 const MEAL_TITLE = Object.fromEntries(DEFAULT_DAY.filter((b) => b.mealKey).map((b) => [b.mealKey, b.title])) as Record<MealKey, string>;
 const num = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-
-function household(item: MealItem): string {
-  const m = FOODS[item.food].measure;
-  const n = Math.round((item.grams / m.grams) * 2) / 2;
-  return n >= 0.5 ? `≈ ${num(n)} × ${m.label}` : '';
-}
-
-function FoodList({ items }: { items: MealItem[] }) {
-  const t = itemTotals(items);
-  return (
-    <div className="px-4 pb-3 pl-[52px]">
-      <ul className="grid gap-0.5 text-[15px]">
-        {items.map((it) => (
-          <li key={it.food} className="flex flex-wrap gap-x-2">
-            <span>{FOODS[it.food].name}</span>
-            <span className="text-ink3">{it.grams} g {household(it) && `· ${household(it)}`}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-1 text-sm font-semibold text-pri-tx">{t.kcal} kcal · P {Math.round(t.protein)} g</p>
-    </div>
-  );
-}
 
 function Macro({ label, value, target, unit }: { label: string; value: number; target: number; unit: string }) {
   return (
@@ -86,8 +63,9 @@ export default function AlimentacaoPage() {
   const t = useToday();
   const [day, setDay] = useState(t.dayIdx);
   const plan = WEEK_PLAN[day];
-  const totals = dayTotals(plan);
   const isToday = day === t.dayIdx;
+  const pick = (k: MealKey) => (isToday ? t.rec.mealChoice?.[k] : undefined) ?? day;
+  const totals = itemTotals(MEAL_KEYS.filter((k) => plan.meals[k]).flatMap((k) => chosenItems(day, k, pick(k)) ?? []));
   const shop = useShoppingChecks();
 
   // Today follows the live schedule (times, day variant); other days follow the plan.
@@ -101,7 +79,7 @@ export default function AlimentacaoPage() {
         <div>
           <p className="text-sm font-semibold text-pri-tx">Alimentação · {DIAS[t.dayIdx]}</p>
           <h1 className="text-[28px] font-bold md:text-[34px]">Cardápio da semana</h1>
-          <p className="text-ink2">Marque cada refeição de hoje. As 5 principais acendem o fogo.</p>
+          <p className="text-ink2">Escolha uma das 3 opções de cada refeição e marque quando comer.</p>
         </div>
         <StreakFire area="food" count={t.streaks.food.current} lit={t.streaks.food.todayDone} size="lg" />
       </header>
@@ -134,26 +112,11 @@ export default function AlimentacaoPage() {
 
       <Section title={`Refeições de ${DIAS[day].toLowerCase()}`}>
         <div>
-          {meals.map((m) => {
-            const items = plan.meals[m.key];
-            return (
-              <div key={m.key} role="group" aria-label={m.title} className="border-t border-ln first:border-t-0">
-                {isToday ? (
-                  <ul>
-                    <CheckRow
-                      label={`${m.title} ${m.start}`}
-                      checked={!!t.rec.meals[m.key]}
-                      onChange={(on) => t.updateDay({ meals: { ...t.rec.meals, [m.key]: on } })}
-                      meta={m.start}
-                    />
-                  </ul>
-                ) : (
-                  <h3 className="flex min-h-12 items-center px-4 pt-2 font-semibold">{m.title}</h3>
-                )}
-                {items ? <FoodList items={items} /> : <p className="px-4 pb-3 pl-[52px] text-sm text-ink3">Livre: escolha uma fruta ou iogurte.</p>}
-              </div>
-            );
-          })}
+          {meals.map((m) => (
+            <MealCard key={m.key} day={day} mealKey={m.key} title={m.title} start={m.start} choice={pick(m.key)}
+              onChoose={isToday ? (from) => t.updateDay({ mealChoice: { ...t.rec.mealChoice, [m.key]: from } }) : undefined}
+              checked={!!t.rec.meals[m.key]} onCheck={isToday ? (on) => t.updateDay({ meals: { ...t.rec.meals, [m.key]: on } }) : undefined} />
+          ))}
         </div>
       </Section>
 
@@ -163,7 +126,7 @@ export default function AlimentacaoPage() {
           {chevron}
         </summary>
         <div className="border-t border-ln">
-          <p className="px-4 pt-3 text-sm text-ink2">Para a semana inteira. Preços são uma estimativa (supermercado no Rio, fim de 2026). Arroz, feijão, azeite e pasta de amendoim rendem mais de uma semana.</p>
+          <p className="px-4 pt-3 text-sm text-ink2">Para o cardápio principal (opção 1). Se trocar muito, ajuste a lista. Preços são uma estimativa (supermercado no Rio, fim de 2026). Arroz, feijão, azeite e pasta de amendoim rendem mais de uma semana.</p>
           {SHOPPING_SECTIONS.map((sec) => {
             const items = SHOPPING.filter((s) => s.section === sec);
             if (!items.length) return null;

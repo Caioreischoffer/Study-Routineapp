@@ -22,7 +22,7 @@ describe('Plano', () => {
   it('changes the default lunch time', async () => {
     const { store } = renderWithData(<PlanoPage />);
     await userEvent.click(await screen.findByRole('button', { name: 'Configurações' }));
-    fireEvent.change(screen.getByLabelText('Almoço'), { target: { value: '13:00' } });
+    fireEvent.change(within(screen.getByRole('region', { name: /Dia padrão/ })).getByLabelText('Almoço'), { target: { value: '13:00' } });
     await waitFor(async () => expect((await store.get<Settings>('settings/main'))?.defaults?.find((b) => b.key === 'lunch')?.start).toBe('13:00'));
   });
   it('exports a version 3 backup', async () => {

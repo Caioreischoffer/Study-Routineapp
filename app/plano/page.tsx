@@ -6,6 +6,7 @@ import { Pill } from '@/components/ui/Pill';
 import { Section } from '@/components/ui/Section';
 import { currentPhase, goalKey, PARKED, PHASES, SKILLS } from '@/content/roadmap';
 import { useAppData } from '@/lib/app-data';
+import { baseDay, isNewRoutine } from '@/lib/routine2027';
 import { DEFAULT_DAY } from '@/lib/schedule';
 import { exportBackup, parseBackup, restoreBackup } from '@/lib/store/backup';
 
@@ -27,7 +28,7 @@ export default function PlanoPage() {
         ))}
       </div>
       {view === 'Roteiro' && <Roteiro />}
-      {view === 'Configurações' && <Config />}
+      {view === 'Configurações' && <><Times2027 /><Config /></>}
       {view === 'Backup' && <Backup />}
       {view === 'Skills' && <Skills />}
     </div>
@@ -75,8 +76,40 @@ const DEFAULT_LABELS: Record<string, string> = {
   training: 'Treino', dinner: 'Jantar', snack_pm: 'Lanche da noite', winddown: 'Lista de amanhã', mob_pm: 'Mobilidade da noite', sleep: 'Dormir',
 };
 
+const T27: Record<string, string> = {
+  wake: 'Acordar', mob_am: 'Alongamento', meditation: 'Meditação', breakfast: 'Café da manhã', study: 'Estudo', lunch: 'Almoço',
+  training: 'Academia', games: 'Videogame ou série', dinner: 'Jantar', journal: 'Diário', reading: 'Leitura', sleep: 'Dormir',
+};
+
+/** Usual times of the routine that starts on 4 January. */
+function Times2027() {
+  const d = useAppData();
+  const [g, setG] = useState<'week' | 'weekend'>('week');
+  const moved = d.settings.times?.[g];
+  const save = (x?: Record<string, string>) => d.saveSettings({ ...d.settings, times: { ...d.settings.times, [g]: x } });
+  return (
+    <Section title="Rotina de 2027" aside={moved && <Button variant="ghost" onClick={() => save(undefined)}>Restaurar</Button>}>
+      <div className="grid gap-3 p-4">
+        <div role="group" aria-label="Dias" className="flex gap-2">
+          {(['week', 'weekend'] as const).map((x) => <Button key={x} aria-pressed={g === x} className={g === x ? 'border-pri text-pri' : ''} onClick={() => setG(x)}>{x === 'week' ? 'Segunda a sexta' : 'Fim de semana'}</Button>)}
+        </div>
+        <p className="text-ink2">Vale a partir de 4 de janeiro. Na terça e na quinta, o jantar fica depois do Muay Thai.</p>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {baseDay(new Date(2027, 0, g === 'week' ? 4 : 9), d.settings.times).filter((b) => b.key in T27).map((b) => (
+            <label key={b.key} className="grid gap-1 text-sm font-semibold text-ink2">
+              {T27[b.key]}
+              <input type="time" aria-label={`${T27[b.key]} em 2027`} value={b.start} onChange={(e) => e.target.value && save({ ...moved, [b.key]: e.target.value })} className="min-h-11 rounded-lg border border-ln-in bg-sf px-3 text-base text-ink" />
+            </label>
+          ))}
+        </div>
+      </div>
+    </Section>
+  );
+}
+
 function Config() {
   const d = useAppData();
+  if (isNewRoutine(d.today)) return null;
   const blocks = d.settings.defaults ?? DEFAULT_DAY;
   const set = (key: string, start: string) => {
     if (!start) return;
@@ -89,7 +122,7 @@ function Config() {
     d.saveSettings({ ...d.settings, defaults: next });
   };
   return (
-    <Section title="Dia padrão" aside={d.settings.defaults && <Button variant="ghost" onClick={() => d.saveSettings({ ...d.settings, defaults: undefined })}>Restaurar</Button>}>
+    <Section title="Dia padrão (até 3 de janeiro)" aside={d.settings.defaults && <Button variant="ghost" onClick={() => d.saveSettings({ ...d.settings, defaults: undefined })}>Restaurar</Button>}>
       <div className="grid gap-3 p-4">
         <p className="text-ink2">Horários de todo dia. Para mudar só um dia, use “Mudar o dia” na Rotina. O lanche pré-treino acompanha o treino (45 min antes).</p>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

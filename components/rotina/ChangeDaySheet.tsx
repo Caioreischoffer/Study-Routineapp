@@ -5,7 +5,7 @@ import type { Block, DayEdits, DayVariant } from '@/lib/schedule';
 
 const VARIANTS: { v: DayVariant; label: string; hint: string }[] = [
   { v: 'default', label: 'Dia padrão', hint: 'Os horários de sempre.' },
-  { v: 'morning_training', label: 'Treino de manhã', hint: 'Treino 07:30, estudo à tarde (13:30–17:00).' },
+  { v: 'morning_training', label: 'Treino de manhã', hint: 'Treino cedo, estudo à tarde.' },
   { v: 'no_training', label: 'Sem treino', hint: 'Tira o treino e o lanche pré-treino.' },
   { v: 'free', label: 'Dia livre', hint: 'Sem bloco de estudo.' },
 ];
@@ -13,6 +13,7 @@ const VARIANTS: { v: DayVariant; label: string; hint: string }[] = [
 const EDITABLE: Record<string, string> = {
   wake: 'Acordar', mob_am: 'Mobilidade da manhã', breakfast: 'Café da manhã', study: 'Estudo', snack_am: 'Lanche da manhã',
   lunch: 'Almoço', training: 'Treino', dinner: 'Jantar', snack_pm: 'Lanche da noite', mob_pm: 'Mobilidade da noite', sleep: 'Dormir',
+  meditation: 'Meditação', muay: 'Muay Thai', journal: 'Diário', reading: 'Leitura',
 };
 
 /** Change today only: pick a variant and/or move any main block. */

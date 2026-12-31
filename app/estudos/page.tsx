@@ -16,7 +16,6 @@ export default function EstudosPage() {
   const day = t.week.days[t.dayIdx];
   const total = tasks.reduce((a, x) => a + x.m, 0);
   const done = tasks.filter((x) => x.done).reduce((a, x) => a + x.m, 0);
-  const firstOpen = tasks.findIndex((x) => !x.done);
 
   const addMinutes = (j: number, m: number) => {
     const w = structuredClone(t.week);
@@ -51,7 +50,6 @@ export default function EstudosPage() {
                 key={`${t.weekId}-${j}`}
                 task={x}
                 guide={guideForTask(x, contentForCourse(course), x.view.lessonIndex)}
-                open={j === firstOpen}
                 onToggle={(on) => t.toggleStudy(j, on)}
                 onMinutes={(m) => addMinutes(j, m)}
                 onCreateCard={() => setCard({ topic: x.view.source || (course?.name.split(' —')[0] ?? '') })}

@@ -9,25 +9,17 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/rotina' }));
 describe('Rotina', () => {
   it('shows what is happening now', async () => {
     renderWithData(<RotinaPage />);
-    expect(await screen.findByText(/Agora: Estudo/)).toBeInTheDocument();
+    const now = await screen.findByRole('region', { name: 'Agora' });
+    expect(within(now).getByRole('heading', { name: /Estudo/ })).toBeInTheDocument();
+    expect(within(now).getByRole('link', { name: 'Começar' })).toHaveAttribute('href', '/estudos');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Quarta, 16 de dezembro');
   });
 
-  it('lists today’s study tasks and lights the fire when all are done', async () => {
-    renderWithData(<RotinaPage />);
-    const study = await screen.findByRole('region', { name: /Rotina de Estudos/ });
-    expect(within(study).getByText('0/4')).toBeInTheDocument();
-    for (const box of within(study).getAllByRole('checkbox')) await userEvent.click(box);
-    expect(within(study).getByText('4/4')).toBeInTheDocument();
-    expect(screen.getByLabelText(/Sequência de estudos: 1 dia, hoje feito/)).toBeInTheDocument();
-  });
-
-  it('checks a meal and saves it for today', async () => {
+  it('checks a meal, saves it for today and moves the chart', async () => {
     const { store } = renderWithData(<RotinaPage />);
-    const meals = await screen.findByRole('region', { name: /Refeições/ });
-    const lunch = within(meals).getByRole('checkbox', { name: /Almoço 12:30/ });
-    await userEvent.click(lunch);
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Almoço 12:30/ }));
     await waitFor(async () => expect((await store.get<{ meals: Record<string, boolean> }>('days/2026-12-16'))?.meals.lunch).toBe(true));
+    expect(screen.getByRole('img', { name: /^1 de \d+ tarefas feitas hoje/ })).toBeInTheDocument();
   });
 
   it('switches today to morning training', async () => {
@@ -48,6 +40,6 @@ describe('Rotina', () => {
     fireEvent.change(lunch, { target: { value: '13:00' } }); // time pickers deliver a full value
     await userEvent.click(screen.getByRole('button', { name: 'Fechar' }));
     expect(await screen.findByRole('button', { name: 'Voltar ao padrão' })).toBeInTheDocument();
-    expect(within(screen.getByRole('region', { name: /Refeições/ })).getByRole('checkbox', { name: /Almoço 13:00/ })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /Almoço 13:00/ })).toBeInTheDocument();
   });
 });

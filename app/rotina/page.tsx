@@ -1,94 +1,102 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
+import { DayList } from '@/components/hoje/DayList';
+import { DayRing } from '@/components/hoje/DayRing';
+import { NowCard } from '@/components/hoje/NowCard';
+import { WeekBars } from '@/components/hoje/WeekBars';
 import { ChangeDaySheet } from '@/components/rotina/ChangeDaySheet';
-import { Timeline } from '@/components/rotina/Timeline';
 import { StreakFire } from '@/components/StreakFire';
 import { Button } from '@/components/ui/Button';
-import { CheckRow } from '@/components/ui/CheckRow';
-import { Pill } from '@/components/ui/Pill';
 import { Section } from '@/components/ui/Section';
-import { DIAS, MESES } from '@/lib/date';
+import { shelf } from '@/content/books';
+import { FOODS } from '@/content/nutrition/foods';
+import { chosenItems } from '@/content/nutrition/plan';
+import { EXERCISES, WORKOUT_WEEK } from '@/content/workouts';
+import { DIAS, MESES, parseIso } from '@/lib/date';
+import { dayProgress, donePatch, isEssential, isDone } from '@/lib/habits';
+import { lastSets } from '@/lib/lifts';
+import { isNewRoutine, weekDates } from '@/lib/routine2027';
+import type { Block } from '@/lib/schedule';
+import { scheduleFor } from '@/lib/today';
 import { useToday } from '@/lib/use-today';
 
-export default function RotinaPage() {
+export default function HojePage() {
   const t = useToday();
   const [sheet, setSheet] = useState(false);
-  const meals = t.schedule.filter((b) => b.kind === 'meal');
-  const doneStudy = t.studyTasks.filter((x) => x.done).length;
+  const p = dayProgress(t.schedule, t.rec, t.studyTasks);
   const changed = t.rec.variant !== 'default' || Object.keys(t.rec.edits).length > 0;
+  const check = (b: Block, on: boolean) => t.updateDay(donePatch(b, t.rec, on));
+  const essentials = t.schedule.filter(isEssential);
+
+  const week = weekDates(t.date).map((date, i) => {
+    if (date > t.today) return { date, pct: null, today: false };
+    const rec = t.day(date);
+    return { date, today: date === t.today, pct: dayProgress(scheduleFor(parseIso(date), rec, t.settings), rec, t.week.days[i].tasks).pct };
+  });
+
+  /** One line that saves opening the tab. */
+  const detail = (b: Block): string => {
+    if (b.kind === 'study') return t.studyTasks.find((x) => !x.done)?.view.title ?? '';
+    if (b.kind === 'meal') {
+      const items = chosenItems(t.dayIdx, b.mealKey!, t.rec.mealChoice?.[b.mealKey!]);
+      return items?.slice(0, 4).map((i) => FOODS[i.food].name).join(', ') ?? '';
+    }
+    if (b.kind === 'training' && isNewRoutine(t.today)) {
+      const w = WORKOUT_WEEK[t.dayIdx];
+      if (!w) return '';
+      const s = lastSets(t.lifts, w.items[0].ex, t.today);
+      return `Começa com ${EXERCISES[w.items[0].ex].name.toLowerCase()}${s ? `. Da última vez: ${s.length}×${s[0].reps} com ${String(s[0].kg).replace('.', ',')} kg` : ''}`;
+    }
+    if (b.kind === 'reading') {
+      const k = shelf(t.books).find((x) => x.status === 'lendo');
+      return k ? `${k.title}${k.page ? `, da página ${k.page}` : ''}` : '';
+    }
+    if (b.kind === 'journal') return 'Escreva pelo menos três linhas sobre o dia.';
+    if (b.kind === 'meditation') return 'Sente, solte os ombros e siga a respiração.';
+    if (b.kind === 'muay') return 'Leve água, luvas e toalha.';
+    return '';
+  };
 
   return (
     <div className="grid gap-4">
-      <header className="grid gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <StreakFire area="study" count={t.streaks.study.current} lit={t.streaks.study.todayDone} showLabel />
-          <StreakFire area="training" count={t.streaks.training.current} lit={t.streaks.training.todayDone} showLabel />
-          <StreakFire area="food" count={t.streaks.food.current} lit={t.streaks.food.todayDone} showLabel />
-        </div>
-        <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">
-          {DIAS[t.dayIdx]}, {t.date.getDate()} de {MESES[t.date.getMonth()]}
-        </h1>
-        <p className="text-lg font-semibold text-pri-tx">
-          {t.current ? `Agora: ${t.current.title}` : 'Fora da rotina'}
-          {t.next && <span className="block text-base font-normal text-ink2">Depois: {t.next.start} · {t.next.title}</span>}
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">{DIAS[t.dayIdx]}, {t.date.getDate()} de {MESES[t.date.getMonth()]}</h1>
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => setSheet(true)}>Mudar o dia</Button>
-          {changed && <Button variant="ghost" onClick={() => t.updateDay({ variant: 'default', edits: {} })}>Voltar ao padrão</Button>}
+          <StreakFire area="study" count={t.streaks.study.current} lit={t.streaks.study.todayDone} />
+          <StreakFire area="training" count={t.streaks.training.current} lit={t.streaks.training.todayDone} />
+          <StreakFire area="food" count={t.streaks.food.current} lit={t.streaks.food.todayDone} />
         </div>
       </header>
 
-      <div className="grid items-start gap-4 lg:grid-cols-3">
-        <Section title="📚 Rotina de Estudos" aside={<span className="text-sm font-semibold text-ink3">{doneStudy}/{t.studyTasks.length}</span>}>
-          <ul>
-            {t.studyTasks.map((x, j) => (
-              <CheckRow key={j} label={x.view.title} checked={x.done} onChange={(on) => t.toggleStudy(j, on)} meta={`${x.m} min${x.view.source ? ` · ${x.view.source}` : ''}`} />
-            ))}
-            {!t.studyTasks.length && <li className="px-4 py-3 text-ink2">Nada de estudo hoje.</li>}
-          </ul>
-          <Link href="/estudos" className="flex min-h-12 items-center border-t border-ln px-4 font-semibold text-pri">Abrir Estudos, com links e guias →</Link>
-        </Section>
+      <NowCard t={t} detail={detail} onDone={(b) => check(b, true)} />
 
-        <Section title="🏋️ Treino" aside={t.training ? <Pill tone="pr">{t.session?.title ?? 'Treino'}</Pill> : <Pill>Descanso</Pill>}>
-          <ul>
-            {t.training && (
-              <CheckRow label={`Concluir treino: ${t.session?.title ?? 'treino'}`} checked={t.rec.training} onChange={(on) => t.updateDay({ training: on })} meta={t.schedule.find((b) => b.kind === 'training')?.start} />
-            )}
-            <CheckRow label="Mobilidade da manhã" checked={t.rec.mobility.am} onChange={(on) => t.updateDay({ mobility: { ...t.rec.mobility, am: on } })} meta="15 min" />
-            <CheckRow label="Mobilidade da noite" checked={t.rec.mobility.pm} onChange={(on) => t.updateDay({ mobility: { ...t.rec.mobility, pm: on } })} meta="10 min" />
-          </ul>
-          <Link href="/treino" className="flex min-h-12 items-center border-t border-ln px-4 font-semibold text-pri">Abrir Treino →</Link>
-        </Section>
+      <ul aria-label="Essenciais de hoje" className="grid grid-cols-3 gap-2">
+        {essentials.map((b) => {
+          const done = isDone(b, t.rec, t.studyTasks);
+          return (
+            <li key={b.key} className={`rounded-xl border p-3 text-center ${done ? 'border-ok bg-ok-bg text-ok-tx' : 'border-ln bg-sf'}`}>
+              <span className="block text-sm text-ink3">{b.start}</span>
+              <b className="block leading-tight">{b.kind === 'training' ? 'Academia' : b.title}</b>
+              <span className="text-sm">{done ? '✓ feito' : 'essencial'}</span>
+            </li>
+          );
+        })}
+      </ul>
 
-        <Section title="🍽️ Refeições" aside={<span className="text-sm font-semibold text-ink3">{meals.filter((m) => t.rec.meals[m.mealKey!]).length}/{meals.length}</span>}>
-          <ul>
-            {meals.map((m) => (
-              <CheckRow
-                key={m.key}
-                label={`${m.title} ${m.start}`}
-                checked={!!t.rec.meals[m.mealKey!]}
-                onChange={(on) => t.updateDay({ meals: { ...t.rec.meals, [m.mealKey!]: on } })}
-                meta={m.start}
-              />
-            ))}
-          </ul>
-          <Link href="/alimentacao" className="flex min-h-12 items-center border-t border-ln px-4 font-semibold text-pri">Abrir Alimentação →</Link>
+      <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
+        <Section title="Seu dia" aside={<Button variant="ghost" onClick={() => setSheet(true)}>Mudar o dia</Button>}>
+          <DayList blocks={t.schedule} current={t.current} next={t.next} rec={t.rec} study={t.studyTasks} onCheck={check} />
+          {changed && <div className="border-t border-ln p-3"><Button onClick={() => t.updateDay({ variant: 'default', edits: {} })}>Voltar ao padrão</Button></div>}
         </Section>
+        <div className="grid gap-4">
+          <Section title="Hoje em números"><DayRing p={p} /></Section>
+          <Section title="Sua semana" aside={<Link href="/calendario" className="flex min-h-11 items-center font-semibold text-pri">Calendário →</Link>}><WeekBars days={week} /></Section>
+        </div>
       </div>
 
-      <Section title="Linha do dia">
-        <Timeline blocks={t.schedule} current={t.current} next={t.next} />
-      </Section>
-
-      <ChangeDaySheet
-        open={sheet}
-        onClose={() => setSheet(false)}
-        variant={t.rec.variant}
-        edits={t.rec.edits}
-        blocks={t.schedule}
-        onChange={(p) => t.updateDay({ ...p, ...(p.variant ? { edits: {} } : {}) })}
-      />
+      <ChangeDaySheet open={sheet} onClose={() => setSheet(false)} variant={t.rec.variant} edits={t.rec.edits} blocks={t.schedule}
+        onChange={(x) => t.updateDay({ ...x, ...(x.variant ? { edits: {} } : {}) })} />
     </div>
   );
 }

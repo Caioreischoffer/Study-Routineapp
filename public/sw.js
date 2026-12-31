@@ -1,6 +1,6 @@
 // Offline shell: cache the app pages and static files so the app opens without a connection.
-const CACHE = 'plano27-v1';
-const SHELL = ['/rotina', '/estudos', '/treino', '/alimentacao', '/revisao', '/plano', '/manifest.webmanifest', '/icon-192.png'];
+const CACHE = 'plano27-v2';
+const SHELL = ['/rotina', '/estudos', '/treino', '/alimentacao', '/revisao', '/plano', '/mente', '/calendario', '/mais', '/mais/notificacoes', '/estudos/trilha', '/manifest.webmanifest', '/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -25,7 +25,7 @@ self.addEventListener('fetch', (e) => {
           caches.open(CACHE).then((c) => c.put(req, copy));
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match('/rotina'))),
+        .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('/rotina'))),
     );
     return;
   }
@@ -43,4 +43,23 @@ self.addEventListener('fetch', (e) => {
       ),
     );
   }
+});
+
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data.json(); } catch { /* keep the defaults */ }
+  e.waitUntil(self.registration.showNotification(d.title || 'Plano 2027', { body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag, data: { url: d.url || '/rotina' } }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || '/rotina', self.location.origin).href;
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (all) => {
+      const w = all[0];
+      if (!w) return self.clients.openWindow(url);
+      await w.focus();
+      return w.navigate(url).catch(() => self.clients.openWindow(url));
+    }),
+  );
 });

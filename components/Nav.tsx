@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const TABS = [
-  { href: '/rotina', label: 'Rotina', icon: '☀️' },
-  { href: '/estudos', label: 'Estudos', icon: '📚' },
-  { href: '/treino', label: 'Treino', icon: '🏋️' },
-  { href: '/alimentacao', label: 'Alimentação', icon: '🍽️' },
-  { href: '/revisao', label: 'Revisão', icon: '🔁' },
-  { href: '/plano', label: 'Plano', icon: '🗺️' },
+  { href: '/rotina', label: 'Hoje', icon: '☀️', also: ['/calendario'] },
+  { href: '/estudos', label: 'Estudo', icon: '📚', also: ['/revisao'] },
+  { href: '/treino', label: 'Treino', icon: '🏋️', also: [] },
+  { href: '/alimentacao', label: 'Comida', icon: '🍽️', also: [] },
+  { href: '/mente', label: 'Mente', icon: '🧘', also: [] },
+  { href: '/mais', label: 'Mais', icon: '⚙️', also: ['/plano', '/entrar'] },
 ];
 
 /** Bottom bar on phones, top bar from 768 px. */
@@ -21,7 +21,7 @@ export function Nav({ dueCount = 0 }: { dueCount?: number }) {
           <span className="grid size-7 place-content-center rounded-lg bg-pri-btn text-sm text-white">27</span>Plano 2027
         </span>
         {TABS.map((t) => {
-          const on = path === t.href || path.startsWith(`${t.href}/`);
+          const on = path === t.href || path.startsWith(`${t.href}/`) || t.also.some((x) => path === x);
           return (
             <Link
               key={t.href}
@@ -31,7 +31,7 @@ export function Nav({ dueCount = 0 }: { dueCount?: number }) {
             >
               <span aria-hidden className="text-lg md:hidden">{t.icon}</span>
               {t.label}
-              {t.href === '/revisao' && dueCount > 0 && (
+              {t.href === '/estudos' && dueCount > 0 && (
                 <span className="absolute top-1.5 right-[calc(50%-22px)] rounded-full bg-wn-bg px-1.5 text-[11px] font-bold text-wn-tx md:static">{dueCount}</span>
               )}
             </Link>

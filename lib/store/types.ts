@@ -15,8 +15,12 @@ export type DayRecord = {
   meals: Partial<Record<MealKey, boolean>>;
   training: boolean;
   mobility: { am: boolean; pm: boolean };
+  /** Any other habit, by block key: meditation, muay, journal, reading… */
+  done?: Record<string, boolean>;
+  /** Which weekday's version of a meal was chosen (0 = Monday). */
+  mealChoice?: Partial<Record<MealKey, number>>;
 };
 
 export function emptyDay(date: string): DayRecord {
-  return { date, variant: 'default', edits: {}, meals: {}, training: false, mobility: { am: false, pm: false } };
+  return { date, variant: 'default', edits: {}, meals: {}, training: false, mobility: { am: false, pm: false }, done: {}, mealChoice: {} };
 }

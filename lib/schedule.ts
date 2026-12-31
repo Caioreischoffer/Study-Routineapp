@@ -1,6 +1,7 @@
 import { fromMinutes, toMinutes, weekdayIndex } from './date';
 
-export type BlockKind = 'wake' | 'mobility' | 'meal' | 'study' | 'training' | 'free' | 'winddown' | 'sleep';
+export type BlockKind = 'wake' | 'mobility' | 'meal' | 'study' | 'training' | 'free' | 'winddown' | 'sleep'
+  | 'errand' | 'meditation' | 'muay' | 'journal' | 'reading' | 'leisure';
 export type MealKey = 'breakfast' | 'snack_am' | 'lunch' | 'snack_pre' | 'dinner' | 'snack_pm';
 export type DayVariant = 'default' | 'morning_training' | 'no_training' | 'free';
 export type DayEdits = Record<string, { start?: string; end?: string }>;
@@ -48,7 +49,8 @@ export const DEFAULT_DAY: Block[] = [
 ];
 
 /** Block times each variant changes; blocks set to null are removed. */
-const VARIANTS: Record<Exclude<DayVariant, 'default'>, Record<string, { start: string; end: string } | null>> = {
+export type Variants = Record<Exclude<DayVariant, 'default'>, Record<string, { start: string; end: string } | null>>;
+const VARIANTS: Variants = {
   morning_training: {
     training: { start: '07:30', end: '09:00' },
     mob_am: { start: '09:00', end: '09:15' },
@@ -71,14 +73,14 @@ function moveTo(b: Block, start: string, end?: string): Block {
 
 export function effectiveSchedule(
   date: Date,
-  opts: { defaults?: Block[]; variant?: DayVariant; edits?: DayEdits; trainingTitle?: string },
+  opts: { defaults?: Block[]; variant?: DayVariant; edits?: DayEdits; trainingTitle?: string; variants?: Variants },
 ): Block[] {
   const isSunday = weekdayIndex(date) === 6;
   const variant: DayVariant = opts.variant ?? (isSunday ? 'no_training' : 'default');
   let blocks = (opts.defaults ?? DEFAULT_DAY).map((b) => ({ ...b }));
 
   if (variant !== 'default') {
-    const patch = VARIANTS[variant];
+    const patch = (opts.variants ?? VARIANTS)[variant];
     blocks = blocks.flatMap((b) => {
       if (!(b.key in patch)) return [b];
       const p = patch[b.key];

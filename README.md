@@ -19,7 +19,7 @@ Sem `.env.local`, o app salva tudo só no navegador (aparece "Salvando só neste
 ## Sincronizar com o Supabase
 
 1. Crie um projeto no Supabase.
-2. Rode `supabase/migrations/0001_docs.sql` no SQL Editor. Ele cria a tabela `docs` com RLS: cada usuário só lê e grava as próprias linhas.
+2. Rode os arquivos de `supabase/migrations/` em ordem no SQL Editor (no `0002`, troque a URL pela do seu projeto). Ele cria a tabela `docs` com RLS: cada usuário só lê e grava as próprias linhas.
 3. Em Authentication → URL Configuration, coloque a URL do app (ex.: `https://seu-app.vercel.app`) em Site URL e em Redirect URLs.
 4. Copie `.env.example` para `.env.local` e preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Settings → API). Na Vercel, as mesmas duas variáveis vão em Settings → Environment Variables.
 5. Abra `/entrar`, receba o link no e-mail e toque nele no mesmo aparelho.
@@ -38,7 +38,8 @@ Sem `.env.local`, o app salva tudo só no navegador (aparece "Salvando só neste
 
 ## Estrutura
 
-- `app/` páginas: `rotina`, `estudos` (hoje, semana, cursos), `treino`, `alimentacao`, `revisao`, `plano`, `entrar`.
+- `app/` páginas: `rotina` (Hoje), `calendario`, `estudos` (hoje, trilha, semana, cursos), `treino`, `alimentacao`, `mente` (meditação, diário, livros), `revisao`, `plano`, `mais`, `entrar`.
+- [`docs/DADOS.md`](docs/DADOS.md): onde cada dado fica e como atualizar.
 - `lib/` lógica pura e testada: horários do dia (`schedule`), semana de estudos (`week`), revisão espaçada (`srs`), sequências (`streaks`), armazenamento (`store/`).
 - `content/` guias das aulas (CS50P), modelos de guia por tipo de tarefa, semana de treino, fases do plano.
 - `components/` interface; `components/ui/` peças comuns.

@@ -48,7 +48,7 @@ describe('assignLessons', () => {
   });
   it('falls back to the task text without a course', () => {
     const a = assignLessons(templateWeek('2026-12-14', false), []);
-    expect(a.days[0].tasks.find((x) => x.q === 'aulas')!.view.title).toBe('CS50P: 1 aula com anotações');
+    expect(a.days[0].tasks.find((x) => x.q === 'aulas')!.view.title).toBe('CS50P: 1 aula');
   });
   it('takes the lesson url from the content lookup', () => {
     const a = assignLessons(templateWeek('2026-12-14', false), [cs50(5)], (id, i) => (id === 'cs50p' ? { url: `https://x/${i}` } : undefined));

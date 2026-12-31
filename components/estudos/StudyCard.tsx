@@ -27,16 +27,14 @@ export function StudyCard({ task, guide, open, onToggle, onMinutes, onCreateCard
         </div>
         {task.done && <Pill tone="ok">Feito</Pill>}
       </div>
+      {v.url && !task.done && (
+        <a href={v.url} target="_blank" rel="noopener noreferrer" className="mx-4 mb-4 flex min-h-12 items-center justify-center rounded-lg bg-pri-btn px-4 font-semibold text-white hover:bg-pri-btn-h">Abrir aula ↗</a>
+      )}
       <details open={open} className="group border-t border-ln">
         <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 font-semibold text-pri [&::-webkit-details-marker]:hidden">
-          <span className="group-open:hidden">Ver guia e link</span><span className="hidden group-open:inline">Esconder guia</span>
+          <span className="group-open:hidden">Guia e timer</span><span className="hidden group-open:inline">Esconder guia</span>
         </summary>
         <div className="grid gap-4 px-4 pb-4">
-          {v.url && (
-            <a href={v.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-pri-btn px-4 font-semibold text-white hover:bg-pri-btn-h">
-              Abrir aula ↗
-            </a>
-          )}
           <GuideView guide={guide} />
           <FocusTimer onComplete={onMinutes} />
           <div className="flex flex-wrap gap-2">

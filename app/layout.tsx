@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { DM_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import { AppShell } from '@/components/AppShell';
 import './globals.css';
 
-const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-dm-sans', display: 'swap' });
+const dmSans = localFont({ src: './dm-sans.woff2', weight: '100 1000', variable: '--font-dm-sans', display: 'swap' });
 
 export const metadata: Metadata = {
   title: 'Plano 2027',

@@ -26,9 +26,9 @@ describe('UI kit', () => {
   it('has six tabs and marks the current one', () => {
     render(<Nav dueCount={3} />);
     const links = screen.getAllByRole('link');
-    expect(links.map((l) => l.textContent?.replace(/[^\p{L}]/gu, ''))).toEqual(['Rotina', 'Estudos', 'Treino', 'Alimentação', 'Revisão', 'Plano']);
-    expect(screen.getByRole('link', { name: /Estudos/ })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: /Revisão/ })).toHaveTextContent('3');
+    expect(links.map((l) => l.textContent?.replace(/[^\p{L}]/gu, ''))).toEqual(['Hoje', 'Estudo', 'Treino', 'Comida', 'Mente', 'Mais']);
+    expect(screen.getByRole('link', { name: /Estudo/ })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: /Estudo/ })).toHaveTextContent('3');
   });
 });
 

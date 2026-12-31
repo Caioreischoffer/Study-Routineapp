@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { CardDialog } from '@/components/estudos/CardDialog';
+import { EstudosTabs } from '@/components/estudos/EstudosTabs';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { Section } from '@/components/ui/Section';
@@ -44,6 +45,7 @@ export default function RevisaoPage() {
 
   return (
     <div className="grid gap-4">
+      <EstudosTabs />
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-pri-tx">Revisão espaçada</p>

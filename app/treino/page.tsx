@@ -8,6 +8,8 @@ import { Pill } from '@/components/ui/Pill';
 import { Section } from '@/components/ui/Section';
 import { ROUTINES, routineSeconds } from '@/content/mobility';
 import { SLEEP_RULES, TRAINING_WEEK } from '@/content/routine';
+import { Workout2027 } from '@/components/treino/Workout2027';
+import { isNewRoutine } from '@/lib/routine2027';
 import { useAppData } from '@/lib/app-data';
 import { DIAS } from '@/lib/date';
 import { useToday } from '@/lib/use-today';
@@ -28,9 +30,9 @@ export default function TreinoPage() {
         </div>
         <StreakFire area="training" count={t.streaks.training.current} lit={t.streaks.training.todayDone} size="lg" />
       </header>
-      <Section title="Hoje">
+      <Section title={isNewRoutine(t.today) ? 'Alongamentos' : 'Hoje'}>
         <ul>
-          {t.training && <CheckRow label={`Concluir treino: ${t.session?.title ?? 'treino'}`} checked={t.rec.training} onChange={(on) => t.updateDay({ training: on })} meta={t.session?.intensity} />}
+          {t.training && !isNewRoutine(t.today) && <CheckRow label={`Concluir treino: ${t.session?.title ?? 'treino'}`} checked={t.rec.training} onChange={(on) => t.updateDay({ training: on })} meta={t.session?.intensity} />}
           {(['am', 'pm'] as const).map((k) => {
             const r = ROUTINES[k];
             return (
@@ -50,8 +52,15 @@ export default function TreinoPage() {
           })}
         </ul>
       </Section>
+      {!isNewRoutine(t.today) && <h2 className="mt-4 text-xl font-bold">A partir de 4 de janeiro</h2>}
+      <Workout2027 t={t} />
+      {t.schedule.some((b) => b.kind === 'muay') && (
+        <Section title="🥊 Muay Thai">
+          <ul><CheckRow label="Aula com o professor" checked={!!t.rec.done?.muay} onChange={(on) => t.updateDay({ done: { ...t.rec.done, muay: on } })} meta={t.schedule.find((b) => b.kind === 'muay')?.start} /></ul>
+        </Section>
+      )}
       <div className="grid items-start gap-4 md:grid-cols-2">
-        <Section title="Semana de treinos">
+        {!isNewRoutine(t.today) && <Section title="Semana de treinos">
           <ul>
             {TRAINING_WEEK.map((s, i) => (
               <li key={i} className={`flex items-center gap-3 border-t border-ln px-4 py-3 first:border-t-0 ${i === t.dayIdx ? 'bg-pri-bg' : ''}`}>
@@ -59,7 +68,7 @@ export default function TreinoPage() {
               </li>
             ))}
           </ul>
-        </Section>
+        </Section>}
         <Section title="Regras do sono">
           <ul className="grid list-disc gap-1 p-4 pl-9">{SLEEP_RULES.map((r) => <li key={r}>{r}</li>)}</ul>
         </Section>

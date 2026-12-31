@@ -1,4 +1,6 @@
 import { TRAINING_WEEK } from '@/content/routine';
+import { WORKOUT_WEEK } from '@/content/workouts';
+import { baseDay, isNewRoutine, VARIANTS_2027 } from './routine2027';
 import { addDays, iso, parseIso, weekdayIndex } from './date';
 import { effectiveSchedule, MAIN_MEALS, type Block } from './schedule';
 import { computeStreak, studyResult, type DayResult } from './streaks';
@@ -32,7 +34,8 @@ export function toggleTask(week: Week, assigned: AssignedWeek, courses: Course[]
 }
 
 /** Training session of a weekday (Mon = 0), or null on rest days. */
-export function sessionOf(date: Date) {
+export function sessionOf(date: Date): { title: string; intensity: string } | null {
+  if (isNewRoutine(iso(date))) return WORKOUT_WEEK[weekdayIndex(date)];
   const s = TRAINING_WEEK[weekdayIndex(date)];
   return s.kind === 'rest' ? null : s;
 }
@@ -46,6 +49,16 @@ export function hasTraining(date: Date, rec: DayRecord): boolean {
 
 export function scheduleFor(date: Date, rec: DayRecord, settings: Settings): Block[] {
   const s = sessionOf(date);
+  if (isNewRoutine(iso(date))) {
+    return effectiveSchedule(date, {
+      defaults: baseDay(date, settings.times),
+      variants: VARIANTS_2027,
+      // Nothing to move on a weekend: there is no gym.
+      variant: rec.variant === 'morning_training' && !s ? 'default' : rec.variant,
+      edits: rec.edits,
+      trainingTitle: s?.title,
+    });
+  }
   return effectiveSchedule(date, {
     defaults: settings.defaults,
     variant: rec.variant === 'default' ? undefined : rec.variant,
@@ -59,6 +72,15 @@ export function foodResult(rec: DayRecord | undefined, training = true): DayResu
   if (!rec) return 'missed';
   const needed = MAIN_MEALS.filter((m) => training || m !== 'snack_pre');
   return needed.every((m) => rec.meals[m]) ? 'done' : 'missed';
+}
+
+/** From Jan 2027: the gym session, plus Muay Thai on the days it is scheduled. */
+export function trainingResult2027(date: Date, rec: DayRecord): DayResult {
+  const blocks = scheduleFor(date, rec, { uni: false });
+  const gym = blocks.some((b) => b.kind === 'training');
+  const muay = blocks.some((b) => b.kind === 'muay');
+  if (!gym && !muay) return 'off';
+  return (!gym || rec.training) && (!muay || rec.done?.muay) ? 'done' : 'missed';
 }
 
 /** Training: the session (when there is one) and both mobility routines. */
@@ -87,7 +109,13 @@ export function streaksFor(input: { weeks: Record<string, Week>; days: Record<st
     if (rec.date > input.today) continue;
     const t = hasTraining(parseIso(rec.date), rec);
     food.set(rec.date, foodResult(rec, t));
-    training.set(rec.date, trainingResult(rec, t));
+    training.set(rec.date, isNewRoutine(rec.date) ? trainingResult2027(parseIso(rec.date), rec) : trainingResult(rec, t));
+  }
+  // Weekend days without a record are rest days, not missed training.
+  for (let i = 0; i < 400; i++) {
+    const d = addDays(parseIso(input.today), -i);
+    if (!isNewRoutine(iso(d))) break;
+    if (!sessionOf(d) && !training.has(iso(d))) training.set(iso(d), 'off');
   }
   const pack = (m: Map<string, DayResult>): AreaStreak => {
     const todayDone = m.get(input.today) === 'done';

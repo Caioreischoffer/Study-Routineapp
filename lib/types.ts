@@ -69,7 +69,19 @@ export type Settings = {
   uni: boolean;
   /** Custom default day (Configurações); falls back to DEFAULT_DAY. */
   defaults?: import('./schedule').Block[];
+  /** Start times moved in Configurações for the 2027 routine, by group and block key. */
+  times?: { week?: Record<string, string>; weekend?: Record<string, string> };
+  /** Reminder switches by block kind; missing = the default in lib/notify. */
   notifications?: Record<string, boolean>;
 };
 
 export type Roadmap = { done: Record<string, boolean> };
+
+export type BookStatus = 'lendo' | 'pausado' | 'quero' | 'lido' | 'removido';
+export type Book = { id: string; title: string; author: string; status: BookStatus; order: number; page?: number; pages?: number; note?: string; updated?: string };
+
+/** One gym session: sets done per exercise. `kg` is seconds for timed exercises. */
+export type LiftSet = { kg: number; reps: number };
+export type LiftLog = { date: string; workout: string; sets: Record<string, LiftSet[]>; swaps?: Record<string, string> };
+
+export type JournalEntry = { date: string; title: string; text: string };

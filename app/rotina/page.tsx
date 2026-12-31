@@ -14,7 +14,7 @@ import { FOODS } from '@/content/nutrition/foods';
 import { chosenItems } from '@/content/nutrition/plan';
 import { EXERCISES, WORKOUT_WEEK } from '@/content/workouts';
 import { DIAS, MESES, parseIso } from '@/lib/date';
-import { dayProgress, donePatch } from '@/lib/habits';
+import { dayProgress, donePatch, tasksOf } from '@/lib/habits';
 import { lastSets } from '@/lib/lifts';
 import { isNewRoutine, weekDates } from '@/lib/routine2027';
 import type { Block } from '@/lib/schedule';
@@ -36,7 +36,7 @@ export default function HojePage() {
 
   /** One line that saves opening the tab. */
   const detail = (b: Block): string => {
-    if (b.kind === 'study') return t.studyTasks.find((x) => !x.done)?.view.title ?? '';
+    if (b.kind === 'study') return tasksOf(b, t.studyTasks).find((x) => !x.done)?.view.title ?? '';
     if (b.kind === 'meal') {
       const items = chosenItems(t.dayIdx, b.mealKey!, t.rec.mealChoice?.[b.mealKey!]);
       return items?.slice(0, 3).map((i) => FOODS[i.food].name).join(', ') ?? '';

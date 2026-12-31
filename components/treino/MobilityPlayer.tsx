@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { MoveVideo, useClips } from './MoveVideo';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { phasesOf, type MobilityRoutine, type Phase } from '@/content/mobility';
 
@@ -182,6 +183,8 @@ export function MobilityPlayer({ routine, onDone, onExit }: { routine: MobilityR
         ? `${nextWork.step.name}${nextWork.side && nextWork.step === phase.step ? ` · ${SIDE[nextWork.side].toLowerCase()}` : ''}`
         : 'fim da rotina';
   const now = () => Date.now();
+  const clips = useClips(useMemo(() => routine.steps.flatMap((x) => (x.video ? [x.video] : [])), [routine]));
+  const mirror = phase.kind === 'work' && phase.side === 'right';
 
   return (
     <div role="dialog" aria-modal="true" aria-label={routine.title} className="fixed inset-0 z-50 overflow-y-auto bg-bg text-ink">
@@ -199,23 +202,28 @@ export function MobilityPlayer({ routine, onDone, onExit }: { routine: MobilityR
         <ProgressBar value={progress} label="Progresso da rotina" />
 
         <div className="grid flex-1 content-center justify-items-center gap-3 text-center">
+          {step.video && <MoveVideo key={step.name} id={step.video} name={step.name} url={clips[step.video]} rate={step.rate} mirror={mirror} playing={running} />}
           {phase.kind === 'work' && phase.side ? (
             <span className="rounded-full bg-pri-bg px-4 py-1 text-base font-bold text-pri-tx">{SIDE[phase.side]}</span>
           ) : phase.kind === 'rest' ? (
             <span className="rounded-full bg-nu-bg px-4 py-1 text-base font-bold text-nu-tx">Transição</span>
           ) : null}
-          <h2 className="text-[28px] leading-tight font-bold sm:text-4xl">{phase.kind === 'work' ? step.name : 'Prepare-se'}</h2>
-          <div role="timer" aria-label="Tempo restante" className={`text-[88px] leading-none font-bold tabular-nums sm:text-[112px] ${left <= 3 && running ? 'text-pri' : ''}`}>
+          <h2 className="text-2xl leading-tight font-bold sm:text-3xl">{phase.kind === 'work' ? step.name : 'Prepare-se'}</h2>
+          <div role="timer" aria-label="Tempo restante" className={`text-[64px] leading-none font-bold tabular-nums sm:text-[88px] ${left <= 3 && running ? 'text-pri' : ''}`}>
             {fmt(left)}
           </div>
           <p className="text-lg font-semibold text-ink2">Próximo: {nextLabel}</p>
           {s.paused !== null && <p className="font-semibold text-wn-tx">Pausado</p>}
-          <ul className="mt-2 grid w-full gap-2 rounded-xl border border-ln bg-sf p-4 text-left">
-            {step.cues.map((c) => (
-              <li key={c} className="flex gap-2"><span aria-hidden="true" className="text-pri">•</span><span>{c}</span></li>
-            ))}
-            {step.easier && <li className="border-t border-ln pt-2 text-ink2"><b>Mais fácil:</b> {step.easier}</li>}
-          </ul>
+          <div className="w-full rounded-xl border border-ln bg-sf p-4 text-left">
+            <p>{step.cues[0]}</p>
+            <details className="mt-1">
+              <summary className="min-h-11 cursor-pointer content-center font-semibold text-pri">Mais dicas</summary>
+              <ul className="grid gap-2">
+                {step.cues.slice(1).map((c) => <li key={c}>{c}</li>)}
+                {step.easier && <li className="border-t border-ln pt-2 text-ink2"><b>Mais fácil:</b> {step.easier}</li>}
+              </ul>
+            </details>
+          </div>
         </div>
         <p aria-live="polite" className="sr-only">
           {phase.kind === 'work' ? `${step.name}${phase.side ? `, ${SIDE[phase.side].toLowerCase()}` : ''}` : `Prepare-se: ${step.name}`}

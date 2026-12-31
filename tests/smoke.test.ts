@@ -7,6 +7,6 @@ describe('smoke', () => {
   });
   it('defines the primary button colour token for the default theme', () => {
     const css = readFileSync('app/globals.css', 'utf8');
-    expect(css).toMatch(/--pri-btn:\s*#4ade80/);
+    expect(css).toMatch(/--pri-btn:\s*#1f6b4a/);
   });
 });

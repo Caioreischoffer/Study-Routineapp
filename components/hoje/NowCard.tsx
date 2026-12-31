@@ -24,7 +24,7 @@ export function NowCard({ t, detail, onDone }: { t: Today; detail: (b: Block) =>
   const total = toMinutes(b.end) - toMinutes(b.start);
   const link = linkOf(b);
   const done = isDone(b, t.rec, t.studyTasks);
-  const canCheck = b.kind !== 'study' && link !== undefined || b.kind === 'muay';
+  const canCheck = b.kind !== 'study' && link !== undefined || b.kind === 'muay' || b.kind === 'project';
   return (
     <section aria-label="Agora" className="overflow-hidden rounded-2xl border border-ln bg-sf">
       <div className="h-2 bg-ln" role="progressbar" aria-label="Tempo desta tarefa" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(((now - toMinutes(b.start)) / total) * 100)}>

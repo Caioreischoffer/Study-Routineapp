@@ -4,7 +4,7 @@ import type { DayRecord } from './store/types';
 export type Category = 'estudo' | 'corpo' | 'comida' | 'mente' | 'lazer' | 'rotina';
 
 const CAT: Record<BlockKind, Category> = {
-  study: 'estudo', training: 'corpo', muay: 'corpo', mobility: 'corpo', meal: 'comida',
+  study: 'estudo', project: 'estudo', training: 'corpo', muay: 'corpo', mobility: 'corpo', meal: 'comida',
   meditation: 'mente', journal: 'mente', reading: 'mente', leisure: 'lazer', free: 'rotina',
   errand: 'rotina', wake: 'rotina', winddown: 'rotina', sleep: 'rotina',
 };
@@ -20,7 +20,7 @@ export const categoryOf = (b: Block) => CAT[b.kind];
 export const colorOf = (b: Block) => CATEGORIES.find((c) => c.id === categoryOf(b))!.color;
 
 const ICON: Record<BlockKind, string> = {
-  wake: '⏰', errand: '🏍️', mobility: '🤸', free: '🏠', meditation: '🧘', meal: '🍽️', study: '📚', training: '🏋️',
+  wake: '⏰', errand: '🏍️', mobility: '🤸', free: '🏠', meditation: '🧘', meal: '🍽️', study: '📚', project: '💻', training: '🏋️',
   muay: '🥊', leisure: '🎮', journal: '✍️', reading: '📖', winddown: '🌙', sleep: '😴',
 };
 export const iconOf = (b: Block) => (b.key === 'shower' ? '🚿' : ICON[b.kind]);
@@ -32,13 +32,23 @@ const LINK: Partial<Record<BlockKind, string>> = {
 export const linkOf = (b: Block) => LINK[b.kind];
 
 /** Blocks that count in the day's chart. Leisure, errands and the optional snack don't. */
-export const counts = (b: Block) => ['study', 'training', 'muay', 'mobility', 'meal', 'meditation', 'journal', 'reading'].includes(b.kind) && b.key !== 'snack_pm';
+export const counts = (b: Block) => ['study', 'project', 'training', 'muay', 'mobility', 'meal', 'meditation', 'journal', 'reading'].includes(b.kind) && b.key !== 'snack_pm';
 
 /** The three habits that matter most in the first weeks. */
 export const isEssential = (b: Block) => b.kind === 'study' || b.kind === 'training' || b.kind === 'meditation';
 
+/** The day's study tasks that belong to a study block. */
+export function tasksOf<T>(b: Block, study: T[]): T[] {
+  if (!b.half) return study;
+  const mid = Math.ceil(study.length / 2);
+  return b.half === 1 ? study.slice(0, mid) : study.slice(mid);
+}
+
 export function isDone(b: Block, rec: DayRecord, study: { done: boolean }[]): boolean {
-  if (b.kind === 'study') return study.length > 0 && study.every((t) => t.done);
+  if (b.kind === 'study') {
+    const mine = tasksOf(b, study);
+    return study.length > 0 && (mine.length ? mine : study).every((t) => t.done);
+  }
   if (b.kind === 'meal') return !!rec.meals[b.mealKey!];
   if (b.kind === 'training') return rec.training;
   if (b.key === 'mob_am') return rec.mobility.am;

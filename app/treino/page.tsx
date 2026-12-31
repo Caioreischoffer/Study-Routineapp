@@ -26,7 +26,6 @@ export default function TreinoPage() {
         <StreakFire area="training" count={t.streaks.training.current} lit={t.streaks.training.todayDone} size="lg" />
       </header>
       {old && t.training && <Section title="Hoje"><ul><CheckRow label={`Concluir treino: ${t.session?.title ?? 'treino'}`} checked={t.rec.training} onChange={(on) => t.updateDay({ training: on })} /></ul></Section>}
-      {old && <h2 className="text-lg font-bold">A partir de 4 de janeiro</h2>}
       <Workout2027 t={t} />
       {muay && <Section title="🥊 Muay Thai"><ul><CheckRow label="Aula feita" checked={!!t.rec.done?.muay} onChange={(on) => t.updateDay({ done: { ...t.rec.done, muay: on } })} meta={muay.start} /></ul></Section>}
       <Section title="Alongamento">

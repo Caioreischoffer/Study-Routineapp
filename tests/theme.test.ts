@@ -9,7 +9,7 @@ const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((
 
 describe('themes', () => {
   it.each(THEMES.map((t) => t.id))('%s is readable (WCAG AA)', (id) => {
-    const v = id === 'verde' ? vars(':root {') : vars(`:root[data-tema='${id}']`);
+    const v = id === 'areia' ? vars(':root {') : vars(`:root[data-tema='${id}']`);
     for (const bg of ['bg', 'sf', 'sf2']) for (const ink of ['ink', 'ink2', 'ink3', 'pri']) expect(ratio(v[ink], v[bg]), `${ink} on ${bg}`).toBeGreaterThanOrEqual(4.5);
     expect(ratio(v['pri-on'], v['pri-btn'])).toBeGreaterThanOrEqual(4.5);
     expect(ratio(v['pri-tx'], v['pri-bg'])).toBeGreaterThanOrEqual(4.5);

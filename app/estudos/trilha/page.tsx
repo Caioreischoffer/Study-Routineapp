@@ -17,7 +17,7 @@ export default function TrilhaPage() {
   const courses = d.courses.filter((c) => c.st === 'ativo' || c.st === 'apoio').sort((a, b) => a.o - b.o);
   const [id, setId] = useState('');
   const [open, setOpen] = useState<number | null>(null);
-  const c = courses.find((x) => x.id === id) ?? courses[0];
+  const c = courses.find((x) => x.id === id) ?? courses.find((x) => x.aulas.length) ?? courses[0];
   const content = contentForCourse(c);
   const cur = c?.aulas.findIndex((l) => !l.done) ?? -1;
   const done = c?.aulas.filter((l) => l.done).length ?? 0;

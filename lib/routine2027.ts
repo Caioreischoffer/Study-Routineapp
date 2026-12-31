@@ -1,8 +1,10 @@
 import { addDays, fromMinutes, iso, toMinutes, weekdayIndex } from './date';
 import type { Block, BlockKind, MealKey, Variants } from './schedule';
 
-/** The routine that starts on Monday 4 Jan 2027. Earlier days keep the old one, so history never changes. */
-export const ROUTINE_START = '2027-01-04';
+/** The new routine is live from 31 Dec 2026 (Caio's request); earlier days keep the old one, so history never changes. */
+export const ROUTINE_START = '2026-12-31';
+/** Muay Thai classes start with the new year's first week. */
+export const MUAY_START = '2027-01-04';
 export const isNewRoutine = (date: string) => date >= ROUTINE_START;
 
 const b = (key: string, kind: BlockKind, start: string, end: string, title: string): Block => ({ key, kind, start, end, title });
@@ -17,18 +19,20 @@ const WEEKDAY: Block[] = [
   b('shower', 'free', '07:30', '07:45', 'Banho'),
   b('meditation', 'meditation', '07:45', '08:00', 'Meditação'),
   meal('breakfast', '08:00', '08:30', 'Café da manhã'),
-  b('study', 'study', '08:30', '12:00', 'Estudo'),
+  { ...b('study', 'study', '08:30', '10:15', 'Estudo: 1ª sessão'), half: 1 },
   meal('snack_am', '10:15', '10:30', 'Pausa e lanche da manhã'),
-  meal('lunch', '12:00', '13:00', 'Almoço'),
-  b('afternoon', 'free', '13:00', '14:00', 'Tempo livre ou pendências'),
+  { ...b('study2', 'study', '10:30', '12:15', 'Estudo: 2ª sessão'), half: 2 },
+  meal('lunch', '12:30', '13:15', 'Almoço'),
+  b('afternoon', 'free', '13:15', '14:00', 'Tempo livre ou pendências'),
   meal('snack_pre', '14:00', '14:15', 'Lanche pré-treino', { to: 'training', offset: -30 }),
-  b('training', 'training', '14:30', '15:50', 'Academia'),
-  b('pickup', 'errand', '16:00', '16:30', 'Buscar a namorada'),
-  b('rest', 'free', '16:30', '17:30', 'Casa, banho e descanso'),
-  b('games', 'leisure', '17:30', '19:00', 'Videogame ou série'),
-  meal('dinner', '19:00', '19:45', 'Jantar'),
-  b('evening', 'leisure', '19:45', '21:00', 'Tempo livre'),
+  b('training', 'training', '14:30', '15:40', 'Academia'),
+  b('pickup', 'errand', '15:40', '16:20', 'Buscar a namorada'),
+  b('light', 'project', '16:30', '18:00', 'Estudo leve: soft skill, portfólio ou projeto'),
+  b('games', 'leisure', '18:00', '19:00', 'Tempo livre'),
+  meal('dinner', '19:00', '19:30', 'Jantar'),
+  b('evening', 'leisure', '19:30', '21:00', 'Namorada, amigos e lazer'),
   meal('snack_pm', '21:00', '21:15', 'Lanche da noite (opcional)'),
+  b('mob_pm', 'mobility', '21:15', '21:30', 'Alongamento da noite'),
   b('journal', 'journal', '21:30', '21:40', 'Diário'),
   b('reading', 'reading', '21:40', '22:10', 'Leitura'),
   b('winddown', 'winddown', '22:10', '22:30', 'Luz baixa e preparar o amanhã'),
@@ -57,6 +61,7 @@ const WEEKEND: Block[] = [
   meal('dinner', '19:00', '19:45', 'Jantar'),
   b('evening', 'leisure', '19:45', '21:00', 'Tempo livre'),
   meal('snack_pm', '21:00', '21:15', 'Lanche da noite (opcional)'),
+  b('mob_pm', 'mobility', '21:15', '21:30', 'Alongamento da noite'),
   b('journal', 'journal', '21:30', '21:40', 'Diário'),
   b('reading', 'reading', '21:40', '22:10', 'Leitura'),
   b('winddown', 'winddown', '22:10', '22:30', 'Luz baixa e preparar o amanhã'),
@@ -66,11 +71,12 @@ const WEEKEND: Block[] = [
 /** The normal day for a date, with the times moved in Configurações. */
 export function baseDay(date: Date, times?: { week?: Record<string, string>; weekend?: Record<string, string> }): Block[] {
   const i = weekdayIndex(date);
-  const base = i > 4 ? WEEKEND : MUAY_DAYS.includes(i) ? MUAY_DAY : WEEKDAY;
+  const muay = MUAY_DAYS.includes(i) && iso(date) >= MUAY_START;
+  const base = i > 4 ? WEEKEND : muay ? MUAY_DAY : WEEKDAY;
   const moved = (i > 4 ? times?.weekend : times?.week) ?? {};
   return base.map((x) => {
     const start = moved[x.key];
-    if (!start || (x.key === 'dinner' && MUAY_DAYS.includes(i))) return { ...x };
+    if (!start || (x.key === 'dinner' && muay)) return { ...x };
     return { ...x, start, end: fromMinutes(toMinutes(start) + toMinutes(x.end) - toMinutes(x.start)) };
   });
 }
@@ -83,10 +89,11 @@ export const VARIANTS_2027: Variants = {
     shower: { start: '09:40', end: '09:55' },
     meditation: { start: '09:55', end: '10:10' },
     afternoon: { start: '10:30', end: '12:00' },
-    study: { start: '13:00', end: '15:45' },
+    study: { start: '13:15', end: '14:20' },
+    study2: { start: '14:30', end: '15:35' },
   },
   no_training: { training: null, muay: null },
-  free: { study: null },
+  free: { study: null, study2: null },
 };
 
 /** Monday-first dates of the week that contains `d`. */

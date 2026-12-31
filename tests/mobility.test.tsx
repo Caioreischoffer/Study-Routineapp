@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import TreinoPage from '@/app/treino/page';
@@ -60,6 +61,18 @@ describe('mobility routines', () => {
   it('morning is about 15 min and evening about 10 min', () => {
     expect(Math.abs(routineSeconds(MORNING) - 15 * 60)).toBeLessThanOrEqual(60);
     expect(Math.abs(routineSeconds(EVENING) - 10 * 60)).toBeLessThanOrEqual(60);
+  });
+  it('every step shows a person doing it', () => {
+    for (const r of [MORNING, EVENING]) for (const s of r.steps) for (const e of ['mp4', 'webp']) expect(existsSync(`public/movimentos/${s.video}.${e}`), s.name).toBe(true);
+  });
+  it('mirrors the clip for the right side only', () => {
+    const one: MobilityRoutine = { ...ROUTINE, steps: [{ ...MORNING.steps[2] }] };
+    const { container } = render(<MobilityPlayer routine={one} onDone={() => {}} onExit={() => {}} />);
+    const flip = () => container.querySelector('video')!.style.transform;
+    fireEvent.click(screen.getByRole('button', { name: 'Pular' }));
+    expect(flip()).toBe('');
+    fireEvent.click(screen.getByRole('button', { name: 'Pular' }));
+    expect(flip()).toBe('scaleX(-1)');
   });
   it('every step has 2–3 short cues and transitions are 5–8 s', () => {
     for (const r of [MORNING, EVENING]) {

@@ -11,19 +11,19 @@ describe('toggleTask', () => {
     const w = templateWeek('2026-12-14', false);
     const co = cs50();
     const a = assignLessons(w, [co]);
-    const j = w.days[0].tasks.findIndex((t) => t.q === 'aulas');
-    const r = toggleTask(w, a, [co], 0, j, true);
-    expect(r.week.days[0].tasks[j]).toMatchObject({ done: true, li: 0 });
+    const j = w.days[1].tasks.findIndex((t) => t.q === 'aulas');
+    const r = toggleTask(w, a, [co], 1, j, true);
+    expect(r.week.days[1].tasks[j]).toMatchObject({ done: true, li: 0 });
     expect(r.course?.aulas[0].done).toBe(true);
-    expect(w.days[0].tasks[j].done).toBe(false);
+    expect(w.days[1].tasks[j].done).toBe(false);
   });
   it('unmarks the lesson when the task is unchecked', () => {
     const w = templateWeek('2026-12-14', false);
     const co = cs50();
-    const j = w.days[0].tasks.findIndex((t) => t.q === 'aulas');
-    const on = toggleTask(w, assignLessons(w, [co]), [co], 0, j, true);
-    const off = toggleTask(on.week, assignLessons(on.week, [on.course!]), [on.course!], 0, j, false);
-    expect(off.week.days[0].tasks[j].li).toBeUndefined();
+    const j = w.days[1].tasks.findIndex((t) => t.q === 'aulas');
+    const on = toggleTask(w, assignLessons(w, [co]), [co], 1, j, true);
+    const off = toggleTask(on.week, assignLessons(on.week, [on.course!]), [on.course!], 1, j, false);
+    expect(off.week.days[1].tasks[j].li).toBeUndefined();
     expect(off.course?.aulas[0].done).toBe(false);
   });
 });

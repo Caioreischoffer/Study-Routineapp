@@ -7,6 +7,10 @@ export type MobilityStep = {
   seconds: number;
   /** 'each': the player runs the left side, then the right side. */
   side?: 'each';
+  /** Clip in public/movimentos (made by tools/movimentos). Shows the left side; the player mirrors it for the right. */
+  video?: string;
+  /** Playback speed, 1 by default. */
+  rate?: number;
   /** 2–3 short cues: how to do it, what to feel, what to avoid. */
   cues: string[];
   /** A gentler option. */
@@ -28,11 +32,13 @@ export const MORNING: MobilityRoutine = {
   steps: [
     {
       name: 'Gato-camelo',
+      video: 'gato-camelo',
       seconds: 60,
       cues: ['Em quatro apoios, arredonde as costas e depois afunde devagar.', 'Mexa uma vértebra de cada vez, junto com a respiração.', 'Sem forçar o pescoço: ele só acompanha a coluna.'],
     },
     {
       name: 'Rotação torácica em quatro apoios',
+      video: 'rotacao-toracica',
       seconds: 45,
       side: 'each',
       cues: ['Mão na nuca, leve o cotovelo para o chão e depois para o teto.', 'Gire o meio das costas, não a lombar.', 'Quadril parado em cima dos joelhos.'],
@@ -40,6 +46,7 @@ export const MORNING: MobilityRoutine = {
     },
     {
       name: 'Alongamento do flexor do quadril',
+      video: 'flexor-quadril',
       seconds: 60,
       side: 'each',
       cues: ['Meio ajoelhado, aperte o glúteo da perna de trás.', 'Leve o quadril um pouco à frente: sinta a frente da coxa.', 'Não arqueie a lombar; costelas para baixo.'],
@@ -47,6 +54,7 @@ export const MORNING: MobilityRoutine = {
     },
     {
       name: 'Maior alongamento do mundo',
+      video: 'maior-alongamento',
       seconds: 60,
       side: 'each',
       cues: ['Avanço longo, mão de dentro no chão, cotovelo desce perto do pé.', 'Depois gire o tronco e abra o braço para o teto.', 'Movimento lento; volte e repita.'],
@@ -54,6 +62,7 @@ export const MORNING: MobilityRoutine = {
     },
     {
       name: 'Quadril 90/90',
+      video: 'quadril-90-90',
       seconds: 45,
       side: 'each',
       cues: ['Sentado, as duas pernas dobradas em 90°.', 'Tronco alto, incline à frente sobre a perna da frente.', 'Desconforto leve no quadril, nunca dor no joelho.'],
@@ -61,12 +70,14 @@ export const MORNING: MobilityRoutine = {
     },
     {
       name: 'Mobilidade de tornozelo (joelho na parede)',
+      video: 'tornozelo-parede',
       seconds: 45,
       side: 'each',
       cues: ['Pé a um palmo da parede, leve o joelho até tocar nela.', 'Calcanhar sempre no chão.', 'Joelho segue a linha do segundo dedo, sem cair para dentro.'],
     },
     {
       name: 'Fio dental do posterior',
+      video: 'fio-dental',
       seconds: 45,
       side: 'each',
       cues: ['Deitado, segure atrás da coxa com o joelho dobrado.', 'Estique e dobre o joelho devagar, sem pausar no fim.', 'Puxão leve atrás da coxa, sem formigar.'],
@@ -74,18 +85,21 @@ export const MORNING: MobilityRoutine = {
     },
     {
       name: 'Agachamento profundo com apoio',
+      video: 'agachamento-apoio',
       seconds: 60,
       cues: ['Segure num batente ou móvel e desça até onde for confortável.', 'Calcanhares no chão, peito aberto.', 'Mude o peso de um lado para o outro devagar.'],
       easier: 'Sente num banco baixo e levante algumas vezes.',
     },
     {
       name: 'Deslizamento na parede',
+      video: 'deslizamento-parede',
       seconds: 45,
       cues: ['Costas e braços na parede, como um "W".', 'Suba os braços até onde mantiver o contato.', 'Sem arquear a lombar nem subir os ombros.'],
       easier: 'Faça de frente para a parede, deslizando as mãos.',
     },
     {
       name: 'Ponte de glúteo',
+      video: 'ponte-gluteo',
       seconds: 45,
       cues: ['Deitado, pés no chão, suba o quadril apertando o glúteo.', 'Segure 2 segundos em cima e desça devagar.', 'Sinta o glúteo, não a lombar.'],
     },
@@ -99,17 +113,21 @@ export const EVENING: MobilityRoutine = {
   steps: [
     {
       name: 'Postura da criança',
+      video: 'postura-crianca',
       seconds: 60,
       cues: ['Joelhos afastados, quadril para os calcanhares, braços à frente.', 'Respire fundo e sinta as costas abrirem.', 'Se o joelho incomodar, ponha uma almofada.'],
       easier: 'Apoie o peito numa almofada ou no sofá.',
     },
     {
       name: 'Gato-camelo lento',
+      video: 'gato-camelo',
+      rate: 0.65,
       seconds: 45,
       cues: ['Bem devagar, junto com a respiração.', 'Solte a tensão do dia na coluna.'],
     },
     {
       name: 'Alongamento do flexor do quadril',
+      video: 'flexor-quadril',
       seconds: 45,
       side: 'each',
       cues: ['Meio ajoelhado, glúteo de trás apertado.', 'Sinta a frente da coxa e do quadril.', 'Lombar neutra, sem arquear.'],
@@ -117,6 +135,7 @@ export const EVENING: MobilityRoutine = {
     },
     {
       name: 'Glúteo deitado (figura 4)',
+      video: 'figura-4',
       seconds: 45,
       side: 'each',
       cues: ['Deitado, tornozelo cruzado sobre o joelho oposto.', 'Puxe a perna de baixo até sentir o glúteo.', 'Cabeça e ombros relaxados no chão.'],
@@ -124,6 +143,7 @@ export const EVENING: MobilityRoutine = {
     },
     {
       name: 'Posterior deitado com toalha',
+      video: 'posterior-toalha',
       seconds: 45,
       side: 'each',
       cues: ['Toalha no pé, suba a perna esticada.', 'Alongamento médio atrás da coxa, sem dor.', 'A outra perna fica relaxada.'],
@@ -131,17 +151,20 @@ export const EVENING: MobilityRoutine = {
     },
     {
       name: 'Torção deitada',
+      video: 'torcao-deitada',
       seconds: 45,
       side: 'each',
       cues: ['Deitado, leve os joelhos dobrados para um lado.', 'Ombros no chão, olhe para o lado oposto.', 'Deixe a gravidade fazer o trabalho.'],
     },
     {
       name: 'Peitoral na porta',
+      video: 'peitoral-porta',
       seconds: 45,
       cues: ['Antebraços no batente, um passo à frente.', 'Sinta o peito e a frente do ombro.', 'Sem dor no ombro; diminua o passo se precisar.'],
     },
     {
       name: 'Respiração diafragmática',
+      video: 'respiracao',
       seconds: 60,
       cues: ['Deitado, uma mão no peito e outra na barriga.', 'Inspire 4 s pelo nariz enchendo a barriga, solte em 6 s.', 'O peito quase não se mexe.'],
     },

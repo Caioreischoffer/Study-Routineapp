@@ -13,6 +13,7 @@ import { SESSIONS } from '@/content/meditation';
 import { mealOptions, WEEK_PLAN } from '@/content/nutrition/plan';
 import { EXERCISES, WORKOUT_WEEK } from '@/content/workouts';
 import { iso, toMinutes } from '@/lib/date';
+import { isDone } from '@/lib/habits';
 import { dueNow, remindersFor } from '@/lib/notify';
 import type { MealKey } from '@/lib/schedule';
 import { emptyDay, type DayRecord } from '@/lib/store/types';
@@ -26,13 +27,26 @@ const MON = new Date(2027, 0, 4, 14, 40);
 const day = (n: number, h = 9, m = 0) => new Date(2027, 0, 4 + n, h, m);
 const sched = (n: number, rec: Partial<DayRecord> = {}, s = { uni: false }) => scheduleFor(day(n), { ...emptyDay(iso(day(n))), ...rec }, s);
 
-describe('routine from 4 January', () => {
+describe('new routine', () => {
   it('keeps the old routine before it', () => {
-    expect(scheduleFor(new Date(2027, 0, 3), emptyDay('2027-01-03'), { uni: false }).some((b) => b.key === 'meditation')).toBe(false);
+    expect(scheduleFor(new Date(2026, 11, 30), emptyDay('2026-12-30'), { uni: false }).some((b) => b.key === 'meditation')).toBe(false);
+  });
+  it('is live on 31 Dec: no kickboxing, and Muay Thai only from 4 January', () => {
+    const at = (d: Date) => scheduleFor(d, emptyDay(iso(d)), { uni: false }).map((b) => b.title).join('|');
+    expect(at(new Date(2026, 11, 31))).toContain('Treino: Inferior');
+    expect(at(new Date(2026, 11, 31))).not.toMatch(/kickboxing/i);
+    expect(at(new Date(2027, 0, 1))).not.toContain('Muay Thai');
+    expect(at(new Date(2027, 0, 4))).toContain('Muay Thai');
+  });
+  it('splits the day\'s study tasks between the two sessions', () => {
+    const [a, b] = sched(0).filter((x) => x.kind === 'study');
+    const tasks = [true, true, false, false].map((done) => ({ done }));
+    expect([isDone(a, emptyDay('x'), tasks), isDone(b, emptyDay('x'), tasks)]).toEqual([true, false]);
+    expect(isDone(b, emptyDay('x'), [])).toBe(false);
   });
   it('has the agreed times on Monday', () => {
     const at = Object.fromEntries(sched(0).map((b) => [b.key, b.start]));
-    expect(at).toMatchObject({ wake: '06:30', drive: '06:45', mob_am: '07:15', shower: '07:30', meditation: '07:45', breakfast: '08:00', study: '08:30', lunch: '12:00', training: '14:30', pickup: '16:00', games: '17:30', muay: '19:00', dinner: '20:20', journal: '21:30', reading: '21:40', sleep: '22:30' });
+    expect(at).toMatchObject({ wake: '06:30', drive: '06:45', mob_am: '07:15', shower: '07:30', meditation: '07:45', breakfast: '08:00', study: '08:30', study2: '10:30', lunch: '12:30', training: '14:30', pickup: '15:40', light: '16:30', games: '18:00', muay: '19:00', dinner: '20:20', mob_pm: '21:15', journal: '21:30', reading: '21:40', sleep: '22:30' });
     expect(sched(0).find((b) => b.key === 'training')?.title).toBe('Treino: Push');
   });
   it('has Muay Thai at 19:00 on Monday and Friday only, and never on a leg day', () => {

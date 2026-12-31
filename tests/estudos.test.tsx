@@ -13,6 +13,8 @@ import { renderWithData } from './helpers/render';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/estudos' }));
 
+/** Tuesday: CS50P day. */
+const TUE = new Date(2026, 11, 15, 9, 10);
 async function seeded() {
   const store = createLocalStore(new MemoryStorage());
   for (const c of seedCourses()) await store.set(`courses/${c.id}`, c);
@@ -30,7 +32,7 @@ describe('seedCourses', () => {
 
 describe('Estudos · hoje', () => {
   it('shows the lesson with its link and guide', async () => {
-    renderWithData(<EstudosPage />, { store: await seeded() });
+    renderWithData(<EstudosPage />, { store: await seeded(), now: TUE });
     const card = await screen.findByRole('article', { name: /Semana 0 · Funções e variáveis/ });
     const link = within(card).getByRole('link', { name: /Abrir aula/ });
     expect(link).toHaveAttribute('href', 'https://cs50.harvard.edu/python/2022/weeks/0/');
@@ -39,14 +41,14 @@ describe('Estudos · hoje', () => {
   });
   it('marks the lesson done in the course when the task is completed', async () => {
     const store = await seeded();
-    renderWithData(<EstudosPage />, { store });
+    renderWithData(<EstudosPage />, { store, now: TUE });
     const card = await screen.findByRole('article', { name: /Semana 0 · Funções e variáveis/ });
     await userEvent.click(within(card).getByRole('button', { name: 'Concluir' }));
     await waitFor(async () => expect((await store.get<Course>('courses/cs50p'))?.aulas[0].done).toBe(true));
   });
   it('creates a flashcard from a study card with the course as topic', async () => {
     const store = await seeded();
-    renderWithData(<EstudosPage />, { store });
+    renderWithData(<EstudosPage />, { store, now: TUE });
     const card = await screen.findByRole('article', { name: /Semana 0 · Funções e variáveis/ });
     await userEvent.click(within(card).getByRole('button', { name: 'Criar cartão' }));
     expect(screen.getByLabelText('Tópico ou curso')).toHaveValue('CS50P');
@@ -57,12 +59,12 @@ describe('Estudos · hoje', () => {
   });
   it('logs focus minutes on the task', async () => {
     const store = await seeded();
-    renderWithData(<EstudosPage />, { store });
+    renderWithData(<EstudosPage />, { store, now: TUE });
     const card = await screen.findByRole('article', { name: /Semana 0 · Funções e variáveis/ });
     fireEvent.click(within(card).getByRole('button', { name: /Registrar 25 min/ }));
     await waitFor(async () => {
       const w = await store.get<Week>('weeks/2026-12-14');
-      expect(w?.days[2].tasks.find((t) => t.q === 'aulas')?.minutes).toBe(25);
+      expect(w?.days[1].tasks.find((t) => t.q === 'aulas')?.minutes).toBe(25);
     });
   });
 });

@@ -2,6 +2,13 @@
 
 /* Design tokens (docs/DESIGN.md). Three themes, picked in Mais → Cores; contrast checked by tests/theme.test.ts. */
 :root {
+  color-scheme: light;
+  --bg: #f6f1e7; --sf: #fffdf8; --sf2: #f1eadc; --ln: #e2d8c5; --ln-in: #877b65;
+  --ink: #2a241b; --ink2: #5a5142; --ink3: #6b614f;
+  --pri: #1f6b4a; --pri-btn: #1f6b4a; --pri-btn-h: #17553a; --pri-on: #ffffff; --pri-bg: #e0ede3; --pri-tx: #17553a; --p300: #6fb193;
+  --c-estudo: #2c6e9b; --c-corpo: #b8502a; --c-comida: #1f6b4a; --c-mente: #7a4f9e; --c-lazer: #a87412; --c-rotina: #a39a86;
+}
+:root[data-tema='verde'] {
   color-scheme: dark;
   --bg: #0b0f0d; --sf: #141a17; --sf2: #1c2420; --ln: #28332d; --ln-in: #6b7a72;
   --ink: #eef4f0; --ink2: #b4c1b9; --ink3: #8f9d95;
@@ -13,13 +20,6 @@
   --ink: #f8f2ef; --ink2: #c8bab3; --ink3: #a3948c;
   --pri: #ff8f55; --pri-btn: #ff8f55; --pri-btn-h: #ffa676; --pri-on: #2a0f02; --pri-bg: #3a1f11; --pri-tx: #ffb48a; --p300: #ffb48a;
   --c-estudo: #8ab8ff; --c-corpo: #ff8f55; --c-comida: #9bd66b; --c-mente: #e3a3ff; --c-lazer: #ffd166; --c-rotina: #8d7d74;
-}
-:root[data-tema='areia'] {
-  color-scheme: light;
-  --bg: #f6f1e7; --sf: #fffdf8; --sf2: #f1eadc; --ln: #e2d8c5; --ln-in: #877b65;
-  --ink: #2a241b; --ink2: #5a5142; --ink3: #6b614f;
-  --pri: #1f6b4a; --pri-btn: #1f6b4a; --pri-btn-h: #17553a; --pri-on: #ffffff; --pri-bg: #e0ede3; --pri-tx: #17553a; --p300: #6fb193;
-  --c-estudo: #2c6e9b; --c-corpo: #b8502a; --c-comida: #1f6b4a; --c-mente: #7a4f9e; --c-lazer: #a87412; --c-rotina: #a39a86;
 }
 :root {
   --ck: #1f8a4c;

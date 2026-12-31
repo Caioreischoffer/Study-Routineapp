@@ -1,5 +1,5 @@
 // Offline shell: cache the app pages and static files so the app opens without a connection.
-const CACHE = 'caiox-v3';
+const CACHE = 'caiox-v4';
 const SHELL = ['/rotina', '/estudos', '/treino', '/alimentacao', '/revisao', '/plano', '/mente', '/calendario', '/mais', '/mais/notificacoes', '/estudos/trilha', '/manifest.webmanifest', '/icon-192.png'];
 
 self.addEventListener('install', (e) => {
@@ -15,6 +15,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
+  if (req.headers.has('range')) return; // Partial video requests can't be answered from the cache.
   if (req.method !== 'GET' || url.origin !== self.location.origin) return; // Supabase and other APIs go straight to the network.
   if (req.mode === 'navigate') {
     // Pages: network first, cached copy when offline.
@@ -29,7 +30,7 @@ self.addEventListener('fetch', (e) => {
     );
     return;
   }
-  if (url.pathname.startsWith('/_next/static/') || /\.(png|svg|woff2?|webmanifest)$/.test(url.pathname)) {
+  if (url.pathname.startsWith('/_next/static/') || /\.(png|svg|webp|mp4|woff2?|webmanifest)$/.test(url.pathname)) {
     // Hashed build files never change: cache first.
     e.respondWith(
       caches.match(req).then(
@@ -37,7 +38,7 @@ self.addEventListener('fetch', (e) => {
           hit ||
           fetch(req).then((res) => {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy));
+            if (res.status === 200) caches.open(CACHE).then((c) => c.put(req, copy));
             return res;
           }),
       ),

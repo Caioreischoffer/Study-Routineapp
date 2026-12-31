@@ -77,23 +77,23 @@ const DEFAULT_LABELS: Record<string, string> = {
 };
 
 const T27: Record<string, string> = {
-  wake: 'Acordar', mob_am: 'Alongamento', meditation: 'Meditação', breakfast: 'Café da manhã', study: 'Estudo', lunch: 'Almoço',
-  training: 'Academia', games: 'Videogame ou série', dinner: 'Jantar', journal: 'Diário', reading: 'Leitura', sleep: 'Dormir',
+  wake: 'Acordar', mob_am: 'Alongamento', meditation: 'Meditação', breakfast: 'Café da manhã', study: 'Estudo: 1ª sessão', study2: 'Estudo: 2ª sessão', lunch: 'Almoço',
+  training: 'Academia', pickup: 'Buscar a namorada', light: 'Estudo leve', games: 'Tempo livre', dinner: 'Jantar', mob_pm: 'Alongamento da noite', journal: 'Diário', reading: 'Leitura', sleep: 'Dormir',
 };
 
-/** Usual times of the routine that starts on 4 January. */
+/** Usual times of the routine. */
 function Times2027() {
   const d = useAppData();
   const [g, setG] = useState<'week' | 'weekend'>('week');
   const moved = d.settings.times?.[g];
   const save = (x?: Record<string, string>) => d.saveSettings({ ...d.settings, times: { ...d.settings.times, [g]: x } });
   return (
-    <Section title="Rotina de 2027" aside={moved && <Button variant="ghost" onClick={() => save(undefined)}>Restaurar</Button>}>
+    <Section title="Horários da rotina" aside={moved && <Button variant="ghost" onClick={() => save(undefined)}>Restaurar</Button>}>
       <div className="grid gap-3 p-4">
         <div role="group" aria-label="Dias" className="flex gap-2">
           {(['week', 'weekend'] as const).map((x) => <Button key={x} aria-pressed={g === x} className={g === x ? 'border-pri text-pri' : ''} onClick={() => setG(x)}>{x === 'week' ? 'Segunda a sexta' : 'Fim de semana'}</Button>)}
         </div>
-        <p className="text-ink2">Vale a partir de 4 de janeiro. Na segunda e na sexta, o jantar fica depois do Muay Thai.</p>
+        <p className="text-ink2">O Muay Thai começa em 4 de janeiro. Na segunda e na sexta, o jantar fica depois do Muay Thai.</p>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {baseDay(new Date(2027, 0, g === 'week' ? 5 : 9), d.settings.times).filter((b) => b.key in T27).map((b) => (
             <label key={b.key} className="grid gap-1 text-sm font-semibold text-ink2">
@@ -122,7 +122,7 @@ function Config() {
     d.saveSettings({ ...d.settings, defaults: next });
   };
   return (
-    <Section title="Dia padrão (até 3 de janeiro)" aside={d.settings.defaults && <Button variant="ghost" onClick={() => d.saveSettings({ ...d.settings, defaults: undefined })}>Restaurar</Button>}>
+    <Section title="Dia padrão (antigo)" aside={d.settings.defaults && <Button variant="ghost" onClick={() => d.saveSettings({ ...d.settings, defaults: undefined })}>Restaurar</Button>}>
       <div className="grid gap-3 p-4">
         <p className="text-ink2">Horários de todo dia. Para mudar só um dia, use “Mudar o dia” na Rotina. O lanche pré-treino acompanha o treino (45 min antes).</p>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

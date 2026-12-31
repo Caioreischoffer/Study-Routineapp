@@ -1,0 +1,43 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#eee}</style><canvas id=c></canvas>
+<script type=importmap>{"imports":{"three":"/three.module.js"}}</script>
+<script type=module>
+import * as T from 'three';
+const W=720,H=540,c=document.getElementById('c');
+const r=new T.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});r.setSize(W,H,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+r.toneMapping=T.NoToneMapping;
+const BG=0xece3d4,s=new T.Scene();s.background=new T.Color(BG);
+const cam=new T.PerspectiveCamera(24,W/H,.1,40);cam.up.set(0,0,1);
+s.add(new T.HemisphereLight(0xffffff,0xcdb9a0,1.75));
+const key=new T.DirectionalLight(0xfff3e2,2.1);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=7;key.shadow.bias=-.0004;key.shadow.normalBias=.012;
+Object.assign(key.shadow.camera,{left:-1.7,right:1.7,top:1.9,bottom:-1.9,near:.1,far:12});s.add(key,key.target);
+const rim=new T.DirectionalLight(0xdfeaff,.55);s.add(rim,rim.target);
+const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.ShadowMaterial({opacity:.16}));floor.receiveShadow=true;floor.position.z=-.021;s.add(floor);
+const meta=await(await fetch('/data/meta.json')).json();
+const rest=new Float32Array(await(await fetch('/data/rest.bin')).arrayBuffer()),index=new Uint32Array(await(await fetch('/data/index.bin')).arrayBuffer()),part=new Float32Array(await(await fetch('/data/part.bin')).arrayBuffer());
+const g=new T.BufferGeometry();g.setIndex(new T.BufferAttribute(index,1));g.setAttribute('position',new T.BufferAttribute(new Float32Array(rest),3));g.setAttribute('rest',new T.BufferAttribute(rest,3));g.setAttribute('part',new T.BufferAttribute(part,4));
+const m=new T.MeshStandardMaterial({roughness:.72});
+m.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 rest;attribute vec4 part;varying vec3 vR;varying vec4 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvR=rest;vP=part;');
+q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vR;varying vec4 vP;').replace('#include <color_fragment>',`
+ vec3 skin=vec3(.66,.40,.27),shirt=vec3(.055,.20,.19),shorts=vec3(.045,.05,.062),hair=vec3(.030,.020,.015);
+ vec3 k=skin;
+ k=mix(k,vec3(.60,.27,.21),smoothstep(.0,1.,vP.w)*.7);
+ k=mix(k,shorts,step(.5,vP.y)); k=mix(k,shirt,step(.5,vP.x)); k=mix(k,hair,step(.5,vP.z));
+ float hem=smoothstep(.50,.505,vP.x)*(1.-smoothstep(.62,.63,vP.x)); k*=1.-.22*hem;
+ if(vP.w<-.5) k=mix(vec3(.75),vec3(.03),step(length(vR.xz-vec2(sign(vR.x)*EX,EZ)),.0062));
+ diffuseColor.rgb=k;`.replace('EX',meta.eye[0].toFixed(4)).replace('EZ',meta.eye[2].toFixed(4)));};
+const body=new T.Mesh(g,m);body.castShadow=body.receiveShadow=true;body.frustumCulled=false;s.add(body);
+let props=new T.Group();s.add(props);let data,NV=rest.length/3,spec;
+const mat=(col,op=1)=>new T.MeshStandardMaterial({color:col,roughness:.9,transparent:op<1,opacity:op});
+window.load=async name=>{spec=await(await fetch(`/data/${name}.json?`+Math.random())).json();data=new Float32Array(await(await fetch(`/data/${name}.bin?`+Math.random())).arrayBuffer());
+ s.remove(props);props=new T.Group();s.add(props);
+ for(const b of spec.boxes||[]){const e=new T.Mesh(new T.BoxGeometry(...b.size),mat(b.color,b.op??1));e.position.set(...b.pos);e.receiveShadow=true;e.castShadow=!b.noshadow;props.add(e);}
+ cam.position.set(...spec.cam);cam.fov=spec.fov||24;cam.updateProjectionMatrix();cam.lookAt(...spec.look);
+ const L=spec.look,k=spec.key||[-1.6,-2.2,3.4];key.position.set(L[0]+k[0],L[1]+k[1],k[2]);key.target.position.set(...L);rim.position.set(L[0]-k[0],L[1]-k[1],2);rim.target.position.set(...L);
+ return spec.n;};
+let tube;
+window.frame=i=>{g.attributes.position.array.set(data.subarray(i*NV*3,(i+1)*NV*3));g.attributes.position.needsUpdate=true;g.computeVertexNormals();
+ if(tube){s.remove(tube);tube.geometry.dispose();tube=null;}
+ if(spec.towel){tube=new T.Group();const cu=new T.CatmullRomCurve3(spec.towel[i].map(p=>new T.Vector3(...p)),false,'centripetal');const e=new T.Mesh(new T.TubeGeometry(cu,60,.016,8),mat(0xf6f1e8));e.castShadow=true;e.geometry.computeBoundingSphere();tube=e;s.add(tube);}
+ r.render(s,cam);return 1;};
+window.shot=()=>c.toDataURL('image/jpeg',.95);window.ready=1;
+</script>

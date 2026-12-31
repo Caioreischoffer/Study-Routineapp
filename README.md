@@ -41,6 +41,7 @@ Sem `.env.local`, o app salva tudo só no navegador (aparece "Salvando só neste
 - `app/` páginas: `rotina` (Hoje), `calendario`, `estudos` (hoje, trilha, semana, cursos), `treino`, `alimentacao`, `mente` (meditação, diário, livros), `revisao`, `plano`, `mais`, `entrar`.
 - [`docs/DADOS.md`](docs/DADOS.md): onde cada dado fica e como atualizar.
 - `lib/` lógica pura e testada: horários do dia (`schedule`), semana de estudos (`week`), revisão espaçada (`srs`), sequências (`streaks`), armazenamento (`store/`).
+- `tools/movimentos/` gera os vídeos dos alongamentos (`public/movimentos/`).
 - `content/` guias das aulas (CS50P), modelos de guia por tipo de tarefa, semana de treino, fases do plano.
 - `components/` interface; `components/ui/` peças comuns.
 - `tests/` testes; `legacy/` o app v2, que continua funcionando até o v3 estar no ar.

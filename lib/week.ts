@@ -3,34 +3,34 @@ import type { AssignedWeek, Course, Day, Task, TaskKind, Week } from './types';
 const T = (t: string, m: number, kind: TaskKind): Task => ({ t, m, done: false, kind });
 const C = (t: string, m: number, kind: TaskKind, c: string, q: 'aulas' | 'prat', p: string): Task => ({ t, m, done: false, kind, c, q, p });
 
-/** The suggested week (same as v2), Monday first. */
+/** The suggested week, Monday first: two courses at a time, Rei dos Sites and CS50P. */
 export function templateWeek(id: string, uni: boolean): Week {
   const rev = T('Revisar cartões vencidos', 15, 'review');
   const cards = T('Criar 2–4 cartões do que aprendi', 15, 'cards');
   const py = uni
     ? [T('Faculdade: aula + atividade da Uniasselvi', 90, 'lesson'), T('Exercícios da faculdade ou do CS50P', 50, 'practice')]
     : [C('CS50P: 1 aula', 90, 'lesson', 'cs50p', 'aulas', 'CS50P'), C('CS50P: problem set da aula', 50, 'practice', 'cs50p', 'prat', 'CS50P')];
-  const ia = [
-    C('IA: 1 seção do AWS AI Practitioner (Udemy)', 90, 'lesson', 'aws-aip', 'aulas', 'AWS AI Practitioner'),
-    T('Simulado ou perguntas de revisão da seção', 50, 'quiz'),
+  const web = [
+    C('Rei dos Sites: próxima aula', 90, 'lesson', 'rds-web', 'aulas', 'Rei dos Sites'),
+    T('Refazer sem olhar o que a aula mostrou e mudar uma coisa', 75, 'practice'),
   ];
   const days: { f: string; tasks: Task[] }[] = [
+    { f: 'Rei dos Sites', tasks: [rev, ...web, cards] },
     { f: uni ? 'Faculdade' : 'Python', tasks: [rev, ...py, cards] },
-    { f: 'IA', tasks: [rev, ...ia, cards] },
+    { f: 'Rei dos Sites', tasks: [rev, ...web, cards] },
     { f: uni ? 'Faculdade' : 'Python', tasks: [rev, ...py, cards] },
-    { f: 'IA', tasks: [rev, ...ia, cards] },
     { f: 'Revisão', tasks: [rev, T('/lesson no conceito mais difícil da semana', 60, 'lesson'), T('/quiz sobre o que estudou na semana', 30, 'quiz'), T('Refazer 1 exercício que errei', 45, 'practice'), T('Commit e README no GitHub', 30, 'project')] },
-    { f: 'Construir', tasks: [rev, T('Projeto de portfólio: site animado ou app com IA', 120, 'project'), C('Rei dos Sites: 1 aula de HTML/CSS/JS', 45, 'lesson', 'rds-web', 'aulas', 'Rei dos Sites')] },
+    { f: 'Construir', tasks: [rev, T('Projeto da semana: usar o que aprendi no Rei dos Sites', 120, 'project')] },
     { f: 'Planejar e descansar', tasks: [T('Planejamento de domingo', 30, 'plan'), C('Soft skills (Microlins): 1 aula', 30, 'lesson', 'ms-prof', 'aulas', 'Microlins')] },
   ];
   return { id, planned: false, days: days.map((d): Day => ({ f: d.f, tasks: d.tasks.map((x) => ({ ...x })), life: {} })) };
 }
 
 export const SEED_COURSES: Course[] = [
-  { id: 'cs50p', name: 'CS50P — Introdução a Python', plat: 'Harvard (edX)', st: 'ativo', o: 1, aulas: [], prat: [] },
-  { id: 'aws-aip', name: 'AWS AI Practitioner', plat: 'Udemy', st: 'ativo', o: 2, aulas: [], prat: [] },
-  { id: 'rds-web', name: 'Rei dos Sites — HTML, CSS e JS', plat: 'Rei dos Sites', st: 'apoio', o: 3, aulas: [], prat: [] },
-  { id: 'ms-prof', name: 'Soft skills — Microlins', plat: 'Microlins', st: 'apoio', o: 4, aulas: [], prat: [] },
+  { id: 'rds-web', name: 'Rei dos Sites — programação e IA', plat: 'Rei dos Sites', st: 'ativo', o: 1, aulas: [], prat: [] },
+  { id: 'cs50p', name: 'CS50P — Introdução a Python', plat: 'Harvard (edX)', st: 'ativo', o: 2, aulas: [], prat: [] },
+  { id: 'ms-prof', name: 'Soft skills — Microlins', plat: 'Microlins', st: 'apoio', o: 3, aulas: [], prat: [] },
+  { id: 'aws-aip', name: 'AWS AI Practitioner', plat: 'Udemy', st: 'estacionado', o: 4, aulas: [], prat: [] },
 ];
 
 export type LessonLookup = (courseId: string, index: number, list: 'aulas' | 'prat') => { title?: string; url?: string } | undefined;

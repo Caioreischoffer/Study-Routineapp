@@ -9,7 +9,7 @@
 
 ## Temas (Caio X, dez. 2026)
 
-Três temas em `app/globals.css`, escolhidos em **Mais → Cores**: **Noite verde** (padrão), **Brasa** e **Areia**. Cada um tem uma cor de destaque (`--pri`), neutros próprios e uma cor por área (`--c-estudo`, `--c-corpo`, `--c-comida`, `--c-mente`, `--c-lazer`). Texto sobre o destaque usa `--pri-on`, nunca branco fixo. `tests/theme.test.ts` confere o contraste AA.
+Três temas em `app/globals.css`, escolhidos em **Mais → Cores**: **Areia** (padrão), **Noite verde** e **Brasa**. Cada um tem uma cor de destaque (`--pri`), neutros próprios e uma cor por área (`--c-estudo`, `--c-corpo`, `--c-comida`, `--c-mente`, `--c-lazer`). Texto sobre o destaque usa `--pri-on`, nunca branco fixo. `tests/theme.test.ts` confere o contraste AA.
 
 Imagem antes de texto: foto do exercício, lombada real do livro, ícone do alimento. Explicações ficam atrás de um toque.
 

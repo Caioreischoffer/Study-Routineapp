@@ -1,7 +1,7 @@
 import { fromMinutes, toMinutes, weekdayIndex } from './date';
 
 export type BlockKind = 'wake' | 'mobility' | 'meal' | 'study' | 'training' | 'free' | 'winddown' | 'sleep'
-  | 'errand' | 'meditation' | 'muay' | 'journal' | 'reading' | 'leisure';
+  | 'errand' | 'meditation' | 'muay' | 'journal' | 'reading' | 'leisure' | 'project';
 export type MealKey = 'breakfast' | 'snack_am' | 'lunch' | 'snack_pre' | 'dinner' | 'snack_pm';
 export type DayVariant = 'default' | 'morning_training' | 'no_training' | 'free';
 export type DayEdits = Record<string, { start?: string; end?: string }>;
@@ -13,6 +13,8 @@ export type Block = {
   end: string;
   title: string;
   mealKey?: MealKey;
+  /** Study split in two sessions: which half of the day's tasks this one covers. */
+  half?: 1 | 2;
   /** Start follows another block: start = target.start + offset (minutes). */
   anchor?: { to: string; offset: number };
 };

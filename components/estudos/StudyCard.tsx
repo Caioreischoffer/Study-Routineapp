@@ -1,5 +1,5 @@
 'use client';
-import { useId } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
 import { lessonParts } from './modules';
@@ -9,44 +9,74 @@ import { FocusTimer } from './FocusTimer';
 import { GuideView } from './GuideView';
 
 /** One study task: link to the lesson, guide (what to do, pitfalls, example), focus timer, card creation. */
-export function StudyCard({ task, guide, featured, empty, session, time, onToggle, onMinutes, onCreateCard }: {
-  task: AssignedTask; guide: Guide; featured: boolean; empty: boolean; session: number; time?: string;
+export function StudyCard({ task, guide, featured, empty, session, time, step, tasks, onToggle, onMinutes, onCreateCard }: {
+  task: AssignedTask; guide: Guide; featured: boolean; empty: boolean; session: number; time?: string; step: number; tasks: AssignedTask[];
   onToggle: (on: boolean) => void; onMinutes: (m: number) => void; onCreateCard: () => void;
 }) {
   const id = useId();
   const v = task.view;
   const { module, title } = task.q === 'aulas' ? lessonParts(v.title) : { module: '', title: v.title };
-  const art = { lesson: 'livros', review: 'cartas', cards: 'cartas', practice: 'engrenagem', quiz: 'sino', project: 'trofeu', plan: 'calendario', other: 'livros' }[task.kind ?? 'other'];
+  const details = useRef<HTMLDetailsElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const practice = title === 'Refazer sem olhar o que a aula mostrou e mudar uma coisa';
+  const cards = title === 'Criar 2–4 cartões do que aprendi';
+  const label = empty && !task.done ? 'Nada para revisar hoje' : task.kind === 'review' ? 'Revisar cartões'
+    : practice ? 'Praticar sem olhar' : cards ? 'Criar 2 a 4 cartões' : title;
+  const hint = practice ? 'Refaça a aula e mude uma coisa' : cards ? 'Do que você aprendeu hoje' : '';
+  const art = { lesson: 'livros', review: 'cartas', cards: featured ? 'cartas' : 'e-nota', practice: featured ? 'engrenagem' : 'e-teclado', quiz: 'sino', project: 'trofeu', plan: 'calendario', other: 'livros' }[task.kind ?? 'other'];
   return (
     <article aria-labelledby={id} className="vidro study-task" data-featured={featured} data-done={task.done}>
-      {featured && <p className="study-session">Agora · {session}ª sessão<span>{time}</span></p>}
       <div className="study-content">
+        <div className="study-copy">
+          {featured && <p className="study-now">Agora · {session}ª sessão</p>}
+          {module && <p className="text-sm font-semibold text-pri">{module}</p>}
+          <h3 id={id}>{label}</h3>
+          <p className="study-meta">{[
+            (featured || task.done || empty) && task.m + ' min',
+            featured && time && 'até ' + time,
+            !featured && !task.done && hint,
+            task.minutes && task.minutes + ' min de foco',
+          ].filter(Boolean).join(' · ')}</p>
+          {featured && <>
+            <div className="study-steps" aria-hidden="true">
+              {tasks.map((item, index) => <i key={index} data-status={item.done ? 'done' : index === step ? 'now' : 'pending'} />)}
+            </div>
+            <p className="text-sm text-ink2">Passo {step + 1} de {tasks.length}</p>
+          </>}
+        </div>
         {featured && task.kind === 'lesson' ? (
           <div className="study-laptop" aria-hidden="true">
-            <div><span>&lt;/&gt;</span><i /></div>
+            <div><span /><i /></div>
           </div>
         ) : <img src={`/3d/${art}.webp`} alt="" />}
-        <div>
-          {module && <p className="text-sm font-semibold text-pri">{module}</p>}
-          <h3 id={id}>{empty ? 'Nada para revisar hoje' : task.kind === 'review' ? 'Revisar cartões' : title}</h3>
-          <p className="mt-1 text-sm text-ink2">{[empty ? 'Revisar cartões' : v.source, v.progress && v.progress + ' feitas', task.minutes && task.minutes + ' min de foco'].filter(Boolean).join(' · ')}</p>
-        </div>
-        <button type="button" role="checkbox" aria-checked={task.done} aria-label={`Feito: ${v.title}, ${task.m} min`} className="minutes" onClick={() => onToggle(!task.done)}>
-          {task.done && <span>✓</span>}{task.m}<small>min</small>
-        </button>
+        {featured ? (
+          <div className="study-actions">
+            {v.url ? <a href={v.url} target="_blank" rel="noopener noreferrer">Abrir aula ↗</a>
+              : task.kind === 'review' ? <Link href="/revisao">Abrir revisão</Link>
+              : <button type="button" onClick={() => {
+                if (details.current) {
+                  details.current.open = true;
+                  details.current.scrollIntoView({ block: 'nearest' });
+                }
+              }}>Guia e timer</button>}
+            <button type="button" onClick={() => onToggle(true)}>Concluir</button>
+          </div>
+        ) : <>
+          <button type="button" className="study-expand" aria-expanded={expanded} aria-label={`Guia e timer: ${label}`}
+            onClick={() => { if (details.current) details.current.open = !details.current.open; }} />
+          <button type="button" role="checkbox" aria-checked={task.done} aria-label={`Feito: ${v.title}, ${task.m} min`} className="minutes" onClick={() => onToggle(!task.done)}>
+            {task.done ? <span>✓</span> : <>{task.m}<small>min</small></>}
+          </button>
+        </>}
       </div>
-      {(v.url || (task.kind === 'review' && !empty) || featured) && (
-        <div className="flex flex-wrap gap-2 px-4 pb-4">
-          {v.url && <a href={v.url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center rounded-xl bg-pri-btn px-4 font-semibold text-pri-on">Abrir aula ↗</a>}
-          {task.kind === 'review' && !empty && <Link href="/revisao" className="flex items-center text-pri">Abrir revisão →</Link>}
-          {featured && <Button variant={v.url ? 'ghost' : 'primary'} onClick={() => onToggle(true)}>Concluir</Button>}
-        </div>
-      )}
-      <details className="group border-t border-ln">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 font-semibold text-pri [&::-webkit-details-marker]:hidden">
-          <span className="group-open:hidden">Guia e timer</span><span className="hidden group-open:inline">Esconder guia</span>
+      <details ref={details} onToggle={event => setExpanded(event.currentTarget.open)} className="group">
+        <summary className="cursor-pointer list-none font-semibold text-pri [&::-webkit-details-marker]:hidden">
+          <span className="group-open:hidden">Ver o guia</span><span className="hidden group-open:inline">Esconder guia</span>
         </summary>
-        <div className="grid gap-4 px-4 pb-4">
+        <div className="grid gap-4 p-4">
+          {v.source && <p className="text-sm text-ink2">{v.source}{v.progress && ' · ' + v.progress + ' feitas'}</p>}
+          {!featured && v.url && <a className="text-pri" href={v.url} target="_blank" rel="noopener noreferrer">Abrir aula ↗</a>}
+          {!featured && task.kind === 'review' && !empty && <Link href="/revisao" className="text-pri">Abrir revisão →</Link>}
           <GuideView guide={guide} />
           <FocusTimer onComplete={onMinutes} />
           <div className="flex flex-wrap gap-2">

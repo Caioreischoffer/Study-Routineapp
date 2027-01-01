@@ -5,7 +5,6 @@ import { CardDialog } from '@/components/estudos/CardDialog';
 import { EstudosTabs } from '@/components/estudos/EstudosTabs';
 import { StudyCard } from '@/components/estudos/StudyCard';
 import { StreakFire } from '@/components/StreakFire';
-import { ProgressBar } from '@/components/ui/ProgressBar';
 import { contentForCourse, guideForTask } from '@/content';
 import { dueCards } from '@/lib/srs';
 import { tasksOf } from '@/lib/habits';
@@ -39,19 +38,16 @@ export default function EstudosPage() {
     <div className="grid gap-4">
       <EstudosTabs />
       <Hero art="livros" eyebrow={`${DIAS[t.dayIdx]}, foco em ${day.f}`} title="O que estudar hoje" sub={t.week.focus && `Foco da semana: ${t.week.focus}`}>
-        <StreakFire area="study" count={t.streaks.study.current} lit={t.streaks.study.todayDone} size="lg" />
+        <span className="text-base text-ink2">{done} de {total} min</span>
+        <StreakFire area="study" count={t.streaks.study.current} lit={t.streaks.study.todayDone} />
       </Hero>
-      <div className="grid gap-1">
-        <p className="text-sm text-ink3">{done} de {total} min, termine todas para acender o fogo</p>
-        <ProgressBar value={total ? (done / total) * 100 : 0} tone="ok" label="Progresso de hoje" />
-      </div>
 
       {tasks.length ? (
         <div className="study-layout" data-active={active >= 0} style={{ '--rows': tasks.length + sessions.length - 1 } as React.CSSProperties}>
           {sessions.flatMap(({ block, items }, i) => items.length ? [
             items.some(x => x !== tasks[active]) && <h2 key={'session-' + i} className="study-session">
               {block?.half ?? i + 1}ª sessão
-              {block && <span>{block.start} – {block.end}</span>}
+              {block && <span>{block.start.replace(/^0/, '')}</span>}
             </h2>,
             ...items.map(x => {
               const j = tasks.indexOf(x);
@@ -63,7 +59,9 @@ export default function EstudosPage() {
                   featured={active === j}
                   empty={empty(x)}
                   session={block?.half ?? i + 1}
-                  time={block && block.start + ' – ' + block.end}
+                  time={block?.end}
+                  step={j}
+                  tasks={tasks}
                   guide={guideForTask(x, contentForCourse(course), x.view.lessonIndex)}
                   onToggle={(on) => t.toggleStudy(j, on)}
                   onMinutes={(m) => addMinutes(j, m)}

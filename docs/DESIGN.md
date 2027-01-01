@@ -7,9 +7,13 @@
 - Bordas de 1px em vez de sombras. Cantos de 6 a 10px.
 - Texto do corpo com 16px ou mais e áreas de toque com 44px ou mais. Funciona em 360px de largura.
 
+## Hoje · Ace07x
+
+Em /rotina, hoje.css aplica o fundo obsidiana e cartões de grafite com borda visível. O azul #168DCA destaca a atividade atual e #52BDE8 realça texto e ícones. A coroa fica dourada ao concluir o dia. O anel mede todas as tarefas que contam no dia, e o traço indica um essencial fora da agenda. Missões prioriza as três pendências atuais ou futuras e depois as atrasadas. Com três ou mais tarefas atrasadas durante os estudos, o botão de cinco minutos usa o cronômetro de foco existente. O retrato original fica abaixo de Água e Treino.
+
 ## Temas (Caio X, dez. 2026)
 
-Um visual só, em todas as telas: **vidro escuro sobre uma pintura**. Ele fica em `app/globals.css`. Em **Mais → Fundo e cor do app** dá para escolher uma de 5 pinturas, e cada uma muda a cor de destaque (`--pri`). Não há mais temas claro e escuro.
+Nas demais telas: **vidro escuro sobre uma pintura**. Ele fica em `app/globals.css`. Em **Mais → Fundo e cor do app** dá para escolher uma de 5 pinturas, e cada uma muda a cor de destaque (`--pri`). Não há mais temas claro e escuro.
 
 Imagem antes de texto: foto do exercício, lombada real do livro, ícone do alimento. Explicações ficam atrás de um toque.
 

@@ -1,7 +1,8 @@
 'use client';
+import './hoje.css';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { FocusCard, Quests, TodayList, TrainingCard, WaterCard, WeekStrip } from '@/components/inicio/Cards';
+import { useFocusTimer, FocusCard, Quests, TodayList, TrainingCard, WaterCard, WeekStrip } from '@/components/inicio/Cards';
 import { Tell } from '@/components/inicio/Tell';
 import { ChangeDaySheet } from '@/components/rotina/ChangeDaySheet';
 import { StreakFire } from '@/components/StreakFire';
@@ -10,8 +11,8 @@ import { FOODS } from '@/content/nutrition/foods';
 import { chosenItems } from '@/content/nutrition/plan';
 import { EXERCISES, WORKOUT_WEEK } from '@/content/workouts';
 import { DIAS, MESES, toMinutes } from '@/lib/date';
-import { donePatch, isDone, linkOf, tasksOf } from '@/lib/habits';
-import { dayOfYear, levelOf, QUOTES, totalXp } from '@/lib/inicio';
+import { counts, dayProgress, donePatch, isDone, linkOf, tasksOf } from '@/lib/habits';
+import { dayOfYear, levelOf, PER_LEVEL, QUOTES, totalXp } from '@/lib/inicio';
 import { lastSets } from '@/lib/lifts';
 import { isNewRoutine } from '@/lib/routine2027';
 import type { Block } from '@/lib/schedule';
@@ -40,29 +41,68 @@ function detail(t: Today, b: Block): string {
   return '';
 }
 
-function Now({ t }: { t: Today }) {
+function Now({ t, complete, timer }: { t: Today; complete: boolean; timer: ReturnType<typeof useFocusTimer> }) {
   const b = t.current;
   const now = t.now.getHours() * 60 + t.now.getMinutes();
   const link = b && linkOf(b);
   const done = !!b && isDone(b, t.rec, t.studyTasks);
-  const canCheck = b && ((b.kind !== 'study' && !!link) || b.kind === 'muay' || b.kind === 'project');
-  const more = b ? detail(t, b) : '';
+  const study = b?.kind === 'study' || b?.kind === 'project';
+  // Three missed blocks during a study slot offer a short start, without modifying the schedule.
+  const behind = study && !done && t.schedule.filter(x =>
+    counts(x) && toMinutes(x.end) <= now && !isDone(x, t.rec, t.studyTasks)).length >= 3;
+  const title = b?.key === 'light' ? 'Estudo leve' : b?.title ?? 'Tempo livre';
+  const more = behind ? 'Ainda dá tempo. Comece com 5 min.' : b && detail(t, b);
   return (
-    <section aria-label="Agora" className="sombra flex flex-wrap items-center gap-x-4 gap-y-2">
-      <div className="min-w-0">
-        <p className="text-[15px] text-ink2">Agora{b ? `, faltam ${left(toMinutes(b.end) - now)}` : ''}</p>
-        <h2 className="text-2xl leading-tight font-semibold">{b ? b.title : 'Tempo livre'}</h2>
-        {more && <p className="text-ink2">{more}</p>}
-        {t.next && <p className="text-[15px] text-ink2">Depois, às {t.next.start}: {t.next.title}</p>}
-      </div>
-      <div className="flex gap-2">
-        {link && !done && <Link href={link} className="inline-flex min-h-11 items-center rounded-xl bg-pri-btn px-5 font-semibold text-pri-on hover:bg-pri-btn-h" style={{ textShadow: 'none' }}>Começar</Link>}
-        {canCheck && !done && <button type="button" className="pad backdrop-blur-md" onClick={() => t.updateDay(donePatch(b, t.rec, true))}>Já fiz</button>}
-        {done && <p className="font-semibold text-pri">✓ Feito</p>}
+    <section aria-label="Agora" className={`orbit hero ${complete ? 'complete' : b && !done ? 'active' : ''}`}>
+      <div aria-hidden className="planet"><i /></div>
+      <div className="activity">
+        <p className="kicker">{complete ? 'Tudo feito' : b ? `Agora · ${left(toMinutes(b.end) - now)}` : 'Agora'}</p>
+        <h2>{complete ? 'Dia concluído' : title}</h2>
+        {complete ? <p>Hora de descansar.</p> : <>
+          {more && <p>{more}</p>}
+          {t.next && <p className="after">Depois · {t.next.start}<span className="sr-only"> · {t.next.title}</span></p>}
+        </>}
+        <div className="actions">
+          {complete ? <a href="#summary">Ver resumo</a> : done ? <strong>✓ Feito</strong> : <>
+            {behind ? timer.run ? <a href="#focus">Ver foco</a> :
+              <button type="button" onClick={() => timer.go(5)}>Começar 5 min</button>
+              : link && <Link href={link}>Começar</Link>}
+            {b && counts(b) && b.kind !== 'study' &&
+              <button type="button" onClick={() => t.updateDay(donePatch(b, t.rec, true))}>Já fiz</button>}
+            {behind && b.kind === 'study' && <Link href="/estudos" title="Marcar tarefas em Estudo">Já fiz</Link>}
+          </>}
+        </div>
       </div>
     </section>
   );
 }
+
+const essentials = [['meditation', 'Meditação'], ['study', 'Estudo'], ['training', 'Treino']] as const;
+function Essentials({ t, progress: p }: { t: Today; progress: ReturnType<typeof dayProgress> }) {
+  return (
+    <section className="orbit essentials" aria-label="Essenciais" id="summary">
+      <div className="daily" role="img" aria-label={`${p.done} de ${p.total} tarefas feitas hoje`}>
+        <svg viewBox="0 0 100 100" aria-hidden>
+          <circle cx="50" cy="50" r="45" stroke="#373e46" />
+          {p.done > 0 && <circle cx="50" cy="50" r="45" stroke="#168DCA" pathLength="100"
+            strokeDasharray={`${100 * p.done / p.total} 100`} strokeLinecap="round" />}
+        </svg>
+        <b>{p.done}<small>/{p.total}</small></b>
+      </div>
+      <div><h2>Essenciais</h2>
+        <div className="indicators">
+          {essentials.map(([kind, label]) => {
+            const blocks = t.schedule.filter(x => x.kind === kind);
+            const checked = blocks.length && blocks.every(x => isDone(x, t.rec, t.studyTasks));
+            const status = !blocks.length ? 'não programado' : checked ? 'concluído' : 'pendente';
+            return <span key={kind}><i aria-hidden>{!blocks.length ? '–' : checked ? '✓' : ''}</i>{label}<span className="sr-only">: {status}</span></span>;
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 
 export default function HojePage() {
   const t = useToday();
@@ -73,49 +113,44 @@ export default function HojePage() {
   const lv = levelOf(xp);
   const [quote, by, use] = QUOTES[t.dayIdx];
 
+  const timer = useFocusTimer(t);
+  const progress = dayProgress(t.schedule, t.rec, t.studyTasks);
   return (
-    <div>
-      <div className="pousa grid grid-cols-[minmax(0,1fr)] gap-4 pt-[7vh] lg:min-h-[calc(100dvh-64px)] lg:content-between lg:pt-0">
-        <header className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,660px)_minmax(0,1fr)] lg:items-end">
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:gap-2">
-            <div className="sombra">
-              <p className="text-ink2">{DIAS[t.dayIdx]}, {t.date.getDate()} de {MESES[t.date.getMonth()]}</p>
-              <h1 className="text-[40px] leading-[1.08] font-light tracking-tight lg:text-[46px]">Dia {day.n} de {day.of}</h1>
-            </div>
-            <div className="sombra flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-              <span>Nível {lv.level}</span>
-              <span role="progressbar" aria-label="Progresso do nível" aria-valuenow={Math.round(lv.pct)} aria-valuemin={0} aria-valuemax={100} className="h-1.5 w-28 overflow-hidden rounded bg-white/25"><span className="block h-full rounded bg-pri" style={{ width: `${lv.pct}%` }} /></span>
-              <span>faltam {lv.left} XP</span>
-              <span className="flex gap-1.5">
-                <StreakFire area="study" count={t.streaks.study.current} lit={t.streaks.study.todayDone} />
-                <StreakFire area="training" count={t.streaks.training.current} lit={t.streaks.training.todayDone} />
-                <StreakFire area="food" count={t.streaks.food.current} lit={t.streaks.food.todayDone} />
-              </span>
-            </div>
-            <Now t={t} />
-            <Tell t={t} />
-          </div>
-          <figure className="sombra hidden justify-self-end lg:block lg:max-w-sm lg:pb-10">
-            <blockquote className="text-xl leading-snug font-light">“{quote}”</blockquote>
-            <figcaption className="mt-2 text-sm text-ink2">{by}<span className="mt-1 block text-ink">{use}</span></figcaption>
-          </figure>
-        </header>
-
-        <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.3fr)_minmax(0,1.05fr)_minmax(0,1.05fr)_minmax(0,.85fr)] lg:pt-7">
-          <div className="col-span-2 grid grid-cols-[minmax(0,1fr)] lg:col-span-1"><Quests t={t} /></div>
-          <div className="col-span-2 grid grid-cols-[minmax(0,1fr)] lg:col-span-1"><TodayList t={t} changed={changed} onChange={() => setSheet(true)} /></div>
-          <div className="col-span-2 mb-9 lg:hidden"><WeekStrip t={t} due={dueCards(t.cards, t.today).length} /></div>
-          <TrainingCard t={t} />
-          <WaterCard t={t} />
-          <div className="col-span-2 mt-7 grid lg:col-span-1 lg:mt-0"><FocusCard t={t} /></div>
+    <div className="ace">
+      <header className="mast">
+        <span aria-label="Ace07x">Ace<span className="zero">0</span>7x</span>
+        <div><p>{DIAS[t.dayIdx]}, {t.date.getDate()} de {MESES[t.date.getMonth()]}</p>
+          <h1>Dia {day.n} de {day.of}</h1></div>
+      </header>
+      <div className="dashboard">
+        <div className="stack primary">
+          <Now t={t} complete={progress.total > 0 && progress.done === progress.total} timer={timer} />
+          <Essentials t={t} progress={progress} />
+          <Tell t={t} />
+          <Quests t={t} />
         </div>
-        <div className="hidden lg:block"><WeekStrip t={t} due={dueCards(t.cards, t.today).length} /></div>
-        <figure className="sombra px-1 py-6 lg:hidden">
-          <blockquote className="text-xl leading-snug font-light">“{quote}”</blockquote>
-          <figcaption className="mt-2 text-sm text-ink2">{by}<span className="mt-1 block text-ink">{use}</span></figcaption>
-        </figure>
+        <div className="stack personal">
+          <div className="pair"><WaterCard t={t} /><TrainingCard t={t} /></div>
+          <section className="orbit level" aria-label="Nível">
+            <h2>Nível {lv.level}</h2>
+            <progress aria-label="Progresso do nível" max={PER_LEVEL} value={xp % PER_LEVEL} />
+            <p>{xp % PER_LEVEL} / {PER_LEVEL} XP</p>
+            <div className="flex">
+              <StreakFire area="study" count={t.streaks.study.current} lit={t.streaks.study.todayDone} />
+              <StreakFire area="training" count={t.streaks.training.current} lit={t.streaks.training.todayDone} />
+              <StreakFire area="food" count={t.streaks.food.current} lit={t.streaks.food.todayDone} />
+            </div>
+          </section>
+          <FocusCard t={t} timer={timer} />
+        </div>
+        <div className="stack agenda">
+          <TodayList t={t} onChange={() => setSheet(true)} changed={changed} />
+          <figure><blockquote>“{quote}”</blockquote>
+            <figcaption>{by}<span className="mt-2 block">{use}</span></figcaption>
+          </figure>
+        </div>
+        <WeekStrip t={t} due={dueCards(t.cards, t.today).length} />
       </div>
-
       <ChangeDaySheet open={sheet} onClose={() => setSheet(false)} variant={t.rec.variant} edits={t.rec.edits} blocks={t.schedule}
         onChange={(x) => t.updateDay({ ...x, ...(x.variant ? { edits: {} } : {}) })} />
     </div>

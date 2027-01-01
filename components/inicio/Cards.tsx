@@ -5,7 +5,7 @@ import { Object3D } from '@/components/ui/Object3D';
 import { TARGETS } from '@/content/nutrition/plan';
 import { WORKOUT_WEEK } from '@/content/workouts';
 import { DIAS, parseIso, toMinutes } from '@/lib/date';
-import { colorOf, counts, dayProgress, donePatch, isDone, isEssential, linkOf, tasksOf } from '@/lib/habits';
+import { colorOf, counts, dayProgress, donePatch, isDone, linkOf, tasksOf } from '@/lib/habits';
 import { isNewRoutine, weekDates } from '@/lib/routine2027';
 import type { Block } from '@/lib/schedule';
 import type { Extra } from '@/lib/store/types';
@@ -22,7 +22,7 @@ export function Glass({ title, aside, children, className = '' }: { title: strin
 }
 
 const Tick = ({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) => (
-  <label className="-my-1 -ml-3 grid size-11 flex-none cursor-pointer place-content-center">
+  <label className="-ml-3 grid size-11 flex-none cursor-pointer place-content-center">
     <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} aria-label={label} className="peer sr-only" />
     <span aria-hidden className={`bolinha grid size-[22px] place-content-center rounded-full border text-[13px] font-bold peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-pri ${on ? 'border-pri bg-pri text-pri-on' : 'border-white/60'}`}>{on && '✓'}</span>
   </label>
@@ -30,13 +30,21 @@ const Tick = ({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => 
 
 /** The day's habits. Study is checked task by task, in Estudos, so its row leads there. */
 export function Quests({ t }: { t: Today }) {
-  const p = dayProgress(t.schedule, t.rec, t.studyTasks);
+
   const [all, setAll] = useState(false);
-  const every = t.schedule.filter((b) => counts(b) && b.kind !== 'meal').sort((a, b) => Number(isEssential(b)) - Number(isEssential(a)));
-  const rows = all ? every : every.slice(0, 5);
+  const now = t.now.getHours() * 60 + t.now.getMinutes();
+  const every = t.schedule.filter(counts);
+  const pending = every.filter(b => !isDone(b, t.rec, t.studyTasks));
+  // Keep missed blocks accessible without burying the next action.
+  const upcoming = pending.filter(b => toMinutes(b.end) > now);
+  const missed = pending.filter(b => toMinutes(b.end) <= now);
+  const rows = all ? every : [...upcoming, ...missed].slice(0, 3);
   return (
-    <Glass title="Missões do dia" aside={<span role="img" aria-label={`${p.done} de ${p.total} tarefas feitas hoje`} className="text-sm text-ink2 tabular-nums">{p.done} de {p.total}</span>}>
-      <ul className="lg:max-h-52 lg:overflow-y-auto">
+    <Glass title="Missões do dia" aside={every.length > rows.length || all
+      ? <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="min-h-11 text-sm font-semibold text-pri">{all ? 'Mostrar menos' : 'Ver todas'}</button>
+      : null}>
+      {!rows.length && <p className="text-ink2">Nenhuma missão pendente.</p>}
+      <ul className="missions">
         {rows.map((b) => {
           const done = isDone(b, t.rec, t.studyTasks);
           const mine = tasksOf(b, t.studyTasks);
@@ -46,12 +54,12 @@ export function Quests({ t }: { t: Today }) {
                 ? <span aria-hidden className={`-ml-3 grid size-11 flex-none place-content-center`}><span className={`grid size-[22px] place-content-center rounded-full border text-[13px] font-bold ${done ? 'border-pri bg-pri text-pri-on' : 'border-white/60'}`}>{done && '✓'}</span></span>
                 : <Tick on={done} label={`Missão: ${b.title}`} onChange={(on) => t.updateDay(donePatch(b, t.rec, on))} />}
               {linkOf(b) ? <Link href={linkOf(b)!} className={`min-w-0 flex-1 py-1 leading-snug ${done ? 'text-ink3' : ''}`}>{b.title}</Link> : <span className={`min-w-0 flex-1 py-1 leading-snug ${done ? 'text-ink3' : ''}`}>{b.title}</span>}
-              {b.kind === 'study' && mine.length > 0 && <span className="text-sm text-ink3">{mine.filter((x) => x.done).length}/{mine.length}</span>}
+              <time className="text-sm text-ink2 tabular-nums">{b.start}</time>
+              {b.kind === 'study' && mine.length > 0 && <span className="ml-2 text-sm text-ink3">{mine.filter((x) => x.done).length}/{mine.length}</span>}
             </li>
           );
         })}
       </ul>
-      {every.length > 5 && <button type="button" onClick={() => setAll(!all)} className="min-h-10 text-sm font-semibold text-pri">{all ? 'Mostrar menos' : `Ver todas (${every.length})`}</button>}
     </Glass>
   );
 }
@@ -141,7 +149,7 @@ export function WaterCard({ t }: { t: Today }) {
 const KEY = 'caiox:foco';
 type Run = { len: number; end: number };
 /** Focus timer with sand that falls. Keeps its end time on the device, so leaving the page doesn't stop it. */
-export function FocusCard({ t }: { t: Today }) {
+export function useFocusTimer(t: Today) {
   const [len, setLen] = useState(25);
   const [run, setRun] = useState<Run | null>(null);
   const [now, setNow] = useState(0);
@@ -163,23 +171,29 @@ export function FocusCard({ t }: { t: Today }) {
     const id = setInterval(tick, 500);
     return () => clearInterval(id);
   }, [run]);
-  const go = () => {
-    const r = run ? null : { len, end: Date.now() + len * 60e3 };
+  const go = (minutes = len) => {
+    setLen(minutes);
+    const r = run ? null : { len: minutes, end: Date.now() + minutes * 60e3 };
     try { if (r) localStorage.setItem(KEY, JSON.stringify(r)); else localStorage.removeItem(KEY); } catch { /* still runs here */ }
     setNow(Date.now());
     setRun(r);
   };
+  return { len, setLen, run, now, go };
+}
+
+export function FocusCard({ t, timer }: { t: Today; timer: ReturnType<typeof useFocusTimer> }) {
+  const { len, setLen, run, now, go } = timer;
   const left = run ? Math.max(0, Math.ceil((run.end - now) / 1000)) : len * 60;
   const part = run ? 1 - left / (run.len * 60) : 0;
   const mm = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
   return (
-    <section aria-label="Foco" className="vidro relative col-span-2 flex min-h-48 items-center gap-4 p-4 pl-[42%] lg:col-span-1 lg:min-h-0 lg:flex-col lg:justify-end lg:gap-1 lg:p-3 lg:pt-28">
+    <section id="focus" aria-label="Foco" className="vidro relative col-span-2 flex min-h-48 items-center gap-4 p-4 pl-[42%] lg:col-span-1 lg:min-h-0 lg:flex-col lg:justify-end lg:gap-1 lg:p-3 lg:pt-28">
       <Art src={`/inicio/ampulheta-${run ? Math.max(1, Math.round(part * 12)) : 0}.webp`} className="top-[-28px] left-3 h-[calc(100%+12px)] w-[36%] lg:top-[-44px] lg:left-1/2 lg:h-44 lg:w-32 lg:-translate-x-1/2" />
       <div className="w-full text-center">
         <p role="timer" aria-label="Tempo de foco" className="text-[40px] leading-none font-light tabular-nums lg:text-[32px]">{mm}</p>
         <p className="mt-1 text-sm text-ink2">{t.rec.focus ? `${t.rec.focus} min hoje` : 'Foco'}</p>
         <div className="mt-2 flex justify-center gap-1.5">{[5, 25, 50].map((m) => <button key={m} type="button" disabled={!!run} aria-pressed={len === m} aria-label={`${m} minutos`} onClick={() => setLen(m)} className="pad disabled:opacity-50">{m}</button>)}</div>
-        <button type="button" onClick={go} className="mt-2 min-h-11 w-full max-w-44 rounded-xl bg-pri-btn font-semibold text-pri-on hover:bg-pri-btn-h">{run ? 'Parar' : 'Iniciar'}</button>
+        <button type="button" onClick={() => go()} className="mt-2 min-h-11 w-full max-w-44 rounded-xl bg-pri-btn font-semibold text-pri-on hover:bg-pri-btn-h">{run ? 'Parar' : 'Iniciar'}</button>
       </div>
     </section>
   );

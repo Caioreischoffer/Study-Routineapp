@@ -1,5 +1,5 @@
 // Offline shell: cache the app pages and static files so the app opens without a connection.
-const CACHE = 'caiox-v5';
+const CACHE = 'caiox-v6';
 const SHELL = ['/rotina', '/estudos', '/treino', '/alimentacao', '/revisao', '/plano', '/mente', '/calendario', '/mais', '/mais/notificacoes', '/estudos/trilha', '/manifest.webmanifest', '/icon-192.png'];
 
 self.addEventListener('install', (e) => {

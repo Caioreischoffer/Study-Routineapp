@@ -34,8 +34,7 @@ function Chrome({ children, synced }: { children: ReactNode; synced: SyncedStore
   useEffect(() => { if (ready) applyScene(settings.scene); }, [ready, settings.scene]);
   return (
     <>
-      <Scene id={settings.scene} home={path === '/rotina'} />
-      <Opening />
+      {path !== '/rotina' && <><Scene id={settings.scene} home={false} /><Opening /></>}
       <Nav dueCount={dueCards(cards, today).length} />
       <main className="px-4 pt-5 pb-[calc(96px+env(safe-area-inset-bottom))] md:pt-8 md:pr-6 md:pb-8 md:pl-46"><div className={path === '/rotina' ? '' : 'mx-auto max-w-6xl'}>
         <SyncLine synced={synced} />

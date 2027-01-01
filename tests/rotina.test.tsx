@@ -61,4 +61,24 @@ describe('Rotina', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Mais 300 ml de água' }));
     await waitFor(async () => expect((await store.get<DayRecord>('days/2026-12-16'))?.water).toBe(300));
   });
+
+  it('shows the next three pending missions and promotes another after checking one', async () => {
+    renderWithData(<RotinaPage />, { now: new Date(2027, 0, 4, 14, 45) });
+    const missions = within(await screen.findByRole('region', { name: 'Missões do dia' }));
+    expect(missions.getAllByRole('listitem')).toHaveLength(3);
+    expect(missions.queryByText('Jantar')).toBeNull();
+    await userEvent.click(missions.getByRole('checkbox', { name: /Missão: Treino/ }));
+    expect(await missions.findByText('Jantar')).toBeInTheDocument();
+    expect(missions.getAllByRole('listitem')).toHaveLength(3);
+  });
+
+  it('offers five minutes of focus and a separate completion action when behind', async () => {
+    renderWithData(<RotinaPage />, { now: new Date(2027, 0, 4, 16, 30) });
+    const now = within(await screen.findByRole('region', { name: 'Agora' }));
+    await userEvent.click(now.getByRole('button', { name: 'Começar 5 min' }));
+    expect(screen.getByRole('timer')).toHaveTextContent(/0[45]:/);
+    await userEvent.click(screen.getByRole('button', { name: 'Parar' }));
+    await userEvent.click(now.getByRole('button', { name: 'Já fiz' }));
+    expect(await now.findByText(/✓ Feito/)).toBeInTheDocument();
+  });
 });

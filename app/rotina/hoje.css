@@ -1,0 +1,128 @@
+/* Scoped to the mounted route, including the shell's navigation and sync notice. */
+html:has(.ace), body:has(.ace) {
+  --bg:#08090b; --sf:#111317; --sf2:#1b1e23; --ln:#51565e; --ink:#f3f1ed;
+  --ink2:#c8cbd0; --ink3:#a6abb3; --pri:#52bde8; --pri-tx:#80cff1;
+  --pri-btn:#f3f1ed; --pri-on:#08090b; --pri-bg:#102b39; --blue:#168dca; --p300:#52bde8;
+  background:var(--bg); color:var(--ink); scrollbar-width:none;
+}
+body:has(.ace) .barra { background:#0b0d10; border-color:#30343a; text-shadow:none }
+body:has(.ace) main { display:flex; flex-direction:column; padding-top:16px }
+body:has(.ace) main > div { display:contents }
+body:has(.ace) main > div > [role=status] { order:2; align-self:center; margin:16px 0 0; background:none; border:none; color:var(--ink3) }
+.ace { width:100%; max-width:1440px; margin:auto; font-size:16px; line-height:1.4; --gap:14px }
+.ace * { scrollbar-width:none; min-width:0 }
+.ace :is(button,a) { min-height:44px; min-width:44px }
+.ace :is(li a,li label) { display:flex; align-items:center }
+.ace li label { justify-content:center }
+.ace :is(ul,ol) { max-height:none; overflow:visible }
+.ace li { min-height:44px; gap:3px; font-size:15px }
+.ace li + li { border-top:1px solid #30343a }
+.ace .vidro,.ace .orbit { border:1px solid var(--ln); border-radius:17px; background:var(--sf); box-shadow:none; backdrop-filter:none }
+.ace .vidro::before { display:none }
+.ace h2 { font-size:19px; font-weight:700; letter-spacing:-.035em }
+.ace .mast { display:flex; align-items:center; justify-content:space-between; margin:0 2px 16px }
+.ace .mast > span { display:flex; align-items:center; font-size:27px; line-height:1; font-weight:700; letter-spacing:-.055em }
+.ace .mast .zero { border:2px solid #97defa; box-shadow:0 0 7px #168dca,inset 0 0 5px #168dca; color:transparent; width:.78em; height:.78em; margin:0 .07em; border-radius:50% }
+.ace .mast > div { text-align:right; font-size:14px; font-weight:600 }
+.ace .mast h1 { font-size:13px; font-weight:400; color:var(--ink3) }
+.ace :is(.dashboard,.stack,.pair) { display:grid; align-content:start; gap:var(--gap); grid-template-columns:minmax(0,1fr) }
+.ace .pair { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.ace .hero { position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(115deg,#11151b,#040609 75%); padding:18px }
+.ace .hero.active { border-color:var(--blue); box-shadow:inset 0 0 20px #168dca15 }
+.ace .planet { position:absolute; z-index:-1; top:9%; right:-224px; width:360px; height:360px; border-radius:50%;
+  background:radial-gradient(circle at 21% 9%,#31546b 0%,#12222f 7%,#090e15 19%,#040507 49%);
+  box-shadow:0 -1px 1px #fff,-1px -2px 4px #52bde8,-3px -5px 20px #168dcab0,inset 2px 4px 14px #52bde86b;
+}
+.ace .planet:before { content:''; position:absolute; inset:0; border-radius:50%; opacity:.25; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.64' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.85' d='M0 0h160v160H0z'/%3E%3C/svg%3E"); mask-image:linear-gradient(155deg,black,transparent 54%) }
+.ace .planet i { position:absolute; top:9.8%; left:20.6%; width:6px; height:6px; background:white; border-radius:50%; box-shadow:0 0 6px white,0 0 12px 4px #52bde8,0 0 28px 7px #168dca }
+.ace .planet i:before,.ace .planet i:after { content:''; position:absolute; width:64px; height:2px; left:-29px; top:2px; background:linear-gradient(90deg,transparent,white,transparent); transform:rotate(-36deg) }
+.ace .planet i:after { transform:rotate(54deg) scaleX(.55) }
+.ace .hero.complete .planet { filter:grayscale(1) sepia(.8) }
+.ace .hero.complete .kicker { color:#e7d4bc }
+.ace .activity { color:var(--ink2); font-size:15px; text-shadow:0 1px 5px #000 }
+.ace .activity > :is(h2,p) { max-width:82%; overflow-wrap:anywhere }
+.ace .activity h2 { color:var(--ink); font-size:clamp(29px,8vw,36px); font-weight:750; letter-spacing:-.05em; line-height:1.1; margin:6px 0 }
+.ace .kicker { color:var(--pri); text-transform:uppercase; font-weight:700; letter-spacing:.035em; font-size:14px }
+.ace .after { font-size:13px; margin-top:6px }
+.ace .actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:15px; text-shadow:none }
+.ace .actions:empty { display:none }
+.ace .actions :is(a,button) { display:inline-flex; align-items:center; justify-content:center; border-radius:24px; font-weight:600; padding:0 16px; background:#1b1e23; color:var(--ink); border:1px solid #707680 }
+.ace .actions :is(a,button):first-child { background:var(--ink); color:var(--bg); border-color:var(--ink); min-width:112px }
+.ace .essentials { display:flex; align-items:center; padding:12px 14px; gap:14px; scroll-margin-top:18px }
+.ace .daily { position:relative; display:grid; place-items:center; width:clamp(68px,19vw,82px); aspect-ratio:1; flex:none; font-size:19px }
+.ace .daily svg { transform:rotate(-90deg); position:absolute; width:100%; fill:none; stroke-width:8px }
+.ace .daily small { font-size:14px }
+.ace .daily + div { flex:1; border-left:1px solid var(--ln); padding-left:14px }
+.ace .indicators { display:flex; justify-content:space-between; margin-top:7px; font-size:13px }
+.ace .indicators i { display:grid; place-content:center; margin:0 auto 4px; width:18px; height:18px; border:1.5px solid var(--ink2); border-radius:50%; font-style:normal }
+.ace .indicators i:not(:empty) { background:#e7d4bc; border:none; color:#111317; font-weight:bold }
+.ace form.vidro { padding:4px }
+.ace form:focus-within { border-color:var(--pri) }
+.ace form input { font-size:16px; padding-inline:12px }
+.ace form + p:has(> span:only-child) { display:none }
+.ace .vidro:has(.missions) { padding-block:6px 10px }
+.ace .missions { margin-top:0 }
+.ace .pair section { padding:12px 9px 12px 44%; overflow-wrap:anywhere }
+.ace .pair section > p:first-of-type { font-size:26px }
+.ace .pair [aria-label="Água"] > div { display:grid; grid-template-columns:1fr }
+@media(min-width:640px) {
+  .ace .pair [aria-label="Água"] .pad { width:100% }
+  .ace .pair [aria-label="Água"] > div { grid-template-columns:repeat(2,minmax(44px,1fr)); gap:4px }
+  .ace .pair [aria-label="Água"] { padding-left:min(44%,calc(100% - 100px)); padding-right:7px }
+  .ace .pair [aria-label="Água"] img { width:min(39%,calc(100% - 103px)); left:2px }
+}
+.ace .pair .pad { padding-inline:5px; justify-content:center }
+.ace .level { padding:16px; background:linear-gradient(90deg,#111317 38%,transparent 66%),url('/inicio/ace-portrait.png') right center / auto 103% no-repeat,#0b0b0b }
+.ace .level progress { width:44%; height:6px; display:block; margin:13px 0 9px; appearance:none; border:none; background:#41474f; border-radius:10px; overflow:hidden }
+.ace .level progress::-webkit-progress-bar { background:#41474f }
+.ace .level progress::-webkit-progress-value { background:var(--blue); border-radius:10px }
+.ace .level progress::-moz-progress-bar { background:var(--blue) }
+.ace .level p,.ace figcaption { color:var(--ink2); font-size:14px }
+.ace .level > div { margin-top:8px }
+.ace .level > div > span { padding-inline:6px; font-size:13px }
+.ace #focus { grid-column:auto; margin-top:15px; scroll-margin-top:55px }
+.ace #focus [role=timer] { font-size:28px }
+.ace #focus .pad { padding-inline:7px }
+.ace figure { padding:14px 6px }
+.ace blockquote { font-size:20px; margin-bottom:10px; letter-spacing:-.025em }
+.ace [aria-label="Semana"] { grid-column:1/-1 }
+@media(max-width:420px){
+  body:has(.ace) main { padding-inline:12px }
+  .ace { --gap:12px }
+  .ace .essentials { gap:10px; padding-inline:10px }
+  .daily + div { padding-left:10px }
+  .ace .planet { right:-244px }
+  .ace .hero { padding:16px }
+  .ace .activity > h2 { max-width:76% }
+  .ace [aria-label="Semana"] { gap:0; padding:5px }
+}
+@media(min-width:920px) and (max-width:1209px){
+  .ace .dashboard { grid-template-columns:1fr 1fr }
+  .ace .agenda { grid-column:1/-1 }
+}
+@media(min-width:1210px){
+  body:has(.ace) main { padding-top:24px }
+  .ace .dashboard { grid-template-columns:1.24fr 1.08fr 1fr }
+  .ace .mast { margin-bottom:22px }
+  .ace .mast > span { font-size:34px }
+  .ace .pair section { padding-right:12px }
+  .ace .hero { padding:22px }
+  .ace .agenda figure { border-left:2px solid var(--ln); padding:0 18px; margin-top:16px }
+  .ace #focus { flex-direction:row; padding:12px 12px 12px 38%; min-height:165px }
+  .ace #focus img { left:2%; top:-18px; height:106%; width:36%; translate:none }
+}
+
+/* Cue more content below the fixed navigation without obscuring controls. */
+@media(max-width:767px) {
+  body:has(.ace) .barra:before { content:''; position:absolute; inset:-14px 0 auto; height:14px; background:linear-gradient(transparent,#08090b99); pointer-events:none }
+}
+.ace .pair [aria-label="Treino"] > div { width:42%; left:1% }
+.ace .pair [aria-label="Treino"] { padding-left:45% }
+.ace .pair [aria-label="Treino"] p { text-wrap:pretty }
+.ace :is(a,button,label) { scroll-margin-block:80px }
+.ace .vidro:has(.missions) h2 { font-size:18px }
+.ace .indicators i[aria-hidden]:empty { border-color:var(--ink3) }
+.ace .level > div { width:max-content }
+.ace .level > div > span { gap:2px }
+.ace .level > div > span > span { flex-shrink:0 }
+.ace .level > div > span img { width:18px }

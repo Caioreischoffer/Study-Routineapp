@@ -53,7 +53,7 @@ export function Tell({ t }: { t: Today }) {
             <svg viewBox="0 0 24 24" className="w-5 fill-none stroke-current stroke-[1.7]" strokeLinecap="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg>
           </button>
         )}
-        <button className="min-h-11 flex-none rounded-full bg-pri-btn px-5 font-semibold text-pri-on hover:bg-pri-btn-h">Enviar</button>
+        <button className="size-11 flex-none rounded-full bg-pri-btn font-semibold text-pri-on hover:bg-pri-btn-h" aria-label="Enviar"><span aria-hidden className="text-2xl">↑</span></button>
       </form>
       <p role="status" className="sombra mt-2 flex min-h-7 flex-wrap items-center gap-x-3 px-4 text-[15px]">
         {answer ? <>{answer.said}<button type="button" className="min-h-9 font-semibold text-pri underline underline-offset-4" onClick={() => { t.saveDay(answer.rec); if (answer.book) t.saveBook(answer.book); setAnswer(null); }}>Desfazer</button></> : <span className="text-ink2">Tente: “li até a página 40, dentista às 15h”</span>}

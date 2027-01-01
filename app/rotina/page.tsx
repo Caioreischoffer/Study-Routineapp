@@ -2,7 +2,7 @@
 import './hoje.css';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { useFocusTimer, FocusCard, Quests, TodayList, TrainingCard, WaterCard, WeekStrip } from '@/components/inicio/Cards';
+import { useFocusTimer, FocusCard, TodayList, TrainingCard, WaterCard, WeekStrip } from '@/components/inicio/Cards';
 import { Tell } from '@/components/inicio/Tell';
 import { ChangeDaySheet } from '@/components/rotina/ChangeDaySheet';
 import { StreakFire } from '@/components/StreakFire';
@@ -60,7 +60,7 @@ function Now({ t, complete, timer }: { t: Today; complete: boolean; timer: Retur
         <h2>{complete ? 'Dia concluído' : title}</h2>
         {complete ? <p>Hora de descansar.</p> : <>
           {more && <p>{more}</p>}
-          {t.next && <p className="after">Depois · {t.next.start}<span className="sr-only"> · {t.next.title}</span></p>}
+          {t.next && <p className="after">Depois · {t.next.start} {t.next.title}</p>}
         </>}
         <div className="actions">
           {complete ? <a href="#summary">Ver resumo</a> : done ? <strong>✓ Feito</strong> : <>
@@ -127,10 +127,11 @@ export default function HojePage() {
           <Now t={t} complete={progress.total > 0 && progress.done === progress.total} timer={timer} />
           <Essentials t={t} progress={progress} />
           <Tell t={t} />
-          <Quests t={t} />
         </div>
+        <TodayList t={t} onChange={() => setSheet(true)} changed={changed} />
+        <TrainingCard t={t} />
         <div className="stack personal">
-          <div className="pair"><WaterCard t={t} /><TrainingCard t={t} /></div>
+          <WaterCard t={t} />
           <section className="orbit level" aria-label="Nível">
             <h2>Nível {lv.level}</h2>
             <progress aria-label="Progresso do nível" max={PER_LEVEL} value={xp % PER_LEVEL} />
@@ -144,7 +145,6 @@ export default function HojePage() {
           <FocusCard t={t} timer={timer} />
         </div>
         <div className="stack agenda">
-          <TodayList t={t} onChange={() => setSheet(true)} changed={changed} />
           <figure><blockquote>“{quote}”</blockquote>
             <figcaption>{by}<span className="mt-2 block">{use}</span></figcaption>
           </figure>

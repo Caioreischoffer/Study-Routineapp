@@ -1,11 +1,11 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Object3D } from '@/components/ui/Object3D';
+import { Body } from './Body';
 import { TARGETS } from '@/content/nutrition/plan';
 import { WORKOUT_WEEK } from '@/content/workouts';
 import { DIAS, parseIso, toMinutes } from '@/lib/date';
-import { colorOf, counts, dayProgress, donePatch, isDone, linkOf, tasksOf } from '@/lib/habits';
+import { colorOf, counts, dayProgress, donePatch, isDone, linkOf } from '@/lib/habits';
 import { isNewRoutine, weekDates } from '@/lib/routine2027';
 import type { Block } from '@/lib/schedule';
 import type { Extra } from '@/lib/store/types';
@@ -28,42 +28,6 @@ const Tick = ({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => 
   </label>
 );
 
-/** The day's habits. Study is checked task by task, in Estudos, so its row leads there. */
-export function Quests({ t }: { t: Today }) {
-
-  const [all, setAll] = useState(false);
-  const now = t.now.getHours() * 60 + t.now.getMinutes();
-  const every = t.schedule.filter(counts);
-  const pending = every.filter(b => !isDone(b, t.rec, t.studyTasks));
-  // Keep missed blocks accessible without burying the next action.
-  const upcoming = pending.filter(b => toMinutes(b.end) > now);
-  const missed = pending.filter(b => toMinutes(b.end) <= now);
-  const rows = all ? every : [...upcoming, ...missed].slice(0, 3);
-  return (
-    <Glass title="Missões do dia" aside={every.length > rows.length || all
-      ? <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="min-h-11 text-sm font-semibold text-pri">{all ? 'Mostrar menos' : 'Ver todas'}</button>
-      : null}>
-      {!rows.length && <p className="text-ink2">Nenhuma missão pendente.</p>}
-      <ul className="missions">
-        {rows.map((b) => {
-          const done = isDone(b, t.rec, t.studyTasks);
-          const mine = tasksOf(b, t.studyTasks);
-          return (
-            <li key={b.key} className="flex min-h-10 items-center">
-              {b.kind === 'study'
-                ? <span aria-hidden className={`-ml-3 grid size-11 flex-none place-content-center`}><span className={`grid size-[22px] place-content-center rounded-full border text-[13px] font-bold ${done ? 'border-pri bg-pri text-pri-on' : 'border-white/60'}`}>{done && '✓'}</span></span>
-                : <Tick on={done} label={`Missão: ${b.title}`} onChange={(on) => t.updateDay(donePatch(b, t.rec, on))} />}
-              {linkOf(b) ? <Link href={linkOf(b)!} className={`min-w-0 flex-1 py-1 leading-snug ${done ? 'text-ink3' : ''}`}>{b.title}</Link> : <span className={`min-w-0 flex-1 py-1 leading-snug ${done ? 'text-ink3' : ''}`}>{b.title}</span>}
-              <time className="text-sm text-ink2 tabular-nums">{b.start}</time>
-              {b.kind === 'study' && mine.length > 0 && <span className="ml-2 text-sm text-ink3">{mine.filter((x) => x.done).length}/{mine.length}</span>}
-            </li>
-          );
-        })}
-      </ul>
-    </Glass>
-  );
-}
-
 type Row = { key: string; at?: string; b?: Block; x?: Extra };
 
 export function TodayList({ t, onChange, changed }: { t: Today; onChange: () => void; changed: boolean }) {
@@ -74,12 +38,41 @@ export function TodayList({ t, onChange, changed }: { t: Today; onChange: () => 
     ...extras.filter((x) => !x.at).map((x) => ({ key: x.id, x })),
     ...[...t.schedule.map((b) => ({ key: b.key, at: b.start, b })), ...extras.filter((x) => x.at).map((x) => ({ key: x.id, at: x.at, x }))].sort((a, z) => toMinutes(a.at!) - toMinutes(z.at!)),
   ];
-  const past = (r: Row) => (r.b ? toMinutes(r.b.end) <= now : r.at ? !!r.x?.done : false);
-  const shown = all ? rows : rows.filter((r) => !past(r)).slice(0, 7);
+  const [desktop, setDesktop] = useState(false);
+  const list = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const query = matchMedia('(min-width: 768px)');
+    const sync = () => setDesktop(query.matches);
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
+  const next = rows.filter(r => r.at && toMinutes(r.at) > now && !r.x?.done);
+  const current = rows.find(r => r.b && r.b === t.current);
+  const compact = current ? [current, ...next.slice(0, 3)] : next.slice(0, 4);
+  const shown = desktop || all ? rows : compact;
+  const anchor = current?.key ?? next[0]?.key;
+  useEffect(() => {
+    const el = list.current;
+    if (!desktop || !el) return;
+    const row = el.querySelector<HTMLElement>('[data-start]');
+    el.scrollTop = row ? row.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : el.scrollHeight;
+    const fade = () => el.classList.toggle('more-below', el.scrollTop + el.clientHeight < el.scrollHeight - 1);
+    fade();
+    el.addEventListener('scroll', fade, { passive:true });
+    const resize = window.ResizeObserver && new ResizeObserver(fade);
+    resize?.observe(el);
+    return () => {
+      el.removeEventListener('scroll', fade);
+      el.classList.remove('more-below');
+      resize?.disconnect();
+    };
+  }, [desktop, anchor, t.today]);
   const setX = (id: string, f: (x: Extra) => Extra | null) => t.updateDay({ extras: extras.flatMap((x) => (x.id === id ? f(x) ?? [] : x)) });
   return (
-    <Glass title="Hoje" aside={<button type="button" aria-label="Mudar o dia" onClick={onChange} className="min-h-9 text-sm font-semibold text-pri">Mudar</button>}>
-      <ol aria-label="Linha do dia" className="-mx-2 px-2 lg:max-h-52 lg:overflow-y-auto">
+    <Glass title="Hoje" className="timeline" aside={<button type="button" aria-label="Mudar o dia" onClick={onChange} className="min-h-9 text-sm font-semibold text-pri">Mudar</button>}>
+      <ol ref={list} tabIndex={desktop ? 0 : undefined} aria-label="Linha do dia" className="-mx-2 px-2">
         {shown.map(({ key, at, b, x }) => {
           const done = b ? isDone(b, t.rec, t.studyTasks) : x!.done;
           const title = b?.title ?? x!.t;
@@ -87,7 +80,7 @@ export function TodayList({ t, onChange, changed }: { t: Today; onChange: () => 
           const check = b && b.kind !== 'study' && (counts(b) || b.key === 'snack_pm');
           const cls = `min-w-0 flex-1 py-1 leading-snug ${done ? 'text-ink3' : ''} ${current ? 'font-semibold' : ''}`;
           return (
-            <li key={key} aria-current={current ? 'time' : undefined} className={`flex min-h-10 items-center ${current ? '-mx-2 rounded-xl bg-white/12 px-2' : ''}`}>
+            <li key={key} data-start={key === anchor || undefined} aria-current={current ? 'time' : undefined} className={`flex min-h-10 items-center ${current ? '-mx-2 rounded-xl bg-white/12 px-2' : ''}`}>
               {b && !check ? <span aria-hidden className="-ml-3 grid size-11 flex-none place-content-center"><span className="h-5 w-1 rounded" style={{ background: colorOf(b) }} /></span>
                 : <Tick on={done} label={`${title} ${at ?? ''}`.trim()} onChange={(on) => (b ? t.updateDay(donePatch(b, t.rec, on)) : setX(x!.id, (y) => ({ ...y, done: on })))} />}
               {b && linkOf(b) ? <Link href={linkOf(b)!} className={cls}>{title}</Link> : <span className={cls}>{title}</span>}
@@ -98,7 +91,7 @@ export function TodayList({ t, onChange, changed }: { t: Today; onChange: () => 
         })}
       </ol>
       <div className="mt-1 flex flex-wrap gap-x-4">
-        {(all || shown.length < rows.length) && <button type="button" onClick={() => setAll(!all)} className="min-h-10 text-sm font-semibold text-pri">{all ? 'Mostrar só o que falta' : 'Ver dia inteiro'}</button>}
+        {!desktop && (all || shown.length < rows.length) && <button type="button" aria-expanded={all} aria-label={all ? undefined : "Ver dia inteiro"} onClick={() => setAll(!all)} className="min-h-10 text-sm font-semibold text-pri">{all ? 'Mostrar só o que falta' : 'Ver o dia todo'}</button>}
         {changed && <button type="button" onClick={() => t.updateDay({ variant: 'default', edits: {} })} className="min-h-10 text-sm font-semibold text-pri">Voltar ao padrão</button>}
       </div>
     </Glass>
@@ -116,12 +109,15 @@ export function TrainingCard({ t }: { t: Today }) {
   const muay = t.schedule.some((b) => b.kind === 'muay');
   const week = weekDates(t.date).map((d) => ({ d, rec: t.day(d) })).filter(({ d, rec }) => scheduleFor(parseIso(d), rec, t.settings).some((b) => b.kind === 'training'));
   return (
-    <section aria-label="Treino" className="vidro relative min-h-56 p-4 pl-[46%] lg:pl-[45%]">
-      <Object3D name={`corpo-${gym ? w!.id : muay ? 'muay' : 'descanso'}`} className="absolute bottom-1 left-0 h-[104%] w-[46%] [&>*]:object-bottom drop-shadow-[0_6px_14px_rgba(0,0,0,.6)]" />
-      <h2 className="font-semibold">Treino</h2>
-      <p className="text-[32px] leading-tight font-light tabular-nums">{week.filter((x) => x.rec.training).length}<span className="text-base text-ink2"> de {week.length}</span></p>
-      <p className="mt-1 text-sm leading-snug text-ink2">{gym ? <><b className="text-ink">{w!.title}</b><br />{w!.focus}</> : 'Hoje é descanso'}{muay && <><br />Muay Thai à noite</>}</p>
-      <Link href="/treino" className="pad mt-3 inline-flex items-center">Abrir</Link>
+    <section aria-label="Treino" className="vidro training">
+      <Body workout={gym ? w.id : 'descanso'} />
+      <div>
+        <h2>Treino</h2>
+        <p className="weekly-count">{week.filter(x => x.rec.training).length}<span> de {week.length} na semana</span></p>
+        <p className="training-plan">{gym ? <><b>{w.title}</b><br />{w.focus}</> : 'Hoje é descanso'}</p>
+        {muay && <p className="mt-2 text-sm text-ink2">Muay Thai à noite</p>}
+        <Link href="/treino" className="pad mt-4 inline-flex items-center">Abrir</Link>
+      </div>
     </section>
   );
 }

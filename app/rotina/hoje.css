@@ -25,8 +25,7 @@ body:has(.ace) main > div > [role=status] { order:2; align-self:center; margin:1
 .ace .mast .zero { border:2px solid #97defa; box-shadow:0 0 7px #168dca,inset 0 0 5px #168dca; color:transparent; width:.78em; height:.78em; margin:0 .07em; border-radius:50% }
 .ace .mast > div { text-align:right; font-size:14px; font-weight:600 }
 .ace .mast h1 { font-size:13px; font-weight:400; color:var(--ink3) }
-.ace :is(.dashboard,.stack,.pair) { display:grid; align-content:start; gap:var(--gap); grid-template-columns:minmax(0,1fr) }
-.ace .pair { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.ace :is(.dashboard,.stack) { display:grid; align-content:start; gap:var(--gap); grid-template-columns:minmax(0,1fr) }
 .ace .hero { position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(115deg,#11151b,#040609 75%); padding:18px }
 .ace .hero.active { border-color:var(--blue); box-shadow:inset 0 0 20px #168dca15 }
 .ace .planet { position:absolute; z-index:-1; top:9%; right:-224px; width:360px; height:360px; border-radius:50%;
@@ -60,18 +59,6 @@ body:has(.ace) main > div > [role=status] { order:2; align-self:center; margin:1
 .ace form:focus-within { border-color:var(--pri) }
 .ace form input { font-size:16px; padding-inline:12px }
 .ace form + p:has(> span:only-child) { display:none }
-.ace .vidro:has(.missions) { padding-block:6px 10px }
-.ace .missions { margin-top:0 }
-.ace .pair section { padding:12px 9px 12px 44%; overflow-wrap:anywhere }
-.ace .pair section > p:first-of-type { font-size:26px }
-.ace .pair [aria-label="Água"] > div { display:grid; grid-template-columns:1fr }
-@media(min-width:640px) {
-  .ace .pair [aria-label="Água"] .pad { width:100% }
-  .ace .pair [aria-label="Água"] > div { grid-template-columns:repeat(2,minmax(44px,1fr)); gap:4px }
-  .ace .pair [aria-label="Água"] { padding-left:min(44%,calc(100% - 100px)); padding-right:7px }
-  .ace .pair [aria-label="Água"] img { width:min(39%,calc(100% - 103px)); left:2px }
-}
-.ace .pair .pad { padding-inline:5px; justify-content:center }
 .ace .level { padding:16px; background:linear-gradient(90deg,#111317 38%,transparent 66%),url('/inicio/ace-portrait.png') right center / auto 103% no-repeat,#0b0b0b }
 .ace .level progress { width:44%; height:6px; display:block; margin:13px 0 9px; appearance:none; border:none; background:#41474f; border-radius:10px; overflow:hidden }
 .ace .level progress::-webkit-progress-bar { background:#41474f }
@@ -85,16 +72,16 @@ body:has(.ace) main > div > [role=status] { order:2; align-self:center; margin:1
 .ace #focus .pad { padding-inline:7px }
 .ace figure { padding:14px 6px }
 .ace blockquote { font-size:20px; margin-bottom:10px; letter-spacing:-.025em }
-.ace [aria-label="Semana"] { grid-column:1/-1 }
+.ace [aria-label="Semana"] { grid-column:1/-1; row-gap:12px }
 @media(max-width:420px){
   body:has(.ace) main { padding-inline:12px }
   .ace { --gap:12px }
   .ace .essentials { gap:10px; padding-inline:10px }
-  .daily + div { padding-left:10px }
+  .ace .daily + div { padding-left:10px }
   .ace .planet { right:-244px }
   .ace .hero { padding:16px }
   .ace .activity > h2 { max-width:76% }
-  .ace [aria-label="Semana"] { gap:0; padding:5px }
+  .ace [aria-label="Semana"] { column-gap:0; padding:5px }
 }
 @media(min-width:920px) and (max-width:1209px){
   .ace .dashboard { grid-template-columns:1fr 1fr }
@@ -105,7 +92,6 @@ body:has(.ace) main > div > [role=status] { order:2; align-self:center; margin:1
   .ace .dashboard { grid-template-columns:1.24fr 1.08fr 1fr }
   .ace .mast { margin-bottom:22px }
   .ace .mast > span { font-size:34px }
-  .ace .pair section { padding-right:12px }
   .ace .hero { padding:22px }
   .ace .agenda figure { border-left:2px solid var(--ln); padding:0 18px; margin-top:16px }
   .ace #focus { flex-direction:row; padding:12px 12px 12px 38%; min-height:165px }
@@ -116,13 +102,55 @@ body:has(.ace) main > div > [role=status] { order:2; align-self:center; margin:1
 @media(max-width:767px) {
   body:has(.ace) .barra:before { content:''; position:absolute; inset:-14px 0 auto; height:14px; background:linear-gradient(transparent,#08090b99); pointer-events:none }
 }
-.ace .pair [aria-label="Treino"] > div { width:42%; left:1% }
-.ace .pair [aria-label="Treino"] { padding-left:45% }
-.ace .pair [aria-label="Treino"] p { text-wrap:pretty }
 .ace :is(a,button,label) { scroll-margin-block:80px }
-.ace .vidro:has(.missions) h2 { font-size:18px }
 .ace .indicators i[aria-hidden]:empty { border-color:var(--ink3) }
 .ace .level > div { width:max-content }
 .ace .level > div > span { gap:2px }
 .ace .level > div > span > span { flex-shrink:0 }
 .ace .level > div > span img { width:18px }
+
+.ace .timeline { padding-block:8px }
+.ace .training {
+  display:grid; grid-template-columns:44% minmax(0,1fr); align-items:center;
+  gap:16px; padding:10px 18px; background:radial-gradient(ellipse at 21% 40%,#1f252d,transparent 54%),var(--sf)
+}
+.ace .anatomy { position:relative; height:280px }
+.ace .anatomy :is(img, canvas) { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; user-select:none }
+.ace .anatomy canvas { touch-action:pan-y; cursor:grab }
+.ace .anatomy canvas:active { cursor:grabbing }
+.ace .weekly-count { font-size:25px; font-weight:600; margin-top:6px }
+.ace .weekly-count span { font-size:14px; color:var(--ink2); font-weight:400 }
+.ace .training-plan { margin-top:14px; font-size:15px; color:var(--ink2); text-wrap:pretty }
+.ace .training-plan b { color:var(--pri); font-size:17px }
+.ace .training .pad { justify-content:center; min-width:96px }
+.ace .personal [aria-label="Água"] { padding:16px 18px 16px 40% }
+.ace .personal [aria-label="Água"] img { width:34%; height:90% }
+.ace .personal [aria-label="Água"] > div { grid-template-columns:1fr 1fr }
+.ace .personal [aria-label="Água"] .pad { display:block }
+.ace .personal [aria-label="Água"] [role=status] { font-size:26px }
+.ace .after { text-wrap:pretty; text-shadow:0 1px 3px #000,0 0 6px #000 }
+@media(min-width:768px) {
+  .ace .timeline ol { max-height:340px; overflow-y:auto; scrollbar-width:none; scroll-padding:4px 0 24px }
+  .ace .timeline ol::-webkit-scrollbar { display:none }
+  .ace .timeline ol.more-below { mask-image:linear-gradient(black calc(100% - 30px),transparent) }
+}
+@media(min-width:920px) {
+  .ace .primary { grid-area:1 / 1 }
+  .ace .training { grid-area:2 / 1 }
+  .ace .personal { grid-area:1 / 2 / 3; align-content:stretch; grid-template-rows:auto auto 1fr }
+}
+@media(min-width:920px) and (max-width:1209px) {
+  .ace .timeline { grid-column:1/-1 }
+}
+@media(min-width:1210px) {
+  .ace .personal { grid-template-rows:minmax(221px,auto) 176px 1fr }
+  .ace .level { display:grid; align-content:center; padding-left:22px }
+  .ace .personal [aria-label="Água"] { min-height:0; padding-block:14px }
+  .ace #focus { margin-top:0; padding-left:45% }
+  .ace #focus img { top:6%; height:88%; width:41% }
+  .ace .timeline { grid-area:1 / 3; display:flex; flex-direction:column }
+  .ace .timeline ol { flex:1 1 0; height:0; min-height:0; max-height:none }
+  .ace .agenda { grid-area:2 / 3; align-content:center }
+  .ace .anatomy { height:300px }
+  .ace .training { gap:22px }
+}

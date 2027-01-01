@@ -9,7 +9,7 @@
 
 ## Hoje · Ace07x
 
-Em /rotina, hoje.css aplica o fundo obsidiana e cartões de grafite com borda visível. O azul #168DCA destaca a atividade atual e #52BDE8 realça texto e ícones. A coroa fica dourada ao concluir o dia. O anel mede todas as tarefas que contam no dia, e o traço indica um essencial fora da agenda. Missões prioriza as três pendências atuais ou futuras e depois as atrasadas. Com três ou mais tarefas atrasadas durante os estudos, o botão de cinco minutos usa o cronômetro de foco existente. O retrato original fica abaixo de Água e Treino.
+Em /rotina, hoje.css aplica o fundo obsidiana e cartões de grafite com borda visível. O azul #168DCA destaca a atividade atual e #52BDE8 realça texto e ícones. A coroa fica dourada ao concluir o dia. O anel mede todas as tarefas que contam no dia, e o traço indica um essencial fora da agenda. No celular, Hoje exibe a atividade atual e as três seguintes. No computador, a agenda inteira rola dentro do cartão. Com três ou mais tarefas atrasadas durante os estudos, o botão de cinco minutos usa o cronômetro de foco existente. Treino usa uma malha local sob demanda e imagens estáticas por treino. Consulte public/3d/graphite.txt para os créditos.
 
 ## Temas (Caio X, dez. 2026)
 

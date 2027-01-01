@@ -1,0 +1,16 @@
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+https://creativecommons.org/licenses/by/4.0/
+
+Sculpted figure from murphyaidanbusiness-ux/locked-in-dashboard
+https://github.com/murphyaidanbusiness-ux/locked-in-dashboard/blob/main/dashboard/assets/figure.js
+Git blob 2bab6c27fd6a6bec2d18070a494ce81ffb54370f
+Prior modifications include filling, smoothing, muscle boundaries, plain head and recoloring.
+Ace07x extracted the mesh, renumbered the vertex groups, and created new lighting,
+workout highlights and still renders. No viewer code was imported.
+
+graphite.bin is little-endian. 41207 Int16 XYZ triples (Z up), then 41207
+bytes per attribute (group, shading, seam), one pad byte and 66781 Uint16
+index triples. Original group g maps to (g + 1) % 12.
+0 none, 1 chest, 2 back, 3 shoulders, 4 biceps, 5 triceps, 6 forearms,
+7 abs, 8 glutes, 9 quads, 10 hamstrings, 11 calves.

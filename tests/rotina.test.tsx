@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import RotinaPage from '@/app/rotina/page';
 import type { DayRecord } from '@/lib/store/types';
 import { renderWithData } from './helpers/render';
@@ -8,6 +8,13 @@ import { renderWithData } from './helpers/render';
 vi.mock('next/navigation', () => ({ usePathname: () => '/rotina' }));
 
 describe('Rotina', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  function phone() {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }));
+  }
+
   it('shows what is happening now', async () => {
     renderWithData(<RotinaPage />);
     const now = await screen.findByRole('region', { name: 'Agora' });
@@ -25,6 +32,7 @@ describe('Rotina', () => {
   });
 
   it('switches today to morning training', async () => {
+    phone();
     renderWithData(<RotinaPage />);
     await userEvent.click(await screen.findByRole('button', { name: 'Mudar o dia' }));
     await userEvent.click(screen.getByRole('radio', { name: /Treino de manhã/ }));
@@ -62,14 +70,24 @@ describe('Rotina', () => {
     await waitFor(async () => expect((await store.get<DayRecord>('days/2026-12-16'))?.water).toBe(300));
   });
 
-  it('shows the next three pending missions and promotes another after checking one', async () => {
+  it('keeps the full timeline on desktop', async () => {
     renderWithData(<RotinaPage />, { now: new Date(2027, 0, 4, 14, 45) });
-    const missions = within(await screen.findByRole('region', { name: 'Missões do dia' }));
-    expect(missions.getAllByRole('listitem')).toHaveLength(3);
-    expect(missions.queryByText('Jantar')).toBeNull();
-    await userEvent.click(missions.getByRole('checkbox', { name: /Missão: Treino/ }));
-    expect(await missions.findByText('Jantar')).toBeInTheDocument();
-    expect(missions.getAllByRole('listitem')).toHaveLength(3);
+    const list = within(await screen.findByRole('list', { name: 'Linha do dia' }));
+    expect(await list.findByText('Meditação')).toBeInTheDocument();
+    expect(list.getByText('Dormir')).toBeInTheDocument();
+    expect(screen.queryByText('Ver o dia todo')).toBeNull();
+  });
+
+  it('shows the current block, the next three, and the full day on request', async () => {
+    phone();
+    renderWithData(<RotinaPage />, { now: new Date(2027, 0, 4, 14, 45) });
+    const list = within(await screen.findByRole('list', { name: 'Linha do dia' }));
+    expect(list.getAllByRole('listitem')).toHaveLength(4);
+    expect(list.getAllByRole('listitem')[0]).toHaveAttribute('aria-current', 'time');
+    expect(screen.getByText('Depois · 15:40 Buscar a namorada')).toBeInTheDocument();
+    expect(screen.queryByText('Missões do dia')).toBeNull();
+    await userEvent.click(screen.getByText('Ver o dia todo'));
+    expect(list.getAllByRole('listitem').length).toBeGreaterThan(4);
   });
 
   it('offers five minutes of focus and a separate completion action when behind', async () => {

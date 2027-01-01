@@ -35,6 +35,10 @@ export default function MaisPage() {
           ))}
         </div>
       </Section>
+      <footer className="vidro p-4 text-sm leading-relaxed text-ink2">
+        <p><a className="underline" href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">BodyParts3D</a>, © The Database Center for Life Science licensed under <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a>.</p>
+        <p className="mt-2">A <a className="underline" href="https://github.com/murphyaidanbusiness-ux/locked-in-dashboard/blob/main/dashboard/assets/figure.js">figura adaptada por Locked In</a> foi preenchida, suavizada e recolorida, com divisões musculares e cabeça lisa. No Ace07x, ajustamos os grupos musculares, a iluminação e as cores do treino.</p>
+      </footer>
     </div>
   );
 }

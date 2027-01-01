@@ -4,7 +4,7 @@ import { ExerciseCard } from '@/components/treino/ExerciseCard';
 import { ExercisePhoto } from '@/components/treino/ExercisePhoto';
 import { LoadChart } from '@/components/treino/LoadChart';
 import { Button } from '@/components/ui/Button';
-import { Object3D } from '@/components/ui/Object3D';
+import { Body } from '@/components/inicio/Body';
 import { Pill } from '@/components/ui/Pill';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Section } from '@/components/ui/Section';
@@ -39,8 +39,8 @@ export function Workout2027({ t }: { t: Today }) {
           </button>
         ))}
       </nav>
-      <div className="vidro relative grid min-h-52 content-center gap-2 p-5 pl-[42%] sm:pl-64">
-        <Object3D name={`corpo-${w.id}`} className="absolute bottom-2 left-3 h-[106%] w-[34%] drop-shadow-[0_8px_16px_rgba(0,0,0,.6)] [&>*]:object-bottom sm:left-8 sm:w-44" />
+      <div className="vidro workout-figure grid content-center gap-2">
+        <Body key={w.id} workout={w.id} />
         <p className="text-sm text-ink2">{w.items.length} exercícios, {sets} séries cada</p>
         <h2 className="text-2xl leading-tight font-light">{w.focus}</h2>
         {sets === 2 && <span><Pill tone="ok">carga leve</Pill></span>}

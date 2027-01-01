@@ -1,6 +1,6 @@
 // Offline shell: cache the app pages and static files so the app opens without a connection.
-const CACHE = 'caiox-v7';
-const SHELL = ['/rotina', '/estudos', '/treino', '/alimentacao', '/revisao', '/plano', '/mente', '/calendario', '/mais', '/mais/notificacoes', '/estudos/trilha', '/manifest.webmanifest', '/icon-192.png'];
+const CACHE = 'caiox-v8';
+const SHELL = ['/rotina', '/estudos', '/treino', '/alimentacao', '/revisao', '/plano', '/mente', '/calendario', '/mais', '/mais/notificacoes', '/estudos/trilha', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/inicio/ace-portrait.webp'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -49,7 +49,7 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data.json(); } catch { /* keep the defaults */ }
-  e.waitUntil(self.registration.showNotification(d.title || 'Caio X', { body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag, data: { url: d.url || '/rotina' } }));
+  e.waitUntil(self.registration.showNotification(d.title || 'Ace07x', { body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag, data: { url: d.url || '/rotina' } }));
 });
 
 self.addEventListener('notificationclick', (e) => {

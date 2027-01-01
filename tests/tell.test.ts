@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { WORKOUT_WEEK } from '@/content/workouts';
-import { dayOfYear, levelOf, QUOTES, SCENES } from '@/lib/inicio';
+import { dayOfYear, levelOf, QUOTES } from '@/lib/inicio';
 import { emptyDay } from '@/lib/store/types';
 import { tell } from '@/lib/tell';
 import { scheduleFor } from '@/lib/today';
@@ -52,8 +52,8 @@ describe('home', () => {
     expect(levelOf(450)).toMatchObject({ level: 3, left: 150 });
   });
   it('has every picture it asks for', () => {
-    const files = [...SCENES.flatMap((s) => [`cenas/${s.id}`, `cenas/${s.id}-p`]), ...[...Array(11).keys()].map((i) => `inicio/frasco-${i}`), ...[...Array(13).keys()].map((i) => `inicio/ampulheta-${i}`), ...['muay', 'descanso', ...WORKOUT_WEEK.flatMap((w) => w?.id ?? [])].map((x) => `3d/corpo-${x}`)];
-    for (const o of ['livros', 'halter', 'tigela', 'vela', 'trofeu', 'sino', 'cartas', 'calendario', 'engrenagem', 'corpo-push', 'corpo-descanso']) expect(existsSync(`public/3d/${o}.webm`), o).toBe(true);
+    const files = [...[...Array(11).keys()].map((i) => `inicio/frasco-${i}`), ...[...Array(13).keys()].map((i) => `inicio/ampulheta-${i}`), ...['descanso', ...WORKOUT_WEEK.flatMap((w) => w?.id ?? [])].map((x) => `3d/graphite-${x}`)];
+    for (const o of ['livros', 'halter', 'tigela', 'vela', 'trofeu', 'sino', 'cartas', 'calendario', 'engrenagem']) expect(existsSync(`public/3d/${o}.webm`), o).toBe(true);
     for (const f of files) expect(existsSync(`public/${f}.webp`), f).toBe(true);
     expect(QUOTES).toHaveLength(7);
   });

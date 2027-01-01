@@ -120,7 +120,9 @@ export default function HojePage() {
       <header className="mast">
         <span aria-label="Ace07x">Ace<span className="zero">0</span>7x</span>
         <div><p>{DIAS[t.dayIdx]}, {t.date.getDate()} de {MESES[t.date.getMonth()]}</p>
-          <h1>Dia {day.n} de {day.of}</h1></div>
+          <h1>Dia {day.n} de {day.of}</h1>
+          <div className="year-line" aria-hidden><span style={{ width: `${day.n / day.of * 100}%` }} /></div>
+        </div>
       </header>
       <div className="dashboard">
         <div className="stack primary">

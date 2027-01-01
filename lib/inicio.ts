@@ -30,16 +30,6 @@ export function totalXp(x: { days: Record<string, DayRecord>; weeks: Record<stri
   return xp;
 }
 
-/** Public-domain paintings behind the app; each one sets the accent colour (app/globals.css). */
-export const SCENES = [
-  { id: 'crepusculo', acc: '#ffb98a', name: 'Crepúsculo', by: 'Frederic Edwin Church, 1860', at: '62% 30%' },
-  { id: 'onda', acc: '#ffc65c', name: 'A nona onda', by: 'Ivan Aivazovsky, 1850', at: '50% 40%' },
-  { id: 'serra', acc: '#f0cf95', name: 'Serra Nevada', by: 'Albert Bierstadt, 1868', at: '60% 40%' },
-  { id: 'vesuvio', acc: '#ffa882', name: 'Vesúvio', by: 'Albert Bierstadt, 1868', at: '50% 40%' },
-  { id: 'imperio', acc: '#e8c98f', name: 'Império', by: 'Thomas Cole, 1836', at: '45% 40%' },
-] as const;
-export const sceneOf = (x?: string) => SCENES.find((s) => s.id === x) ?? SCENES[0];
-
 /** One per weekday, in our own translation of public-domain authors. */
 export const QUOTES: [text: string, by: string, use: string][] = [
   ['Uma jornada de mil li começa com um único passo.', 'Lao Zi, Tao Te Ching 64', 'Falhou um dia? O próximo passo é do mesmo tamanho do primeiro.'],

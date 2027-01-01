@@ -13,7 +13,7 @@ import { useToday } from '@/lib/use-today';
 const MSG: Record<PushState, string> = {
   unsupported: 'Este navegador não recebe avisos. No celular, abra pelo Chrome e instale o app na tela inicial.',
   'signed-out': 'Entre na sua conta para receber avisos com o app fechado.',
-  denied: 'Os avisos estão bloqueados. No Android: Configurações → Apps → Caio X (ou Chrome) → Notificações → Permitir.',
+  denied: 'Os avisos estão bloqueados. No Android: Configurações → Apps → Ace07x (ou Chrome) → Notificações → Permitir.',
   off: 'Os avisos estão desligados neste aparelho.',
   on: 'Avisos ligados neste aparelho.',
 };

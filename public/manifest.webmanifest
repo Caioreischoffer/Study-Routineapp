@@ -1,12 +1,12 @@
 {
-  "name": "Caio X",
-  "short_name": "Caio X",
+  "name": "Ace07x",
+  "short_name": "Ace07x",
   "start_url": "/rotina",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0d0a0c",
-  "theme_color": "#0d0a0c",
+  "background_color": "#08090b",
+  "theme_color": "#08090b",
   "lang": "pt-BR",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },

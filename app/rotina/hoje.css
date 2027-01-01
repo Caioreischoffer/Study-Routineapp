@@ -1,11 +1,3 @@
-/* Scoped to the mounted route, including the shell's navigation and sync notice. */
-html:has(.ace), body:has(.ace) {
-  --bg:#08090b; --sf:#111317; --sf2:#1b1e23; --ln:#51565e; --ink:#f3f1ed;
-  --ink2:#c8cbd0; --ink3:#a6abb3; --pri:#52bde8; --pri-tx:#80cff1;
-  --pri-btn:#f3f1ed; --pri-on:#08090b; --pri-bg:#102b39; --blue:#168dca; --p300:#52bde8;
-  background:var(--bg); color:var(--ink); scrollbar-width:none;
-}
-body:has(.ace) .barra { background:#0b0d10; border-color:#30343a; text-shadow:none }
 body:has(.ace) main { display:flex; flex-direction:column; padding-top:16px }
 body:has(.ace) main > div { display:contents }
 body:has(.ace) main > div > [role=status] { order:2; align-self:center; margin:16px 0 0; background:none; border:none; color:var(--ink3) }
@@ -23,19 +15,21 @@ body:has(.ace) main > div > [role=status] { order:2; align-self:center; margin:1
 .ace .mast { display:flex; align-items:center; justify-content:space-between; margin:0 2px 16px }
 .ace .mast > span { display:flex; align-items:center; font-size:27px; line-height:1; font-weight:700; letter-spacing:-.055em }
 .ace .mast .zero { border:2px solid #97defa; box-shadow:0 0 7px #168dca,inset 0 0 5px #168dca; color:transparent; width:.78em; height:.78em; margin:0 .07em; border-radius:50% }
-.ace .mast > div { text-align:right; font-size:14px; font-weight:600 }
-.ace .mast h1 { font-size:13px; font-weight:400; color:var(--ink3) }
+.ace .mast > div { text-align:right; font-size:18px; font-weight:600; letter-spacing:-.025em }
+.ace .mast h1 { font-size:16px; font-weight:400; color:#c8cbd0 }
+.ace .year-line { height:2px; margin-top:5px; border-radius:2px; background:#343a43; overflow:hidden }
+.ace .year-line span { display:block; height:100%; min-width:1px; background:#168dca }
+@media(max-width:380px) {
+  .ace .mast > span { font-size:24px; flex:none }
+  .ace .mast { gap:8px }
+}
+@media(min-width:768px) {
+  .ace .mast > div { font-size:22px }
+  .ace .mast h1 { font-size:18px }
+}
 .ace :is(.dashboard,.stack) { display:grid; align-content:start; gap:var(--gap); grid-template-columns:minmax(0,1fr) }
 .ace .hero { position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(115deg,#11151b,#040609 75%); padding:18px }
 .ace .hero.active { border-color:var(--blue); box-shadow:inset 0 0 20px #168dca15 }
-.ace .planet { position:absolute; z-index:-1; top:9%; right:-224px; width:360px; height:360px; border-radius:50%;
-  background:radial-gradient(circle at 21% 9%,#31546b 0%,#12222f 7%,#090e15 19%,#040507 49%);
-  box-shadow:0 -1px 1px #fff,-1px -2px 4px #52bde8,-3px -5px 20px #168dcab0,inset 2px 4px 14px #52bde86b;
-}
-.ace .planet:before { content:''; position:absolute; inset:0; border-radius:50%; opacity:.25; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.64' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.85' d='M0 0h160v160H0z'/%3E%3C/svg%3E"); mask-image:linear-gradient(155deg,black,transparent 54%) }
-.ace .planet i { position:absolute; top:9.8%; left:20.6%; width:6px; height:6px; background:white; border-radius:50%; box-shadow:0 0 6px white,0 0 12px 4px #52bde8,0 0 28px 7px #168dca }
-.ace .planet i:before,.ace .planet i:after { content:''; position:absolute; width:64px; height:2px; left:-29px; top:2px; background:linear-gradient(90deg,transparent,white,transparent); transform:rotate(-36deg) }
-.ace .planet i:after { transform:rotate(54deg) scaleX(.55) }
 .ace .hero.complete .planet { filter:grayscale(1) sepia(.8) }
 .ace .hero.complete .kicker { color:#e7d4bc }
 .ace .activity { color:var(--ink2); font-size:15px; text-shadow:0 1px 5px #000 }
@@ -59,7 +53,7 @@ body:has(.ace) main > div > [role=status] { order:2; align-self:center; margin:1
 .ace form:focus-within { border-color:var(--pri) }
 .ace form input { font-size:16px; padding-inline:12px }
 .ace form + p:has(> span:only-child) { display:none }
-.ace .level { padding:16px; background:linear-gradient(90deg,#111317 38%,transparent 66%),url('/inicio/ace-portrait.png') right center / auto 103% no-repeat,#0b0b0b }
+.ace .level { padding:16px; background:linear-gradient(90deg,#111317 38%,transparent 66%),url('/inicio/ace-portrait.webp') right center / auto 103% no-repeat,#0b0b0b }
 .ace .level progress { width:44%; height:6px; display:block; margin:13px 0 9px; appearance:none; border:none; background:#41474f; border-radius:10px; overflow:hidden }
 .ace .level progress::-webkit-progress-bar { background:#41474f }
 .ace .level progress::-webkit-progress-value { background:var(--blue); border-radius:10px }
@@ -91,7 +85,7 @@ body:has(.ace) main > div > [role=status] { order:2; align-self:center; margin:1
   body:has(.ace) main { padding-top:24px }
   .ace .dashboard { grid-template-columns:1.24fr 1.08fr 1fr }
   .ace .mast { margin-bottom:22px }
-  .ace .mast > span { font-size:34px }
+  .ace .mast > span { font-size:31px }
   .ace .hero { padding:22px }
   .ace .agenda figure { border-left:2px solid var(--ln); padding:0 18px; margin-top:16px }
   .ace #focus { flex-direction:row; padding:12px 12px 12px 38%; min-height:165px }
@@ -114,10 +108,6 @@ body:has(.ace) main > div > [role=status] { order:2; align-self:center; margin:1
   display:grid; grid-template-columns:44% minmax(0,1fr); align-items:center;
   gap:16px; padding:10px 18px; background:radial-gradient(ellipse at 21% 40%,#1f252d,transparent 54%),var(--sf)
 }
-.ace .anatomy { position:relative; height:280px }
-.ace .anatomy :is(img, canvas) { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; user-select:none }
-.ace .anatomy canvas { touch-action:pan-y; cursor:grab }
-.ace .anatomy canvas:active { cursor:grabbing }
 .ace .weekly-count { font-size:25px; font-weight:600; margin-top:6px }
 .ace .weekly-count span { font-size:14px; color:var(--ink2); font-weight:400 }
 .ace .training-plan { margin-top:14px; font-size:15px; color:var(--ink2); text-wrap:pretty }

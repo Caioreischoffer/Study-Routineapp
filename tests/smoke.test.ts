@@ -5,8 +5,8 @@ describe('smoke', () => {
   it('runs tests', () => {
     expect(1 + 1).toBe(2);
   });
-  it('defines the primary button colour token for the default theme', () => {
+  it('defines the primary accent colour token for the default theme', () => {
     const css = readFileSync('app/globals.css', 'utf8');
-    expect(css).toMatch(/--pri:\s*#ffb98a/);
+    expect(css).toMatch(/--pri:\s*#52bde8/);
   });
 });

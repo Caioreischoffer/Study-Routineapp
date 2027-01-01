@@ -81,7 +81,7 @@ export default function AlimentacaoPage() {
         <StreakFire area="food" count={t.streaks.food.current} lit={t.streaks.food.todayDone} size="lg" />
       </Hero>
 
-      <nav aria-label="Dia da semana" className="grid grid-cols-7 gap-1">
+      <nav aria-label="Dia da semana" className="grid grid-cols-7 gap-0.5 sm:gap-1">
         {SHORT.map((s, i) => (
           <button key={s} type="button" aria-pressed={i === day} onClick={() => setDay(i)}
             className={`min-h-11 rounded-lg border text-sm font-semibold ${i === day ? 'border-pri-btn bg-pri-btn text-pri-on' : 'vidrinho text-ink2'} ${i === t.dayIdx && i !== day ? 'underline underline-offset-4' : ''}`}>
@@ -160,7 +160,7 @@ export default function AlimentacaoPage() {
             <ul className="mt-1 grid gap-1 text-sm">
               {REFERENCES.map((r) => (
                 <li key={r.url}>
-                  <a href={r.url} target="_blank" rel="noreferrer" className="text-pri-tx underline underline-offset-2">{r.label}</a>
+                  <a href={r.url} target="_blank" rel="noreferrer" className="flex items-center text-pri-tx underline underline-offset-2">{r.label}</a>
                 </li>
               ))}
             </ul>

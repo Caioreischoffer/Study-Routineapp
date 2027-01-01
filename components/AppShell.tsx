@@ -10,7 +10,8 @@ import { createSupabaseStore, type DocsClient } from '@/lib/store/supabase';
 import { adoptLocal, createSyncedStore, type SyncedStore, type SyncStatus } from '@/lib/store/synced';
 import type { Store } from '@/lib/store/types';
 import { supabaseClient } from '@/lib/supabase-client';
-import { applyTheme } from '@/lib/theme';
+import { applyScene } from '@/lib/theme';
+import { Opening, Scene } from '@/components/inicio/Scene';
 
 type Shell = { store: Store; synced: SyncedStore | null };
 
@@ -30,13 +31,15 @@ function SyncLine({ synced }: { synced: SyncedStore | null }) {
 function Chrome({ children, synced }: { children: ReactNode; synced: SyncedStore | null }) {
   const { cards, today, ready, settings } = useAppData();
   const path = usePathname();
-  useEffect(() => { if (ready) applyTheme(settings.theme); }, [ready, settings.theme]);
+  useEffect(() => { if (ready) applyScene(settings.scene); }, [ready, settings.scene]);
   return (
     <>
+      <Scene id={settings.scene} home={path === '/rotina'} />
+      <Opening />
       <Nav dueCount={dueCards(cards, today).length} />
       <main className="px-4 pt-5 pb-[calc(96px+env(safe-area-inset-bottom))] md:pt-8 md:pr-6 md:pb-8 md:pl-46"><div className={path === '/rotina' ? '' : 'mx-auto max-w-6xl'}>
         <SyncLine synced={synced} />
-        {ready ? children : <p className="text-ink2">Carregando…</p>}
+        {ready ? <div key={path} className={path === '/rotina' ? '' : 'tela'}>{children}</div> : <p className="text-ink2">Carregando…</p>}
       </div></main>
     </>
   );

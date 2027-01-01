@@ -47,7 +47,7 @@ export function MoveVideo({ id, name, url, rate = 1, mirror, playing }: { id: st
   return (
     <video
       ref={ref} src={first ?? src(id)} poster={`/movimentos/${id}.webp`} muted loop playsInline autoPlay={playing} preload="auto" disablePictureInPicture
-      aria-label={`Vídeo: ${name}`} className="aspect-[4/3] max-h-[40dvh] w-auto max-w-full rounded-2xl bg-[#ece3d4] object-cover" style={mirror ? { transform: 'scaleX(-1)' } : undefined}
+      aria-label={`Vídeo: ${name}`} className="aspect-[4/3] max-h-[40dvh] w-auto max-w-full rounded-2xl border border-white/15 bg-[#2a1e20] object-cover" style={mirror ? { transform: 'scaleX(-1)' } : undefined}
     />
   );
 }

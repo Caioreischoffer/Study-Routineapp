@@ -19,7 +19,7 @@ export function MealCard({ day, mealKey, title, start, choice, onChoose, checked
   const opts = mealOptions(day, mealKey);
   const cur = opts.find((o) => o.from === choice) ?? opts[0];
   return (
-    <section aria-label={title} role="group" className="rounded-2xl border border-ln bg-sf">
+    <section aria-label={title} role="group" className="vidro">
       {onCheck ? <ul><CheckRow label={`${title} ${start}`} checked={!!checked} onChange={onCheck} meta={start} /></ul> : <h3 className="flex min-h-14 items-center px-4 text-[17px] font-bold">{title}</h3>}
       {!cur ? <p className="px-4 pb-4 text-ink2">Uma fruta ou iogurte.</p> : (
         <div className="grid gap-3 px-3 pb-3">

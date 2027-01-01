@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 /** Modal dialog: focus moves inside, Escape closes, backdrop click closes. */
 export function Dialog({ open, onClose, title, children, tone }: { open: boolean; onClose: () => void; title: string; children: ReactNode; tone?: 'danger' }) {
@@ -18,19 +19,21 @@ export function Dialog({ open, onClose, title, children, tone }: { open: boolean
     };
   }, [open, onClose]);
   if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-50 grid place-items-end bg-[rgba(16,19,27,.5)] sm:place-items-center" onClick={onClose}>
+  // On the body: a glass panel around it would trap a fixed element.
+  return createPortal(
+    <div className="fixed inset-0 z-50 grid place-items-end bg-[rgba(13,10,12,.66)] sm:place-items-center" onClick={onClose}>
       <div
         ref={ref}
         role={tone === 'danger' ? 'alertdialog' : 'dialog'}
         aria-modal="true"
         aria-labelledby={id}
         onClick={(e) => e.stopPropagation()}
-        className={`grid max-h-[92dvh] w-full gap-4 overflow-auto rounded-t-2xl border border-ln bg-sf p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:w-[min(560px,94vw)] sm:rounded-2xl ${tone === 'danger' ? 'border-t-4 border-t-dg' : ''}`}
+        className={`grid max-h-[92dvh] w-full gap-4 overflow-auto sobe rounded-t-3xl border border-white/20 bg-[linear-gradient(180deg,rgba(255,255,255,.09),transparent_120px)] bg-sf p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:w-[min(560px,94vw)] sm:rounded-3xl ${tone === 'danger' ? 'border-t-4 border-t-dg' : ''}`}
       >
-        <h2 id={id} className="text-xl font-bold">{title}</h2>
+        <h2 id={id} className="text-2xl font-light">{title}</h2>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

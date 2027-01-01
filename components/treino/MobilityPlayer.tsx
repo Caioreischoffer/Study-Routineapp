@@ -214,7 +214,7 @@ export function MobilityPlayer({ routine, onDone, onExit }: { routine: MobilityR
           </div>
           <p className="text-lg font-semibold text-ink2">Próximo: {nextLabel}</p>
           {s.paused !== null && <p className="font-semibold text-wn-tx">Pausado</p>}
-          <div className="w-full rounded-xl border border-ln bg-sf p-4 text-left">
+          <div className="w-full vidro p-4 text-left">
             <p>{step.cues[0]}</p>
             <details className="mt-1">
               <summary className="min-h-11 cursor-pointer content-center font-semibold text-pri">Mais dicas</summary>

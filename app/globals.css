@@ -1,47 +1,31 @@
 @import 'tailwindcss';
 
-/* Design tokens (docs/DESIGN.md). Three themes, picked in Mais → Cores; contrast checked by tests/theme.test.ts. */
+/* One look for the whole app: smoked glass over a painting. Each painting brings its accent (docs/DESIGN.md). Contrast: tests/theme.test.ts. */
 :root {
-  color-scheme: light;
-  --bg: #f6f1e7; --sf: #fffdf8; --sf2: #f1eadc; --ln: #e2d8c5; --ln-in: #877b65;
-  --ink: #2a241b; --ink2: #5a5142; --ink3: #6b614f;
-  --pri: #1f6b4a; --pri-btn: #1f6b4a; --pri-btn-h: #17553a; --pri-on: #ffffff; --pri-bg: #e0ede3; --pri-tx: #17553a; --p300: #6fb193;
-  --c-estudo: #2c6e9b; --c-corpo: #b8502a; --c-comida: #1f6b4a; --c-mente: #7a4f9e; --c-lazer: #a87412; --c-rotina: #a39a86;
-}
-:root[data-tema='verde'] {
-  color-scheme: dark;
-  --bg: #0b0f0d; --sf: #141a17; --sf2: #1c2420; --ln: #28332d; --ln-in: #6b7a72;
-  --ink: #eef4f0; --ink2: #b4c1b9; --ink3: #8f9d95;
-  --pri: #4ade80; --pri-btn: #4ade80; --pri-btn-h: #6ee79a; --pri-on: #06210f; --pri-bg: #12301f; --pri-tx: #86efac; --p300: #86efac;
-  --c-estudo: #7cc4ff; --c-corpo: #ff9d6b; --c-comida: #4ade80; --c-mente: #c4a7ff; --c-lazer: #f5d565; --c-rotina: #7b8a82;
-}
-:root[data-tema='brasa'] {
-  --bg: #100d0c; --sf: #1a1513; --sf2: #251e1b; --ln: #372c27; --ln-in: #857469;
-  --ink: #f8f2ef; --ink2: #c8bab3; --ink3: #a3948c;
-  --pri: #ff8f55; --pri-btn: #ff8f55; --pri-btn-h: #ffa676; --pri-on: #2a0f02; --pri-bg: #3a1f11; --pri-tx: #ffb48a; --p300: #ffb48a;
-  --c-estudo: #8ab8ff; --c-corpo: #ff8f55; --c-comida: #9bd66b; --c-mente: #e3a3ff; --c-lazer: #ffd166; --c-rotina: #8d7d74;
-}
-/* Home screen: smoked glass over a painting, whatever the theme. */
-:root[data-cena] {
   color-scheme: dark;
   --bg: #0d0a0c; --sf: #1b1416; --sf2: #2a2022; --ln: #4a3c3a; --ln-in: #9c8a82;
   --ink: #ffffff; --ink2: #eaded6; --ink3: #cdbcb1;
   --pri: #ffb98a; --pri-btn: #ffffff; --pri-btn-h: #ece5e0; --pri-on: #120c14; --pri-bg: #3d2922; --pri-tx: #ffc9a3; --p300: #ffb98a;
   --c-estudo: #8ac6ff; --c-corpo: #ff9d6b; --c-comida: #8fdc9f; --c-mente: #cdb4ff; --c-lazer: #f5d565; --c-rotina: #b3a298;
+  --glow: 246 170 124;
 }
+:root[data-fundo='onda'] { --pri: #ffc65c; --pri-bg: #3b2c10; --pri-tx: #ffd88c; --p300: #ffc65c; --glow: 255 196 96; }
+:root[data-fundo='serra'] { --pri: #f0cf95; --pri-bg: #383022; --pri-tx: #f6dfb6; --p300: #f0cf95; --glow: 238 206 150; }
+:root[data-fundo='vesuvio'] { --pri: #ffa882; --pri-bg: #3d2620; --pri-tx: #ffc3a8; --p300: #ffa882; --glow: 246 150 110; }
+:root[data-fundo='imperio'] { --pri: #e8c98f; --pri-bg: #36301f; --pri-tx: #f2dcb4; --p300: #e8c98f; --glow: 226 196 140; }
 :root {
-  --ck: #1f8a4c;
+  --ck: #2f9a5d;
   --ok: light-dark(#1f8a4c, #4cc283); --ok-bg: light-dark(#e0f1e5, #14331f); --ok-tx: light-dark(#17663a, #86dba9);
   --wn-bg: light-dark(#faecd0, #3a2c0f); --wn-tx: light-dark(#7d5200, #f3c56b);
   --dg: light-dark(#c9252d, #d6353d); --dg-bg: light-dark(#fde4e4, #3d1719); --dg-tx: light-dark(#a51d24, #f6a0a4);
-  --nu-bg: var(--sf2); --nu-tx: var(--ink2);
+  --nu-bg: rgb(255 255 255 / .12); --nu-tx: var(--ink2);
   --fire: #f97316;
   --err-toast: #b3242b;
 }
 
 @theme inline {
   --font-sans: var(--font-dm-sans), system-ui, sans-serif;
-  --color-bg: var(--bg); --color-sf: var(--sf); --color-sf2: var(--sf2);
+  --color-bg: var(--bg); --color-sf: var(--sf); --color-sf2: color-mix(in srgb, var(--sf2) 62%, transparent);
   --color-ln: var(--ln); --color-ln-in: var(--ln-in);
   --color-ink: var(--ink); --color-ink2: var(--ink2); --color-ink3: var(--ink3);
   --color-pri: var(--pri); --color-pri-btn: var(--pri-btn); --color-pri-btn-h: var(--pri-btn-h); --color-pri-on: var(--pri-on);
@@ -72,10 +56,17 @@ body { background: var(--bg); color: var(--ink); font-size: 17px; line-height: 1
 @media (prefers-reduced-motion: reduce) { .frame-b { animation: none; opacity: 1; clip-path: inset(0 0 0 50%); } .breathe { animation: none; } }
 
 /* Home screen pieces. */
-.vidro {
-  border: 1px solid rgb(255 255 255 / .16); border-top-color: rgb(255 255 255 / .42); border-radius: 24px;
-  background: linear-gradient(180deg, rgb(255 255 255 / .11), rgb(255 255 255 / .02) 46%), rgb(20 13 16 / .66);
-  backdrop-filter: blur(12px) saturate(1.2); box-shadow: inset 0 16px 26px -18px rgb(246 170 124 / .5), 0 14px 34px rgb(0 0 0 / .24);
+@layer components {
+  .vidro {
+    border: 1px solid rgb(255 255 255 / .16); border-top-color: rgb(255 255 255 / .4); border-radius: 24px;
+    background: linear-gradient(180deg, rgb(255 255 255 / .1), rgb(255 255 255 / .02) 46%), rgb(20 13 16 / .68);
+    box-shadow: inset 0 16px 26px -18px rgb(var(--glow) / .5), 0 14px 34px rgb(0 0 0 / .24);
+  }
+  /* Only the home screen shows the painting sharp, so only there the glass has to blur it. */
+  :root[data-cena='inicio'] .vidro { background: linear-gradient(180deg, rgb(255 255 255 / .11), rgb(255 255 255 / .02) 46%), rgb(20 13 16 / .66); backdrop-filter: blur(12px) saturate(1.2); }
+  /* Small pieces: chips, tabs, secondary buttons. */
+  .vidrinho { border: 1px solid rgb(255 255 255 / .18); background: rgb(255 255 255 / .09); }
+  .vidrinho:hover { background: rgb(255 255 255 / .17); }
 }
 .sombra { text-shadow: 0 1px 14px rgb(0 0 0 / .8); }
 .pad { min-height: 44px; border: 1px solid rgb(255 255 255 / .18); border-radius: 12px; background: rgb(255 255 255 / .08); padding: 0 12px; font-weight: 500; }
@@ -85,5 +76,23 @@ body { background: var(--bg); color: var(--ink); font-size: 17px; line-height: 1
 .pousa > * { animation: pousa .7s cubic-bezier(.2, .9, .3, 1) backwards; }
 .pousa > :nth-child(2) { animation-delay: .06s; } .pousa > :nth-child(3) { animation-delay: .12s; } .pousa > :nth-child(4) { animation-delay: .18s; } .pousa > :nth-child(5) { animation-delay: .24s; } .pousa > :nth-child(6) { animation-delay: .3s; }
 
-:root[data-cena] .barra { border-color: rgb(255 255 255 / .18); background: rgb(13 10 12 / .94); color: #fff; }
-@media (min-width: 768px) { :root[data-cena] .barra { background: linear-gradient(90deg, rgb(13 10 12 / .82), rgb(13 10 12 / .5) 55%, transparent); border: 0; text-shadow: 0 1px 12px rgb(0 0 0 / .7); } }
+.barra { border-color: rgb(255 255 255 / .18); background: rgb(13 10 12 / .94); color: #fff; }
+@media (min-width: 768px) { .barra { background: linear-gradient(90deg, rgb(13 10 12 / .82), rgb(13 10 12 / .5) 55%, transparent); border: 0; text-shadow: 0 1px 12px rgb(0 0 0 / .7); } }
+
+/* A wide row scrolls or wraps inside the screen, never widens it. */
+.tela > .grid { grid-template-columns: minmax(0, 1fr); }
+
+/* Every screen lands piece by piece when it opens. */
+.tela > .grid > :not(.fixed), .tela > .grid > .grid > .vidro { animation: pousa .55s cubic-bezier(.2, .9, .3, 1) backwards; }
+.tela > .grid > :nth-child(2) { animation-delay: .06s; } .tela > .grid > :nth-child(3) { animation-delay: .12s; } .tela > .grid > :nth-child(4) { animation-delay: .18s; } .tela > .grid > :nth-child(n + 5) { animation-delay: .24s; }
+.tela > .grid > .grid > .vidro:nth-child(2) { animation-delay: .08s; } .tela > .grid > .grid > .vidro:nth-child(3) { animation-delay: .16s; } .tela > .grid > .grid > .vidro:nth-child(n + 4) { animation-delay: .24s; }
+button:active:not(:disabled), a.vidro:active { transform: scale(.97); }
+button, a { transition: background-color .15s, transform .15s, border-color .15s; }
+@keyframes flutua { 50% { transform: translateY(-7px); } }
+.flutua { animation: flutua 5s ease-in-out infinite; }
+@keyframes salta { 40% { transform: scale(1.35); } }
+input:checked + .bolinha, input[type='checkbox']:checked { animation: salta .35s ease-out; }
+@keyframes cresce { from { width: 0; } }
+[role='progressbar'] > * { animation: cresce .9s cubic-bezier(.2, .9, .3, 1); transition: width .6s cubic-bezier(.2, .9, .3, 1); }
+@keyframes sobe { from { opacity: 0; transform: translateY(40px); } }
+.sobe { animation: sobe .32s cubic-bezier(.2, .9, .3, 1); }

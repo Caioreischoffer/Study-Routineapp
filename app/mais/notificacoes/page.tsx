@@ -1,4 +1,5 @@
 'use client';
+import { Hero } from '@/components/ui/Hero';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -37,7 +38,7 @@ export default function NotificacoesPage() {
   const today = remindersFor(t.schedule, t.rec, t.settings).sort((a, b) => a.at - b.at);
   return (
     <div className="grid gap-4">
-      <h1 className="text-[28px] font-bold md:text-[34px]">Notificações</h1>
+      <Hero art="sino" title="Avisos" sub="O que chega no celular, e quando." />
       <Section title="Neste aparelho">
         <div className="grid gap-3 p-4">
           <p role="status">{s ? MSG[s] : 'Verificando…'}</p>

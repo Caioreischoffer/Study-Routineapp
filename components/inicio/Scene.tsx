@@ -4,25 +4,16 @@ import { sceneOf } from '@/lib/inicio';
 
 const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-/** The painting behind the page. While it is mounted, the whole app wears the dark glass colours. */
-export function Scene({ id }: { id?: string }) {
+/** The painting behind every screen: sharp on the home screen, soft and darker elsewhere. */
+export function Scene({ id, home }: { id?: string; home: boolean }) {
   const s = sceneOf(id);
-  useIso(() => {
-    const root = document.documentElement;
-    const meta = document.querySelector('meta[name=theme-color]');
-    const was = meta?.getAttribute('content');
-    root.dataset.cena = '1';
-    meta?.setAttribute('content', '#0d0a0c');
-    return () => {
-      delete root.dataset.cena;
-      if (was) meta?.setAttribute('content', was === '#0d0a0c' ? getComputedStyle(root).getPropertyValue('--bg').trim() : was);
-    };
-  }, []);
+  useIso(() => { document.documentElement.dataset.cena = home ? 'inicio' : 'tela'; }, [home]);
   return (
-    <div aria-hidden className="fixed inset-0 -z-10 bg-[#0d0a0c]">
+    <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden bg-[#0d0a0c]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/cenas/${s.id}.webp`} alt="" className="size-full object-cover" style={{ objectPosition: s.at }} />
+      <img src={`/cenas/${s.id}.webp`} alt="" className={`size-full object-cover ${home ? '' : 'scale-105 blur-[4px]'}`} style={{ objectPosition: s.at }} />
       <div className="absolute inset-0 bg-[radial-gradient(70%_55%_at_24%_14%,rgba(12,6,20,.7),transparent),linear-gradient(rgba(13,10,12,.38),rgba(13,10,12,.26)_40%,rgba(13,10,12,.86)_96%)]" />
+      {!home && <div className="absolute inset-0 bg-[rgba(13,10,12,.16)]" />}
     </div>
   );
 }

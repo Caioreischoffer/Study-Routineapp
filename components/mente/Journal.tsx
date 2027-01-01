@@ -51,7 +51,7 @@ export function Journal({ t }: { t: Today }) {
     return (
       <div className="grid gap-4">
         <div className="flex gap-2"><Button onClick={() => setBook(false)}>← Voltar</Button>{pages.length > 0 && <Button variant="ghost" onClick={download}>Baixar</Button>}</div>
-        <div className="mx-auto w-full max-w-2xl rounded-xl border border-ln bg-sf px-6 py-10 font-serif sm:px-12">
+        <div className="mx-auto w-full max-w-2xl vidro px-6 py-10 font-serif sm:px-12">
           <h2 className="text-center text-3xl font-bold">Meu diário</h2>
           <p className="mb-8 text-center text-ink3">{pages.length} {pages.length === 1 ? 'página' : 'páginas'}</p>
           {pages.map((p, i) => (
@@ -67,7 +67,7 @@ export function Journal({ t }: { t: Today }) {
     );
   }
   return (
-    <Section title={long(t.today)} aside={<Button variant="ghost" onClick={() => setBook(true)}>📖&nbsp;Ler</Button>}>
+    <Section title={long(t.today)} aside={<Button variant="ghost" onClick={() => setBook(true)}>Ler tudo</Button>}>
       <div className="grid gap-3 p-4">
         <p className="rounded-lg px-4 py-3 text-lg" style={{ background: 'color-mix(in srgb, var(--c-mente) 12%, transparent)' }}>{promptFor(t.today)}</p>
         <input aria-label="Título do capítulo" placeholder="Título do capítulo (opcional)" value={title} onChange={(e) => setTitle(e.target.value)} className="min-h-12 rounded-lg border border-ln-in bg-sf px-3 font-serif text-xl font-bold" />

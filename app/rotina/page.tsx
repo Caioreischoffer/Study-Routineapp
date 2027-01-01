@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { FocusCard, Quests, TodayList, TrainingCard, WaterCard, WeekStrip } from '@/components/inicio/Cards';
-import { Opening, Scene } from '@/components/inicio/Scene';
 import { Tell } from '@/components/inicio/Tell';
 import { ChangeDaySheet } from '@/components/rotina/ChangeDaySheet';
 import { StreakFire } from '@/components/StreakFire';
@@ -76,8 +75,6 @@ export default function HojePage() {
 
   return (
     <div>
-      <Scene id={t.settings.scene} />
-      <Opening />
       <div className="pousa grid grid-cols-[minmax(0,1fr)] gap-4 pt-[7vh] lg:min-h-[calc(100dvh-64px)] lg:content-between lg:pt-0">
         <header className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,660px)_minmax(0,1fr)] lg:items-end">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:gap-2">

@@ -1,7 +1,7 @@
-"""Water flask, hourglass and body for the home screen, rendered with Blender (bpy). python3 objetos.py <out> [frasco|ampulheta|corpo] [sample]"""
+"""Water flask, hourglass and body for the home screen, rendered with Blender (bpy). python3 objetos.py <out> <name> [sample|all] [body clips]"""
 import bpy,sys,os,math
 import numpy as np
-OUT,WHAT,SAMPLE=sys.argv[1],sys.argv[2],len(sys.argv)>3
+OUT,WHAT,SAMPLE=sys.argv[1],sys.argv[2],len(sys.argv)>3 and sys.argv[3]=='sample'
 os.makedirs(OUT,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene; S.render.engine='CYCLES'; S.cycles.samples=72; S.cycles.use_denoising=True; S.cycles.max_bounces=14; S.cycles.transmission_bounces=14; S.cycles.transparent_max_bounces=14
@@ -36,6 +36,124 @@ arc=lambda r,cz,a0,a1,n=24:[(r*math.cos(a),cz+r*math.sin(a)) for a in np.linspac
 def smooth(pts,n=60):
     p=np.array(pts,float); t=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]; from scipy.interpolate import PchipInterpolator as P
     u=np.linspace(0,t[-1],n); return list(zip(np.maximum(P(t,p[:,0])(u),0),P(t,p[:,1])(u)))
+
+# ---- moving objects: half of a back-and-forth loop is rendered, video.py mirrors it ----
+HALF=60
+def box(n_,size,loc,m,bevel=.03,parent=None,rot=(0,0,0)):
+    bpy.ops.mesh.primitive_cube_add(size=1,location=loc,rotation=rot); o=bpy.context.object; o.scale=size; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); o.data.materials.append(m)
+    if bevel: b=o.modifiers.new('b','BEVEL'); b.width=bevel; b.segments=5; bpy.ops.object.shade_smooth()
+    if parent: o.parent=parent
+    return o
+def ball(r,loc,m,parent=None,scale=(1,1,1)):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r,segments=48,ring_count=28,location=loc); o=bpy.context.object; o.scale=scale; o.data.materials.append(m); bpy.ops.object.shade_smooth()
+    if parent: o.parent=parent
+    return o
+def ring(R,r,loc,m,parent=None,rot=(0,0,0)):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R,minor_radius=r,major_segments=72,minor_segments=20,location=loc,rotation=rot); o=bpy.context.object; o.data.materials.append(m); bpy.ops.object.shade_smooth()
+    if parent: o.parent=parent
+    return o
+def stage(scale=3.2,px=320,z=.9):
+    area((-3,-3.4,3.4),(0,0,0),215,2); area((3.4,-2,.6),(0,0,0),95,1.4,(.82,.9,1)); area((0,3,2.4),(0,0,0),280,2.4,(1,.74,.5)); area((0,-2,5),(0,0,0),70,3)
+    S.cycles.samples=32; S.cycles.use_denoising=False; S.cycles.max_bounces=4; S.render.use_persistent_data=True; cam((0,-8,z*2.2),(0,0,0),scale,px,px)
+def play(move):
+    for i in ([0,20,40,60] if SAMPLE else range(HALF+1)):
+        move(math.cos(math.pi*i/HALF),math.sin(math.pi*i/HALF),i); shoot(f'{WHAT}-{i:03d}')
+OBJ={}
+def obj(f): OBJ[f.__name__]=f; return f
+def hub(): e=bpy.data.objects.new('hub',None); S.collection.objects.link(e); return e
+sway=lambda h,A=28,tilt=0,z=0: (lambda c,s,i: (setattr(h,'rotation_euler',(math.radians(tilt),0,math.radians(A*c))), setattr(h,'location',(0,0,z+.07*s))))
+GOLD=lambda: mat('ouro',(.92,.58,.20),.22,1)
+@obj
+def livros():
+    h=hub(); paper=mat('papel',(.90,.84,.72),.8); gold=GOLD(); z=-.82
+    for w,d,t,c,r in((1.75,1.25,.40,(.10,.22,.42),6),(1.62,1.18,.34,(.62,.16,.08),-9),(1.45,1.05,.44,(.07,.30,.24),12)):
+        e=hub(); e.parent=h; e.location=(0,0,z+t/2); e.rotation_euler[2]=math.radians(r); m=mat('capa',c,.45)
+        box('p',(w-.10,d-.10,t-.09),(.02,0,0),paper,.01,e)
+        for s in(1,-1): box('c',(w,d,.045),(0,0,s*(t/2-.022)),m,.02,e)
+        box('l',(.05,d,t),(-w/2+.02,0,0),m,.022,e); box('l2',(.02,d*.5,.03),(-w/2-.008,0,0),gold,0,e)
+        z+=t+.005
+    box('fita',(.10,.02,.55),(.35,-.60,-.15),mat('fita',(.95,.30,.06),.6),.008,h,(0,.12,0))
+    stage(3.0); play(sway(h,30,0,.06))
+@obj
+def halter():
+    h=hub(); e=hub(); e.parent=h; e.rotation_euler=(0,math.radians(18),0); steel=mat('aco',(.62,.64,.68),.22,1); rub=mat('borracha',(.045,.045,.052),.42); acc=mat('anel',(.96,.34,.06),.3)
+    def cyl(r,l,x,m,bv=.05): 
+        bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=l,vertices=96,location=(x,0,0),rotation=(0,math.pi/2,0)); o=bpy.context.object; o.data.materials.append(m); b=o.modifiers.new('b','BEVEL'); b.width=bv; b.segments=5; b.limit_method='ANGLE'; bpy.ops.object.shade_auto_smooth() if hasattr(bpy.ops.object,'shade_auto_smooth') else bpy.ops.object.shade_smooth(); o.parent=e
+    cyl(.085,2.3,0,steel,.02)
+    for s in(1,-1): cyl(.62,.24,s*.62,rub,.07); cyl(.50,.20,s*.86,rub,.06); cyl(.14,.10,s*1.03,steel,.02); ring(.44,.022,(s*.745,0,0),acc,e,(0,math.pi/2,0)); ring(.34,.018,(s*.965,0,0),acc,e,(0,math.pi/2,0))
+    stage(2.95); play(sway(h,38))
+@obj
+def tigela():
+    h=hub(); cer=mat('ceramica',(.10,.12,.15),.25); b=lathe('tigela',smooth([(.0,-.80),(.40,-.80),(.46,-.72),(.80,-.45),(1.10,-.02),(1.14,.06)],50)+[(1.10,.08)]+smooth([(1.05,.0),(.74,-.42),(.40,-.62),(0,-.66)],40),cer); b.parent=h; ring(1.12,.022,(0,0,.065),GOLD(),h)
+    def fruit(c,loc,r=.38,sq=.92,ro=.3,stem=True):
+        o=ball(r,loc,mat('f',c,ro),h,(1,1,sq)); 
+        if stem: box('cabo',(.035,.035,.16),(loc[0],loc[1],loc[2]+r*sq+.03),mat('cabo',(.16,.09,.03),.8),.01,h,(0,.25,0))
+    fruit((.72,.05,.04),(-.45,-.30,.16),.42); fruit((.95,.36,.03),(.42,-.38,.14),.39,1,.5,False); fruit((.36,.58,.07),(.10,.42,.22),.43); fruit((.72,.05,.04),(.0,-.05,.55),.38)
+    g=mat('uva',(.22,.05,.30),.18); rng=np.random.default_rng(3)
+    for k in range(15): a=k*2.4; ball(.125,(.74+.20*math.cos(a)*(k%3)/2,.02+.22*math.sin(a),.20+.07*(k%5)),g,h)
+    box('folha',(.26,.12,.015),(.10,.0,1.0),mat('folha',(.10,.38,.08),.5),.005,h,(.3,-.5,.5))
+    stage(2.95,320,1.25); play(sway(h,34,0,-.08))
+@obj
+def vela():
+    h=hub(); st=[mat('pedra',c,.55) for c in((.16,.16,.18),(.30,.27,.25),(.12,.13,.15))]
+    for (r,zz,sq,x),m in zip(((.95,-.92,.30,0),(.74,-.50,.30,.05),(.55,-.16,.30,-.03)),st): ball(r,(x,0,zz),m,h,(1,.86,sq))
+    wax=mat('cera',(.95,.86,.70),.45,emit=(1,.55,.2),es=.06); c=lathe('vela',[(0,0),(.27,0),(.28,.04),(.28,.54),(.25,.58),(.14,.55),(0,.54)],wax); c.parent=h; c.location=(-.02,0,.0)
+    box('pavio',(.018,.018,.12),(-.02,0,.60),mat('pavio',(.05,.04,.03),.9),0,h)
+    fo=mat('chama',(1,.5,.1),.5,emit=(1,.30,.03),es=1.5); fi=mat('miolo',(1,.9,.5),.5,emit=(1,.72,.22),es=1.6)
+    flame=lambda m,k: lathe('ch',[(0,0)]+[(k*.115*math.sin(math.pi*q)**.8*(1-q*.55),k*.50*q) for q in np.linspace(.04,.99,26)]+[(0,k*.5)],m)
+    a,b=flame(fo,1),flame(fi,.55); l=bpy.data.lights.new('f','POINT'); l.color=(1,.5,.2); l.shadow_soft_size=.1; lo=bpy.data.objects.new('f',l); S.collection.objects.link(lo); lo.location=(0,-.25,.95)
+    def mv(cc,s,i):
+        u=math.pi*i/HALF; w=.5*math.sin(3*u)*math.sin(u)+.3*math.cos(5*u)
+        for o in(a,b): o.location=(-.02,0,.60); o.scale=(1-.08*w,1-.08*w,1+.16*w); o.rotation_euler=(0,.13*math.sin(4*u)*math.sin(u)+.05*cc,0)
+        l.energy=26+7*w; h.rotation_euler[2]=math.radians(10*cc)
+    stage(2.85); play(mv)
+@obj
+def trofeu():
+    h=hub(); g=GOLD(); c=lathe('taca',smooth([(.10,-.52),(.13,-.36),(.10,-.24),(.22,-.10),(.56,.18),(.72,.62),(.76,1.02)],60)+[(.70,1.02)]+smooth([(.66,.64),(.50,.24),(.16,.0),(0,-.04)],40),g); c.parent=h
+    p=lathe('pe',[(0,-.62),(.42,-.62),(.42,-.56),(.16,-.50),(0,-.50)],g); p.parent=h; b=lathe('base',[(0,-1.14),(.56,-1.14),(.58,-1.10),(.54,-.66),(.50,-.62),(0,-.62)],mat('marmore',(.05,.05,.06),.18),96); b.parent=h
+    for s in(1,-1): ring(.30,.05,(s*.76,0,.56),g,h,(math.pi/2,0,0))
+    ring(.765,.03,(0,0,1.02),g,h); v=[(math.cos(math.pi/2+k*math.pi/5)*(.22 if k%2==0 else .095),math.sin(math.pi/2+k*math.pi/5)*(.22 if k%2==0 else .095)) for k in range(10)]
+    me=bpy.data.meshes.new('e'); me.from_pydata([(x,0,y) for x,y in v]+[(x,.05,y) for x,y in v]+[(0,-.05,0)],[],[[20,k,(k+1)%10] for k in range(10)]+[[k,(k+1)%10,(k+1)%10+10,k+10] for k in range(10)]); o=bpy.data.objects.new('e',me); S.collection.objects.link(o); me.materials.append(mat('estrela',(.96,.34,.06),.3)); o.parent=h; o.location=(0,-.80,.60); o.rotation_euler=(math.radians(-14),0,0)
+    stage(2.95); play(sway(h,32))
+@obj
+def sino():
+    h=hub(); h.location=(0,0,1.05); g=GOLD(); b=lathe('sino',smooth([(.0,-.10),(.22,-.13),(.42,-.34),(.50,-.80),(.60,-1.25),(.86,-1.60)],60)+[(.86,-1.68),(.80,-1.68)]+smooth([(.54,-1.25),(.44,-.80),(.34,-.38),(0,-.2)],40),g); b.parent=h
+    ring(.13,.045,(0,0,.02),g,h,(math.pi/2,0,0)); ring(.67,.02,(0,0,-1.34),mat('aro',(.96,.34,.06),.3),h)
+    k=hub(); k.parent=h; box('haste',(.04,.04,1.2),(0,0,-1.1),g,0,k); ball(.17,(0,0,-1.72),g,k)
+    def mv(c,s,i): h.rotation_euler=(0,math.radians(15*c),math.radians(14*c)); k.rotation_euler=(0,math.radians(-9*c),0)
+    stage(2.95); play(mv)
+@obj
+def cartas():
+    h=hub(); P=mat('carta',(.93,.90,.85),.5); cs=[]
+    for k,c in enumerate(((.10,.30,.60),(.10,.42,.30),(.96,.34,.06))):
+        e=hub(); e.parent=h; cs.append(e); box('c',(1.12,.045,1.52),(0,0,0),P,.02,e); box('f',(1.12,.02,.34),(0,-.018,.55),mat('f',c,.4),.008,e)
+        for q,w in enumerate((.72,.72,.46)): box('t',(w,.012,.055),(-(.72-w)/2,-.027,.14-q*.19),mat('t',(.45,.42,.40),.7),.004,e)
+        box('m',(.22,.012,.22),(.28,-.027,-.48),mat('m',c,.4),.01,e)
+    def mv(c,s,i):
+        for k,e in enumerate(cs): q=k-1; e.location=(q*(.40+.10*s),-q*.20,-.05*abs(q)+.06*math.sin(math.pi*i/HALF+k)); e.rotation_euler=(0,math.radians(q*(13+5*s)),math.radians(-4))
+        h.rotation_euler[2]=math.radians(20*c)
+    stage(2.9); play(mv)
+@obj
+def calendario():
+    h=hub(); e=hub(); e.parent=h; e.rotation_euler=(math.radians(-10),0,0); W=mat('folha',(.94,.91,.86),.55); acc=mat('ac',(.96,.34,.06),.35); G_=mat('q',(.70,.66,.62),.6)
+    box('b',(1.75,.30,1.70),(0,.06,-.05),mat('corpo',(.10,.11,.13),.35),.05,e); box('p',(1.62,.05,1.56),(0,-.12,-.07),W,.02,e); box('t',(1.62,.07,.36),(0,-.125,.55),acc,.02,e)
+    for r in range(4):
+        for c in range(6): box('d',(.17,.02,.17),(-.62+c*.248,-.15,.18-r*.235),acc if (r,c)==(1,2) else G_,.02,e)
+    for x in(-.5,0,.5): ring(.11,.028,(x,-.02,.82),mat('m',(.7,.72,.76),.2,1),e,(0,math.pi/2,0))
+    stage(2.85); play(sway(h,30,0,.02))
+@obj
+def engrenagem():
+    h=hub(); N=10; pts=[]
+    for k in range(N):
+        for da,r in((-.5,.80),(-.27,.80),(-.19,1.06),(.19,1.06),(.27,.80)): a=(k+da)*2*math.pi/N; pts.append((r*math.cos(a),r*math.sin(a)))
+    n_=len(pts); inn=[(.36*math.cos(math.atan2(y,x)),.36*math.sin(math.atan2(y,x))) for x,y in pts]; T=.17
+    v=[(x,s*T,y) for s in(-1,1) for x,y in pts]+[(x,s*T,y) for s in(-1,1) for x,y in inn]; f=[]
+    for k in range(n_): j=(k+1)%n_; f+=[(k,j,2*n_+j,2*n_+k),(n_+j,n_+k,3*n_+k,3*n_+j),(j,k,n_+k,n_+j),(2*n_+k,2*n_+j,3*n_+j,3*n_+k)]
+    me=bpy.data.meshes.new('g'); me.from_pydata(v,[],f); me.validate(); o=bpy.data.objects.new('g',me); S.collection.objects.link(o); me.materials.append(mat('aco',(.60,.62,.66),.26,1)); bv=o.modifiers.new('b','BEVEL'); bv.width=.035; bv.segments=4; bv.limit_method='ANGLE'; o.parent=h
+    ring(.58,.035,(0,-T,0),mat('aro',(.96,.34,.06),.3),h,(math.pi/2,0,0)); e=hub(); h.parent=e
+    def mv(c,s,i): h.rotation_euler=(0,math.radians(36*c),0); e.rotation_euler[2]=math.radians(24+14*c)
+    stage(2.75); play(mv)
+if WHAT in OBJ: OBJ[WHAT]()
 if WHAT=='frasco':
     R=1.0; neck=.24
     a1=math.acos(neck/R)
@@ -105,8 +223,9 @@ if WHAT=='corpo':
     area((-2.4,-3,3),(0,0,1),120,1.6); area((2.6,-2,1),(0,0,1),45,1.2,(.8,.88,1)); area((1.5,3,2.6),(0,0,1),230,1.6,(1,.78,.55)); area((-2,3,1.6),(0,0,1),120,1.4,(1,.78,.55))
     cam((0,-6,1.15),(0,0,.885),1.86,300,620); SETS=dict(push=('peito','ombro','triceps'),pernas=('coxa','abdomen'),pull=('costas','biceps','triceps0'),inferior=('posterior','gluteo','panturrilha'),superior=('peito','ombro','biceps'),descanso=(),muay=('ombro','abdomen','coxa'))
     BACK={'pull','inferior'}
-    for k in (['push','inferior'] if SAMPLE else SETS):
+    for k in (['push','inferior'] if SAMPLE else [q for q in SETS if len(sys.argv)<=4 or q in sys.argv[4].split(',')]):
         a=np.zeros(len(r))
         for g_ in SETS[k]: a=np.maximum(a,M.get(g_,0*a))
         c=np.array([.235,.205,.20])*(1-a[:,None])*(1-.72*((band(z,.60,1.0,.006)*(ax<.27)))[:,None])+np.array([.93,.22,.045])*a[:,None]; rgba=np.c_[c,np.ones(len(r))]
-        col.data.foreach_set('color',rgba.astype(np.float32).ravel()); me.update(); o.rotation_euler[2]=math.radians(180-24 if k in BACK else 24); shoot(f'corpo-{k}')
+        col.data.foreach_set('color',rgba.astype(np.float32).ravel()); me.update(); mid=180 if k in BACK else 0; S.cycles.samples=24; S.cycles.use_denoising=False; S.cycles.max_bounces=3; S.render.use_persistent_data=True
+        for i in ([20] if SAMPLE else range(HALF+1)): o.rotation_euler[2]=math.radians(mid+42*math.cos(math.pi*i/HALF)); shoot(f'corpo-{k}-{i:03d}')

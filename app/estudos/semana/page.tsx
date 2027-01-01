@@ -1,4 +1,5 @@
 'use client';
+import { Hero } from '@/components/ui/Hero';
 import { useState } from 'react';
 import { EstudosTabs } from '@/components/estudos/EstudosTabs';
 import { Button } from '@/components/ui/Button';
@@ -61,25 +62,18 @@ export default function SemanaPage() {
   return (
     <div className="grid gap-4">
       <EstudosTabs />
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold text-pri-tx">Semana</p>
-          <h1 className="text-[28px] font-bold md:text-[34px]">{shortDate(mon)} – {shortDate(addDays(mon, 6))}</h1>
-          <p className="text-ink2">{note}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+      <Hero art="calendario" eyebrow="Semana" title={`${shortDate(mon)} a ${shortDate(addDays(mon, 6))}`} sub={note}>
           <Button aria-label="Semana anterior" onClick={() => setId(iso(addDays(mon, -7)))}>‹</Button>
           <Button onClick={() => setId(thisWeek)}>Atual</Button>
           <Button aria-label="Próxima semana" onClick={() => setId(iso(addDays(mon, 7)))}>›</Button>
           <Button variant="primary" onClick={() => setPlan(true)}>Planejar semana</Button>
-        </div>
-      </header>
+      </Hero>
       <div className="grid gap-1"><p className="text-sm text-ink3">{weekPercent(w)}% da semana</p><ProgressBar value={weekPercent(w)} label="Progresso da semana" /></div>
       <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3 text-ink2">
         <Checkbox checked={!!d.settings.uni} onChange={(e) => d.saveSettings({ ...d.settings, uni: e.target.checked })} />Faculdade em aula
       </label>
 
-      <div className="overflow-hidden rounded-xl border border-ln bg-sf">
+      <div className="overflow-hidden vidro">
         {a.days.map((day, i) => {
           const date = addDays(mon, i);
           const isToday = iso(date) === d.today;

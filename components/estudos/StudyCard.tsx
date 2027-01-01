@@ -16,7 +16,7 @@ export function StudyCard({ task, guide, open, onToggle, onMinutes, onCreateCard
   const id = useId();
   const v = task.view;
   return (
-    <article aria-labelledby={id} className={`rounded-xl border bg-sf ${task.done ? 'border-ln opacity-80' : 'border-ln'}`}>
+    <article aria-labelledby={id} className={`vidro ${task.done ? 'border-ln opacity-80' : 'border-ln'}`}>
       <div className="flex items-start gap-3 p-4">
         <span className="pt-1"><Checkbox checked={task.done} onChange={(e) => onToggle(e.target.checked)} aria-label={`Feito: ${v.title}`} /></span>
         <div className="min-w-0 flex-1">

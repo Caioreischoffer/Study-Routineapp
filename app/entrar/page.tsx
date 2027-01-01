@@ -1,4 +1,5 @@
 'use client';
+import { Hero } from '@/components/ui/Hero';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Section } from '@/components/ui/Section';
@@ -18,7 +19,7 @@ export default function EntrarPage() {
   };
   return (
     <div className="mx-auto grid max-w-md gap-4">
-      <h1 className="text-[28px] font-bold">Entrar</h1>
+      <Hero art="engrenagem" title="Conta" sub="Para ter tudo em qualquer aparelho." />
       <Section title="Sincronizar entre aparelhos">
         <div className="grid gap-3 p-4">
           {!sb ? (

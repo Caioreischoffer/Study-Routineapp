@@ -1,4 +1,5 @@
 'use client';
+import { Hero } from '@/components/ui/Hero';
 import { useState } from 'react';
 import { CardDialog } from '@/components/estudos/CardDialog';
 import { EstudosTabs } from '@/components/estudos/EstudosTabs';
@@ -46,14 +47,9 @@ export default function RevisaoPage() {
   return (
     <div className="grid gap-4">
       <EstudosTabs />
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold text-pri-tx">Revisão espaçada</p>
-          <h1 className="text-[28px] font-bold md:text-[34px]">Revisão</h1>
-          <p className="text-ink2">Responda de memória primeiro, depois confira.</p>
-        </div>
+      <Hero art="cartas" title="Revisão" sub="Responda de memória primeiro, depois confira.">
         <Button variant="primary" onClick={() => setCreating(true)}>Novo cartão</Button>
-      </header>
+      </Hero>
 
       <Section title="Sessão de hoje" aside={due.length ? <Pill tone="wn">{due.length} para hoje</Pill> : <Pill tone="ok">Em dia</Pill>}>
         <div className="grid gap-3 p-4">

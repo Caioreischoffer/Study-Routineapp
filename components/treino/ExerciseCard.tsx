@@ -55,7 +55,7 @@ export function ExerciseCard({ item, n, sets, date, lifts, saved, chosen, onSwap
   };
 
   return (
-    <article aria-label={ex.name} className={`overflow-hidden rounded-2xl border-2 bg-sf ${full ? 'border-ok' : 'border-ln'}`}>
+    <article aria-label={ex.name} className={`overflow-hidden vidro border-2 ${full ? 'border-ok' : 'border-ln'}`}>
       <div className="relative">
         <ExercisePhoto ex={ex} />
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-3 pt-12 text-white">

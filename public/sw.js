@@ -1,5 +1,5 @@
 // Offline shell: cache the app pages and static files so the app opens without a connection.
-const CACHE = 'caiox-v4';
+const CACHE = 'caiox-v5';
 const SHELL = ['/rotina', '/estudos', '/treino', '/alimentacao', '/revisao', '/plano', '/mente', '/calendario', '/mais', '/mais/notificacoes', '/estudos/trilha', '/manifest.webmanifest', '/icon-192.png'];
 
 self.addEventListener('install', (e) => {
@@ -30,7 +30,7 @@ self.addEventListener('fetch', (e) => {
     );
     return;
   }
-  if (url.pathname.startsWith('/_next/static/') || /\.(png|svg|webp|mp4|woff2?|webmanifest)$/.test(url.pathname)) {
+  if (url.pathname.startsWith('/_next/static/') || /\.(png|svg|webp|webm|mp4|woff2?|webmanifest)$/.test(url.pathname)) {
     // Hashed build files never change: cache first.
     e.respondWith(
       caches.match(req).then(

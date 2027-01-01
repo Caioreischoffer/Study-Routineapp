@@ -1,4 +1,5 @@
 'use client';
+import { Hero } from '@/components/ui/Hero';
 import { useState } from 'react';
 import { DayList } from '@/components/hoje/DayList';
 import { Button } from '@/components/ui/Button';
@@ -23,15 +24,12 @@ export default function CalendarioPage() {
   const wk = t.week.id === iso(mondayOf(d)) ? t.week : (t.weeks[iso(mondayOf(d))] ?? null);
   return (
     <div className="grid gap-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px] font-bold md:text-[34px]">{MESES[d.getMonth()].replace(/^./, (c) => c.toUpperCase())} de {d.getFullYear()}</h1>
-        <div className="flex gap-2">
+      <Hero art="calendario" eyebrow={String(d.getFullYear())} title={MESES[d.getMonth()].replace(/^./, (c) => c.toUpperCase())}>
           <Button aria-label="Semana anterior" onClick={() => setSel(iso(addDays(d, -7)))}>←</Button>
           <Button onClick={() => setSel(t.today)}>Hoje</Button>
           <Button aria-label="Próxima semana" onClick={() => setSel(iso(addDays(d, 7)))}>→</Button>
-        </div>
-      </header>
-      <div className="rounded-xl border border-ln bg-sf p-3">
+      </Hero>
+      <div className="vidro p-3">
         <div className="grid grid-cols-[34px_repeat(7,1fr)] gap-1">
           <span />
           {dates.map((x, i) => (

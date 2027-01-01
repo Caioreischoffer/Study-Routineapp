@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-xl border border-ln bg-sf ${className}`}>{children}</section>;
+  return <section className={`vidro ${className}`}>{children}</section>;
 }
 
 export function CardHeader({ title, children, as: H = 'h2' }: { title: ReactNode; children?: ReactNode; as?: 'h2' | 'h3' }) {

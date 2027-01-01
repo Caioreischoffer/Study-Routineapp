@@ -19,11 +19,12 @@ export const CATEGORIES: { id: Category; label: string; color: string }[] = [
 export const categoryOf = (b: Block) => CAT[b.kind];
 export const colorOf = (b: Block) => CATEGORIES.find((c) => c.id === categoryOf(b))!.color;
 
+/** Names in public/3d/e-*.webp (see Icon3D). */
 const ICON: Record<BlockKind, string> = {
-  wake: '⏰', errand: '🏍️', mobility: '🤸', free: '🏠', meditation: '🧘', meal: '🍽️', study: '📚', project: '💻', training: '🏋️',
-  muay: '🥊', leisure: '🎮', journal: '✍️', reading: '📖', winddown: '🌙', sleep: '😴',
+  wake: 'relogio', errand: 'moto', mobility: 'estrela', free: 'casa', meditation: 'lotus', meal: 'prato', study: 'livros-i', project: 'notebook', training: 'peso',
+  muay: 'luva', leisure: 'jogo', journal: 'nota', reading: 'livro', winddown: 'lua', sleep: 'sono',
 };
-export const iconOf = (b: Block) => (b.key === 'shower' ? '🚿' : ICON[b.kind]);
+export const iconOf = (b: Block) => (b.key === 'shower' ? 'banho' : ICON[b.kind]);
 
 const LINK: Partial<Record<BlockKind, string>> = {
   study: '/estudos', training: '/treino', mobility: '/treino', meal: '/alimentacao',

@@ -1,4 +1,5 @@
 'use client';
+import { Hero } from '@/components/ui/Hero';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -17,14 +18,10 @@ export default function PlanoPage() {
   const [view, setView] = useState<View>('Roteiro');
   return (
     <div className="grid gap-4">
-      <header>
-        <p className="text-sm font-semibold text-pri-tx">Metas</p>
-        <h1 className="text-[28px] font-bold md:text-[34px]">Estágio ou vaga júnior com IA</h1>
-        <p className="text-ink2">Como engenheiro de IA ou Forward Deployed Engineer.</p>
-      </header>
-      <div role="group" aria-label="Seção do plano" className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-ln bg-sf2 p-1">
+      <Hero art="trofeu" eyebrow="Metas" title="Estágio ou vaga júnior com IA" sub="Como engenheiro de IA ou Forward Deployed Engineer." />
+      <div role="group" aria-label="Seção do plano" className="flex max-w-full gap-1 overflow-x-auto vidrinho rounded-2xl p-1">
         {VIEWS.map((v) => (
-          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`min-h-11 shrink-0 rounded-md px-3 font-semibold ${view === v ? 'bg-sf text-pri' : 'text-ink2'}`}>{v}</button>
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`min-h-11 shrink-0 rounded-xl px-3 font-semibold ${view === v ? 'bg-white/20 text-ink' : 'text-ink2'}`}>{v}</button>
         ))}
       </div>
       {view === 'Roteiro' && <Roteiro />}
@@ -207,7 +204,7 @@ function Skills() {
         <Section key={s.name} title={s.name}>
           <div className="grid gap-3 p-4">
             <p className="text-ink2">{s.desc}</p>
-            <div className="flex items-center gap-2 rounded-lg border border-ln bg-sf2 p-1 pl-3">
+            <div className="flex items-center gap-2 vidrinho rounded-2xl p-1 pl-3">
               <code className="flex-1 text-[15px]">{s.example}</code>
               <Button onClick={() => navigator.clipboard.writeText(s.example).then(() => d.toast('Copiado.'), () => d.toast('Não consegui copiar. Selecione o texto e copie.', true))}>Copiar</Button>
             </div>

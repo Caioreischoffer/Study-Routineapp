@@ -52,7 +52,8 @@ describe('home', () => {
     expect(levelOf(450)).toMatchObject({ level: 3, left: 150 });
   });
   it('has every picture it asks for', () => {
-    const files = [...SCENES.flatMap((s) => [`cenas/${s.id}`, `cenas/${s.id}-p`]), ...[...Array(11).keys()].map((i) => `inicio/frasco-${i}`), ...[...Array(13).keys()].map((i) => `inicio/ampulheta-${i}`), ...['muay', 'descanso', ...WORKOUT_WEEK.flatMap((w) => w?.id ?? [])].map((x) => `inicio/corpo-${x}`)];
+    const files = [...SCENES.flatMap((s) => [`cenas/${s.id}`, `cenas/${s.id}-p`]), ...[...Array(11).keys()].map((i) => `inicio/frasco-${i}`), ...[...Array(13).keys()].map((i) => `inicio/ampulheta-${i}`), ...['muay', 'descanso', ...WORKOUT_WEEK.flatMap((w) => w?.id ?? [])].map((x) => `3d/corpo-${x}`)];
+    for (const o of ['livros', 'halter', 'tigela', 'vela', 'trofeu', 'sino', 'cartas', 'calendario', 'engrenagem', 'corpo-push', 'corpo-descanso']) expect(existsSync(`public/3d/${o}.webm`), o).toBe(true);
     for (const f of files) expect(existsSync(`public/${f}.webp`), f).toBe(true);
     expect(QUOTES).toHaveLength(7);
   });

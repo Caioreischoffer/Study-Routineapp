@@ -3,7 +3,7 @@ import numpy as np
 from engine import H,L,Rx,Ry,Rz,n,HIP0
 A=lambda *v: np.array(v,float)
 FLOOR=dict(size=[.95,2.3,.02],pos=[0,0,-.011],color='#c9b79c',noshadow=True)
-def mat(y=0,x=0,l=2.1,w=.9): return dict(size=[w,l,.018],pos=[x,y,-.0105],color='#b7c4b1',noshadow=True)
+def mat(y=0,x=0,l=2.1,w=.9): return dict(size=[w,l,.018],pos=[x,y,-.0105],color='#5c4a48',noshadow=True)
 def arms(P,X,t=.985): # residuals: both arms (almost) straight
     return [np.linalg.norm(np.asarray(P['hand_'+s])-X['upperarm_'+s])/(L['ua'+s]+L['la'+s])-t for s in 'lr' if P['hf_'+s]=='world']
 flat=lambda s,x,y: {'hand_'+s:[x,y,.045],'hdir_'+s:[0,-1,0],'palm_'+s:[0,0,-1],'elbow_'+s:[(.5 if s=='l' else -.5),1,.2],'curl_'+s:.05}
@@ -163,10 +163,10 @@ CLIPS.update({
  'flexor-quadril':dict(dur=8,pose=flexor,cam=[4.7,-1.5,1.2],look=[0,-.12,.62],boxes=[mat(0)]),
  'maior-alongamento':dict(dur=16,pose=mundo,cam=[3.6,-3.4,1.4],look=[0,.05,.42],boxes=[mat(.15,l=2.3)],sheet=[0,.3,.5,.62,.77],fit=dict(vars=[('pos',1),('pos',2)],res=lambda P,R,X,t:np.array([np.linalg.norm(np.asarray(P['hand_r'],float)-X['upperarm_r'])/(L['uar']+L['lar'])-.97]))),
  'quadril-90-90':dict(dur=8,pose=h90,cam=[2.3,-4.0,1.7],look=[0,-.12,.33],boxes=[mat(-.05,w=1.4)]),
- 'tornozelo-parede':dict(dur=7,pose=torn,cam=[4.7,1.0,1.15],look=[0,-.22,.58],boxes=[mat(.1,l=1.5),dict(size=[1.3,.08,3],pos=[0,WALL-.04,1.48],color='#ddd0bb')],key=[1.8,2.4,3.2]),
+ 'tornozelo-parede':dict(dur=7,pose=torn,cam=[4.7,1.0,1.15],look=[0,-.22,.58],boxes=[mat(.1,l=1.5),dict(size=[1.3,.08,3],pos=[0,WALL-.04,1.48],color='#5a4844')],key=[1.8,2.4,3.2]),
  'fio-dental':dict(dur=6,pose=fio,cam=[4.5,-1.9,1.3],look=[0,.05,.42],boxes=[mat(0)]),
  'agachamento-apoio':dict(dur=12,pose=agacha,cam=[3.4,-3.9,1.4],look=[0,-.1,.80],fov=26,boxes=[dict(size=[.05,.05,1.75],pos=[0,-.575,.865],color='#a5794f')],sheet=[0,.2,.32,.48,.6]),
- 'deslizamento-parede':dict(dur=8,pose=desliza,cam=[1.5,-5.2,1.35],look=[0,0,1.02],fov=26,boxes=[dict(size=[9,.08,4],pos=[0,WB+.04,1.98],color='#fffaf0')]),
+ 'deslizamento-parede':dict(dur=8,pose=desliza,cam=[1.5,-5.2,1.35],look=[0,0,1.02],fov=26,boxes=[dict(size=[9,.08,4],pos=[0,WB+.04,1.98],color='#6b5650')]),
  'ponte-gluteo':dict(dur=7,pose=ponte,cam=[4.5,-1.7,1.2],look=[0,.05,.30],boxes=[mat(0)],fit=dict(vars=[('pos',1),('pos',2)],range=.12,res=lambda P,R,X,t:np.array([X['neck_01'][1]-.55,X['neck_01'][2]-.092]))),
  'postura-crianca':dict(dur=12,pose=crianca,cam=[4.5,-1.7,1.25],look=[0,-.12,.30],boxes=[mat(-.1,l=2.2)],sheet=[0,.18,.34,.5]),
  'figura-4':dict(dur=8,pose=fig4,cam=[2.6,-3.6,2.3],look=[0,.02,.34],boxes=[mat(0)]),

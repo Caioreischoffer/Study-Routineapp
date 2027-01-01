@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Object3D } from '@/components/ui/Object3D';
 import { TARGETS } from '@/content/nutrition/plan';
 import { WORKOUT_WEEK } from '@/content/workouts';
 import { DIAS, parseIso, toMinutes } from '@/lib/date';
@@ -23,7 +24,7 @@ export function Glass({ title, aside, children, className = '' }: { title: strin
 const Tick = ({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) => (
   <label className="-my-1 -ml-3 grid size-11 flex-none cursor-pointer place-content-center">
     <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} aria-label={label} className="peer sr-only" />
-    <span aria-hidden className={`grid size-[22px] place-content-center rounded-full border text-[13px] font-bold peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-pri ${on ? 'border-pri bg-pri text-pri-on' : 'border-white/60'}`}>{on && '✓'}</span>
+    <span aria-hidden className={`bolinha grid size-[22px] place-content-center rounded-full border text-[13px] font-bold peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-pri ${on ? 'border-pri bg-pri text-pri-on' : 'border-white/60'}`}>{on && '✓'}</span>
   </label>
 );
 
@@ -108,7 +109,7 @@ export function TrainingCard({ t }: { t: Today }) {
   const week = weekDates(t.date).map((d) => ({ d, rec: t.day(d) })).filter(({ d, rec }) => scheduleFor(parseIso(d), rec, t.settings).some((b) => b.kind === 'training'));
   return (
     <section aria-label="Treino" className="vidro relative min-h-56 p-4 pl-[46%] lg:pl-[45%]">
-      <Art src={`/inicio/corpo-${gym ? w!.id : muay ? 'muay' : 'descanso'}.webp`} className="bottom-2 left-2 h-[108%] w-[40%] object-bottom drop-shadow-[0_6px_14px_rgba(0,0,0,.6)]" />
+      <Object3D name={`corpo-${gym ? w!.id : muay ? 'muay' : 'descanso'}`} className="absolute bottom-1 left-0 h-[104%] w-[46%] [&>*]:object-bottom drop-shadow-[0_6px_14px_rgba(0,0,0,.6)]" />
       <h2 className="font-semibold">Treino</h2>
       <p className="text-[32px] leading-tight font-light tabular-nums">{week.filter((x) => x.rec.training).length}<span className="text-base text-ink2"> de {week.length}</span></p>
       <p className="mt-1 text-sm leading-snug text-ink2">{gym ? <><b className="text-ink">{w!.title}</b><br />{w!.focus}</> : 'Hoje é descanso'}{muay && <><br />Muay Thai à noite</>}</p>

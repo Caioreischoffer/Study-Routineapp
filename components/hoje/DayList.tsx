@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
+import { Icon3D } from '@/components/ui/Object3D';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { colorOf, counts, iconOf, isDone, isEssential, linkOf, tasksOf } from '@/lib/habits';
 import type { Block } from '@/lib/schedule';
@@ -30,7 +31,7 @@ export function DayList({ blocks, current, next, rec, study, onCheck }: {
             <li key={b.key} aria-current={now ? 'time' : undefined} className={`flex min-h-14 items-center gap-3 border-t border-ln px-4 first:border-t-0 ${now ? 'bg-pri-bg' : ''}`}>
               <time className="w-12 flex-none text-ink3 tabular-nums">{b.start}</time>
               <span aria-hidden className="h-9 w-1 flex-none rounded" style={{ background: colorOf(b) }} />
-              <span aria-hidden className="text-xl">{iconOf(b)}</span>
+              <Icon3D name={iconOf(b)} className="size-8" />
               {link ? <Link href={link} className="min-w-0 flex-1 py-2">{text}</Link> : <span className="min-w-0 flex-1 py-2">{text}</span>}
               {onCheck && b.kind !== 'study' && (counts(b) || b.key === 'snack_pm') && (
                 <label className="-mr-2 grid size-11 cursor-pointer place-content-center"><Checkbox checked={done} onChange={(e) => onCheck(b, e.target.checked)} aria-label={`${b.title} ${b.start}`} /></label>

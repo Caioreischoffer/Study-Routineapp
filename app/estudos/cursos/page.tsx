@@ -1,4 +1,5 @@
 'use client';
+import { Hero } from '@/components/ui/Hero';
 import { useState } from 'react';
 import { EstudosTabs } from '@/components/estudos/EstudosTabs';
 import { Button } from '@/components/ui/Button';
@@ -48,21 +49,14 @@ export default function CursosPage() {
   return (
     <div className="grid gap-4">
       <EstudosTabs />
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold text-pri-tx">Cursos</p>
-          <h1 className="text-[28px] font-bold md:text-[34px]">Seus cursos</h1>
-          <p className="text-ink2">No máximo 2 ativos + faculdade.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <div role="group" aria-label="Filtro" className="flex rounded-lg border border-ln bg-sf2 p-1">
+      <Hero art="livros" title="Seus cursos" sub="No máximo 2 ativos + faculdade.">
+          <div role="group" aria-label="Filtro" className="flex vidrinho rounded-2xl p-1">
             {(['agora', 'depois', 'todos'] as const).map((f) => (
-              <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`min-h-11 rounded-md px-3 font-semibold capitalize ${filter === f ? 'bg-sf text-pri' : 'text-ink2'}`}>{f}</button>
+              <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`min-h-11 rounded-xl px-3 font-semibold capitalize ${filter === f ? 'bg-white/20 text-ink' : 'text-ink2'}`}>{f}</button>
             ))}
           </div>
           <Button variant="primary" onClick={() => setCreating(true)}>Novo curso</Button>
-        </div>
-      </header>
+      </Hero>
 
       {active > 2 && <p className="w-fit"><Pill tone="wn" dot={false}>Você tem {active} cursos ativos. Passe algum para apoio ou estacionado.</Pill></p>}
       {missing.length > 0 && (
@@ -72,7 +66,7 @@ export default function CursosPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-ln bg-sf">
+      <div className="overflow-hidden vidro">
         {shown.map((c) => <CourseRow key={c.id} c={c} onDelete={() => remove(c)} />)}
         {!shown.length && <p className="p-4 text-ink2">{d.courses.length ? 'Nenhum curso neste filtro.' : 'Nenhum curso ainda. Use “Novo curso” ou adicione os cursos do plano.'}</p>}
       </div>

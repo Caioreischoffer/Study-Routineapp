@@ -1,4 +1,5 @@
 'use client';
+import { Hero } from '@/components/ui/Hero';
 import { useEffect, useState } from 'react';
 import { MealCard } from '@/components/comida/MealCard';
 import { StreakFire } from '@/components/StreakFire';
@@ -53,7 +54,7 @@ function useShoppingChecks() {
   };
 }
 
-const details = 'group rounded-xl border border-ln bg-sf';
+const details = 'group vidro';
 const summaryCls = 'flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 text-[17px] font-bold [&::-webkit-details-marker]:hidden';
 const chevron = <span aria-hidden className="ml-auto text-ink3 transition-transform group-open:rotate-180">▾</span>;
 
@@ -76,15 +77,14 @@ export default function AlimentacaoPage() {
 
   return (
     <div className="grid gap-4">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="text-[28px] font-bold md:text-[34px]">{isToday ? 'Comer hoje' : `${DIAS[day]}, ${shortDate(parseIso(date))}`}</h1>
+      <Hero art="tigela" eyebrow={`${num(totals.kcal)} kcal no plano`} title={isToday ? 'Comer hoje' : `${DIAS[day]}, ${shortDate(parseIso(date))}`}>
         <StreakFire area="food" count={t.streaks.food.current} lit={t.streaks.food.todayDone} size="lg" />
-      </header>
+      </Hero>
 
       <nav aria-label="Dia da semana" className="grid grid-cols-7 gap-1">
         {SHORT.map((s, i) => (
           <button key={s} type="button" aria-pressed={i === day} onClick={() => setDay(i)}
-            className={`min-h-11 rounded-lg border text-sm font-semibold ${i === day ? 'border-pri-btn bg-pri-btn text-pri-on' : 'border-ln bg-sf text-ink2 hover:bg-sf2'} ${i === t.dayIdx && i !== day ? 'underline underline-offset-4' : ''}`}>
+            className={`min-h-11 rounded-lg border text-sm font-semibold ${i === day ? 'border-pri-btn bg-pri-btn text-pri-on' : 'vidrinho text-ink2'} ${i === t.dayIdx && i !== day ? 'underline underline-offset-4' : ''}`}>
             {s}
           </button>
         ))}

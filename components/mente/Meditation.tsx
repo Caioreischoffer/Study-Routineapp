@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useBeeper, useWakeLock } from '@/components/treino/MobilityPlayer';
+import { Icon3D, Object3D } from '@/components/ui/Object3D';
 import { Button } from '@/components/ui/Button';
 import { lineAt, SESSIONS, type Session } from '@/content/meditation';
 
@@ -54,9 +55,10 @@ export function Meditation({ done, onDone }: { done: boolean; onDone: () => void
   if (s && line) {
     const left = Math.max(0, s.minutes * 60 - sec);
     return (
-      <div className="grid justify-items-center gap-6 px-4 py-8 text-center">
-        <div className="grid size-56 place-items-center rounded-full" style={{ background: 'color-mix(in srgb, var(--c-mente) 12%, transparent)' }}>
-          <div className={`size-48 rounded-full ${running ? 'breathe' : ''}`} style={{ background: 'color-mix(in srgb, var(--c-mente) 55%, transparent)' }} />
+      <div role="dialog" aria-modal="true" aria-label={s.title} className="fixed inset-0 z-50 grid content-center justify-items-center gap-6 overflow-y-auto bg-[rgba(13,10,12,.72)] px-4 py-8 text-center backdrop-blur-lg">
+        <div className="relative grid size-64 place-items-center">
+          <div aria-hidden className={`absolute size-64 rounded-full bg-[radial-gradient(closest-side,rgb(var(--glow)/.75),rgb(var(--glow)/.22)_60%,transparent)] ${running ? 'breathe' : ''}`} />
+          <Object3D name="vela" className="relative size-52" />
         </div>
         <p aria-live="polite" className="min-h-24 max-w-md text-2xl leading-snug font-semibold">{line.text}</p>
         <div role="timer" aria-label="Tempo restante" className="text-ink3 tabular-nums">{pad(Math.floor(left / 60))}:{pad(left % 60)}</div>
@@ -72,13 +74,13 @@ export function Meditation({ done, onDone }: { done: boolean; onDone: () => void
     <div className="grid gap-3">
       {done && <p className="font-semibold text-ok-tx">✓ Feita hoje</p>}
       {SESSIONS.map((x, i) => (
-        <button key={x.id} type="button" onClick={() => start(x)} className={`flex min-h-24 items-center gap-4 rounded-2xl border-2 bg-sf px-5 text-left ${i === 0 ? 'border-pri' : 'border-ln'}`}>
-          <span aria-hidden className="text-4xl">{x.icon}</span>
+        <button key={x.id} type="button" onClick={() => start(x)} className={`flex min-h-24 items-center gap-4 vidro border-2 px-5 text-left ${i === 0 ? 'border-pri' : 'border-ln'}`}>
+          <Icon3D name={x.icon} className="size-14" />
           <span className="flex-1"><b className="block text-xl">{x.title}</b><span className="text-ink3">{x.minutes} min, com voz</span></span>
           <span aria-hidden className="grid size-12 place-content-center rounded-full bg-pri-btn text-xl text-pri-on">▶</span>
         </button>
       ))}
-      <a href="https://open.spotify.com/search/medita%C3%A7%C3%A3o%20guiada%20iniciantes" target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center justify-center rounded-2xl border border-ln bg-sf font-semibold">🎧 Ouvir uma no Spotify ↗</a>
+      <a href="https://open.spotify.com/search/medita%C3%A7%C3%A3o%20guiada%20iniciantes" target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center justify-center vidro font-semibold"><Icon3D name="fone" className="mr-2 size-7" />Ouvir uma no Spotify ↗</a>
     </div>
   );
 }

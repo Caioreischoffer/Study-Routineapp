@@ -4,6 +4,7 @@ import { ExerciseCard } from '@/components/treino/ExerciseCard';
 import { ExercisePhoto } from '@/components/treino/ExercisePhoto';
 import { LoadChart } from '@/components/treino/LoadChart';
 import { Button } from '@/components/ui/Button';
+import { Object3D } from '@/components/ui/Object3D';
 import { Pill } from '@/components/ui/Pill';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Section } from '@/components/ui/Section';
@@ -33,13 +34,16 @@ export function Workout2027({ t }: { t: Today }) {
     <>
       <nav aria-label="Treino da semana" className="grid grid-cols-5 gap-1">
         {CHIP.map((c, i) => (
-          <button key={c} type="button" aria-pressed={i === day} onClick={() => setDay(i)} className={`min-h-14 rounded-lg border px-0.5 text-[13px] leading-tight font-semibold ${i === day ? 'border-pri-btn bg-pri-btn text-pri-on' : 'border-ln bg-sf text-ink2'}`}>
+          <button key={c} type="button" aria-pressed={i === day} onClick={() => setDay(i)} className={`min-h-14 rounded-lg border px-0.5 text-[13px] leading-tight font-semibold ${i === day ? 'border-pri-btn bg-pri-btn text-pri-on' : 'vidrinho text-ink2'}`}>
             <span className="block text-xs font-normal">{DIAS[i].slice(0, 3)}{i === t.dayIdx && ' · hoje'}</span>{c}
           </button>
         ))}
       </nav>
-      <div className="grid gap-2">
-        <div className="flex items-center justify-between gap-2"><h2 className="text-lg font-bold">{w.focus}</h2>{sets === 2 && <Pill tone="ok">carga leve</Pill>}</div>
+      <div className="vidro relative grid min-h-52 content-center gap-2 p-5 pl-[42%] sm:pl-64">
+        <Object3D name={`corpo-${w.id}`} className="absolute bottom-2 left-3 h-[106%] w-[34%] drop-shadow-[0_8px_16px_rgba(0,0,0,.6)] [&>*]:object-bottom sm:left-8 sm:w-44" />
+        <p className="text-sm text-ink2">{w.items.length} exercícios, {sets} séries cada</p>
+        <h2 className="text-2xl leading-tight font-light">{w.focus}</h2>
+        {sets === 2 && <span><Pill tone="ok">carga leve</Pill></span>}
         {live && <ProgressBar value={(done / total) * 100} tone="ok" label={`${done} de ${total} séries feitas`} />}
       </div>
       <div className={`grid items-start gap-3 ${live ? 'sm:grid-cols-2' : 'grid-cols-2 lg:grid-cols-3'}`}>
@@ -67,7 +71,7 @@ export function Workout2027({ t }: { t: Today }) {
 function Preview({ name, line, n }: { name: string; line: string; n: number }) {
   const ex = EXERCISES[name];
   return (
-    <article aria-label={ex.name} className="relative overflow-hidden rounded-2xl border border-ln bg-sf">
+    <article aria-label={ex.name} className="relative overflow-hidden vidro">
       <ExercisePhoto ex={ex} />
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-3 pt-10 text-white"><h3 className="leading-tight font-bold">{n}. {ex.name}</h3><p className="text-sm">{line}</p></div>
     </article>

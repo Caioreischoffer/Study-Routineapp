@@ -1,4 +1,5 @@
 'use client';
+import { Hero } from '@/components/ui/Hero';
 import { useState } from 'react';
 import { CardDialog } from '@/components/estudos/CardDialog';
 import { EstudosTabs } from '@/components/estudos/EstudosTabs';
@@ -28,16 +29,11 @@ export default function EstudosPage() {
   return (
     <div className="grid gap-4">
       <EstudosTabs />
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold text-pri-tx">Estudos · {DIAS[t.dayIdx]} · foco em {day.f}</p>
-          <h1 className="text-[28px] font-bold md:text-[34px]">O que estudar hoje</h1>
-          {t.week.focus && <p className="text-ink2">Foco da semana: {t.week.focus}</p>}
-        </div>
+      <Hero art="livros" eyebrow={`${DIAS[t.dayIdx]}, foco em ${day.f}`} title="O que estudar hoje" sub={t.week.focus && `Foco da semana: ${t.week.focus}`}>
         <StreakFire area="study" count={t.streaks.study.current} lit={t.streaks.study.todayDone} size="lg" />
-      </header>
+      </Hero>
       <div className="grid gap-1">
-        <p className="text-sm text-ink3">{done} de {total} min · termine todas para acender o fogo</p>
+        <p className="text-sm text-ink3">{done} de {total} min, termine todas para acender o fogo</p>
         <ProgressBar value={total ? (done / total) * 100 : 0} tone="ok" label="Progresso de hoje" />
       </div>
 
@@ -58,7 +54,7 @@ export default function EstudosPage() {
           })}
         </div>
       ) : (
-        <p className="rounded-xl border border-ln bg-sf p-4 text-ink2">Dia livre. Descanse ou adicione uma tarefa na aba Semana.</p>
+        <p className="vidro p-4 text-ink2">Dia livre. Descanse ou adicione uma tarefa na aba Semana.</p>
       )}
       <CardDialog open={!!card} onClose={() => setCard(null)} topic={card?.topic} />
     </div>

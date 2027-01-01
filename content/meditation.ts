@@ -5,7 +5,7 @@ export type Session = { id: string; title: string; icon: string; minutes: number
 const S = (id: string, title: string, icon: string, minutes: number, lines: [number, string][]): Session => ({ id, title, icon, minutes, lines: lines.map(([at, text]) => ({ at, text })) });
 
 export const SESSIONS: Session[] = [
-  S('primeira', 'Primeira vez', '🌱', 3, [
+  S('primeira', 'Primeira vez', 'broto', 3, [
     [0, 'Sente de um jeito confortável. Pode ser na cadeira, com os pés no chão.'],
     [12, 'Feche os olhos ou olhe para um ponto parado.'],
     [22, 'Solte os ombros. Solte a mandíbula.'],
@@ -18,7 +18,7 @@ export const SESSIONS: Session[] = [
     [150, 'Mais três respirações, no seu tempo.'],
     [168, 'Mexa os dedos devagar e abra os olhos. Você meditou.'],
   ]),
-  S('respirar', 'Respiração', '🌬️', 5, [
+  S('respirar', 'Respiração', 'vento', 5, [
     [0, 'Sente confortável e feche os olhos.'],
     [12, 'Faça uma respiração funda e solte devagar.'],
     [26, 'Agora deixe a respiração no ritmo dela.'],
@@ -32,7 +32,7 @@ export const SESSIONS: Session[] = [
     [275, 'Pense em uma coisa que você quer fazer bem hoje.'],
     [290, 'Abra os olhos quando quiser.'],
   ]),
-  S('corpo', 'Relaxar o corpo', '🫠', 10, [
+  S('corpo', 'Relaxar o corpo', 'derreter', 10, [
     [0, 'Sente ou deite de um jeito confortável. Feche os olhos.'],
     [15, 'Respire fundo duas vezes e solte devagar.'],
     [40, 'Leve a atenção para os pés. Sinta o contato com o chão.'],

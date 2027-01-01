@@ -71,9 +71,7 @@ export type Settings = {
   defaults?: import('./schedule').Block[];
   /** Start times moved in Configurações for the 2027 routine, by group and block key. */
   times?: { week?: Record<string, string>; weekend?: Record<string, string> };
-  /** Colours: see lib/theme. */
-  theme?: string;
-  /** Painting behind the home screen: see lib/inicio. */
+  /** Painting behind the app, which also sets its accent: see lib/inicio. */
   scene?: string;
   /** Reminder switches by block kind; missing = the default in lib/notify. */
   notifications?: Record<string, boolean>;

@@ -15,4 +15,4 @@ export function applyTheme(x?: string) {
   try { localStorage.setItem(KEY, id); } catch { /* only avoids a flash on the next open */ }
 }
 
-export const THEME_SCRIPT = `try{document.documentElement.dataset.tema=localStorage.getItem('${KEY}')||'areia'}catch(e){}`;
+export const THEME_SCRIPT = `try{document.documentElement.dataset.tema=localStorage.getItem('${KEY}')||'areia'}catch(e){}if(/^\\/(rotina)?$/.test(location.pathname))document.documentElement.dataset.cena='1'`;

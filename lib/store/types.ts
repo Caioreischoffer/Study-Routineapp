@@ -7,6 +7,9 @@ export interface Store {
   list<T>(collection: string): Promise<(T & { id: string })[]>;
 }
 
+/** A one-off item of the day, typed on the home screen. */
+export type Extra = { id: string; t: string; at?: string; done: boolean };
+
 /** Everything about one calendar day that is not the study week: schedule changes and check-offs. */
 export type DayRecord = {
   date: string;
@@ -19,6 +22,11 @@ export type DayRecord = {
   done?: Record<string, boolean>;
   /** Which weekday's version of a meal was chosen (0 = Monday). */
   mealChoice?: Partial<Record<MealKey, number>>;
+  /** Water, in ml. */
+  water?: number;
+  /** Minutes finished with the home screen timer. */
+  focus?: number;
+  extras?: Extra[];
 };
 
 export function emptyDay(date: string): DayRecord {

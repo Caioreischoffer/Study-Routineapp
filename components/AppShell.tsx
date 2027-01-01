@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Nav } from '@/components/Nav';
 import { AppDataProvider, useAppData } from '@/lib/app-data';
@@ -28,14 +29,15 @@ function SyncLine({ synced }: { synced: SyncedStore | null }) {
 
 function Chrome({ children, synced }: { children: ReactNode; synced: SyncedStore | null }) {
   const { cards, today, ready, settings } = useAppData();
+  const path = usePathname();
   useEffect(() => { if (ready) applyTheme(settings.theme); }, [ready, settings.theme]);
   return (
     <>
       <Nav dueCount={dueCards(cards, today).length} />
-      <main className="mx-auto max-w-6xl px-4 pt-5 pb-[calc(96px+env(safe-area-inset-bottom))] md:pt-8 md:pb-16">
+      <main className="px-4 pt-5 pb-[calc(96px+env(safe-area-inset-bottom))] md:pt-8 md:pr-6 md:pb-8 md:pl-46"><div className={path === '/rotina' ? '' : 'mx-auto max-w-6xl'}>
         <SyncLine synced={synced} />
         {ready ? children : <p className="text-ink2">Carregando…</p>}
-      </main>
+      </div></main>
     </>
   );
 }

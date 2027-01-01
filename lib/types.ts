@@ -73,6 +73,8 @@ export type Settings = {
   times?: { week?: Record<string, string>; weekend?: Record<string, string> };
   /** Colours: see lib/theme. */
   theme?: string;
+  /** Painting behind the home screen: see lib/inicio. */
+  scene?: string;
   /** Reminder switches by block kind; missing = the default in lib/notify. */
   notifications?: Record<string, boolean>;
 };

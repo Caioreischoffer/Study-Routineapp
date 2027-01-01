@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import RotinaPage from '@/app/rotina/page';
+import type { DayRecord } from '@/lib/store/types';
 import { renderWithData } from './helpers/render';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/rotina' }));
@@ -12,7 +13,8 @@ describe('Rotina', () => {
     const now = await screen.findByRole('region', { name: 'Agora' });
     expect(within(now).getByRole('heading', { name: /Estudo/ })).toBeInTheDocument();
     expect(within(now).getByRole('link', { name: 'Começar' })).toHaveAttribute('href', '/estudos');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Quarta, 16 de dezembro');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Dia 350 de 365');
+    expect(screen.getByText('Quarta, 16 de dezembro')).toBeInTheDocument();
   });
 
   it('checks a meal, saves it for today and moves the chart', async () => {
@@ -41,5 +43,22 @@ describe('Rotina', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Fechar' }));
     expect(await screen.findByRole('button', { name: 'Voltar ao padrão' })).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: /Almoço 13:00/ })).toBeInTheDocument();
+  });
+
+  it('understands a sentence, saves it and undoes it', async () => {
+    const { store } = renderWithData(<RotinaPage />);
+    const day = () => store.get<DayRecord>('days/2026-12-16');
+    await userEvent.type(await screen.findByLabelText('Conte qualquer coisa do seu dia'), 'almocei, bebi 500 ml, dentista às 15h');
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+    await waitFor(async () => expect(await day()).toMatchObject({ meals: { lunch: true }, water: 500, extras: [{ t: 'Dentista', at: '15:00' }] }));
+    expect(screen.getByRole('checkbox', { name: 'Dentista 15:00' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+    await waitFor(async () => expect((await day())?.water).toBeUndefined());
+  });
+
+  it('adds water with one tap', async () => {
+    const { store } = renderWithData(<RotinaPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Mais 300 ml de água' }));
+    await waitFor(async () => expect((await store.get<DayRecord>('days/2026-12-16'))?.water).toBe(300));
   });
 });

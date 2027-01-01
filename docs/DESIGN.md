@@ -25,3 +25,15 @@ Fonte: DM Sans.
 ## Histórico
 
 Houve uma versão anterior, "Linear, mais quente" (menu lateral, fundo creme, destaque âmbar, referência boords.com no [Refero Styles](https://styles.refero.design/)). Ela foi comparada com esta, e esta foi a escolhida.
+
+## Tela inicial (Hoje)
+
+Inspirada no painel "Locked in": vidro escuro sobre uma pintura, em qualquer tema. As outras telas seguem o tema escolhido.
+
+- `components/inicio/Scene.tsx` liga `data-cena` no `<html>`, que troca as cores para a versão escura, e desenha a abertura (uma vez por visita; um toque pula).
+- `components/inicio/Tell.tsx` e `lib/tell.ts`: a caixa de texto. Lê português no próprio aparelho, sem IA. O que não entende vira item da lista de hoje.
+- `components/inicio/Cards.tsx`: missões, hoje, treino, água, foco e semana.
+- `lib/inicio.ts`: dia do ano, nível (10 XP por tarefa, 1 XP a cada 5 min de foco, 200 por nível), pinturas e frases.
+- Pinturas em `public/cenas/`, todas em domínio público: Church 1860, Aivazovsky 1850, Bierstadt 1868 (duas), Cole 1836.
+- Frasco, ampulheta e corpo em `public/inicio/`, feitos por `tools/arte/objetos.py` no Blender. O corpo é o modelo do MakeHuman (CC0).
+- No computador, o menu fica à esquerda em todas as telas.

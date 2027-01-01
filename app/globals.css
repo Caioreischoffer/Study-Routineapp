@@ -82,25 +82,6 @@ input:checked + .bolinha, input[type='checkbox']:checked { animation: salta .35s
 @keyframes sobe { from { opacity: 0; transform: translateY(40px); } }
 .sobe { animation: sobe .32s cubic-bezier(.2, .9, .3, 1); }
 
-/* Render once in the root layout. Client navigation retains this element. */
-.opening { display:none }
-@media (prefers-reduced-motion: no-preference) {
-  .opening {
-    display:grid; place-content:center; justify-items:center; gap:4px;
-    position:fixed; inset:0; z-index:100; pointer-events:none; background:var(--bg);
-    animation:open-eclipse .52s ease-out forwards;
-  }
-  .opening div { display:flex; align-items:center; font-size:42px; font-weight:700; letter-spacing:-.05em }
-  .opening span {
-    display:block; width:.78em; height:.78em; margin:0 .07em; color:transparent; border-radius:50%;
-    border:2px solid #97defa; box-shadow:0 0 11px var(--blue),inset 0 0 7px var(--blue);
-    animation:settle-eclipse .32s cubic-bezier(.15,.78,.3,1) both;
-  }
-  .opening small { font-size:12px; letter-spacing:.16em; color:var(--ink2) }
-}
-@keyframes open-eclipse { 0%,65% { opacity:1 } 100% { opacity:0; visibility:hidden } }
-@keyframes settle-eclipse { from { transform:scale(2.4); opacity:.3 } }
-
 .planet { position:absolute; z-index:-1; top:9%; right:-224px; width:360px; height:360px; border-radius:50%;
   background:radial-gradient(circle at 21% 9%,#31546b 0%,#12222f 7%,#090e15 19%,#040507 49%);
   box-shadow:0 -1px 1px #fff,-1px -2px 4px #52bde8,-3px -5px 20px #168dcab0,inset 2px 4px 14px #52bde86b;
@@ -110,13 +91,8 @@ input:checked + .bolinha, input[type='checkbox']:checked { animation: salta .35s
 .planet i:before,.planet i:after { content:''; position:absolute; width:64px; height:2px; left:-29px; top:2px; background:linear-gradient(90deg,transparent,white,transparent); transform:rotate(-36deg) }
 .planet i:after { transform:rotate(54deg) scaleX(.55) }
 
-.screen-hero {
-  isolation:isolate; overflow:hidden; padding:16px 18px;
-  border:1px solid var(--blue); border-radius:17px;
-  background:linear-gradient(115deg,#11151b,#040609 75%);
-}
-.screen-hero > div:not(.planet) > p:first-child { color:var(--pri); font-size:14px; font-weight:600 }
-.screen-hero .planet { right:-220px; top:4% }
+.screen-hero { padding:4px 0 }
+.screen-hero > div > p:first-child { color:var(--pri); font-size:14px; font-weight:600 }
 .screen-hero h1 { overflow-wrap:anywhere; letter-spacing:-.045em }
 .screen-hero .flutua { position:relative }
 .tela .vidro h2 { letter-spacing:-.025em }
@@ -126,14 +102,10 @@ input:checked + .bolinha, input[type='checkbox']:checked { animation: salta .35s
 .tela .vidro :is(input,textarea,select) { color-scheme:dark }
 html, body, .tela * { scrollbar-width:none }
 @media(min-width:768px) {
-  .screen-hero { padding:10px 32px }
-  .screen-hero .planet { width:580px; height:580px; right:-270px; top:3% }
-  .screen-hero > div:not(.planet) > p:first-child { font-size:16px }
+  .screen-hero > div > p:first-child { font-size:16px }
 }
 @media(max-width:420px) {
-  .screen-hero { padding:16px 12px 16px 16px }
   .screen-hero h1 { font-size:30px }
-  .screen-hero .planet { right:-238px }
   .screen-hero .flutua { width:100px; height:114px }
 }
 
@@ -148,3 +120,80 @@ html, body, .tela * { scrollbar-width:none }
   .workout-figure { padding-left:250px; min-height:312px }
   .workout-figure .anatomy { left:20px; width:210px }
 }
+
+.review-flip { perspective:1200px; width:100% }
+.review-inner { display:grid; transform-style:preserve-3d; transition:transform .5s ease }
+.review-inner[data-back=true] { transform:rotateY(180deg) }
+.review-face {
+  display:grid; grid-area:1/1; gap:14px; align-content:center; min-height:200px; padding:24px;
+  background:linear-gradient(140deg,#192630,#0c1016); border:1px solid var(--ln-in); border-radius:16px;
+  backface-visibility:hidden; overflow-wrap:anywhere;
+}
+.review-back { transform:rotateY(180deg); text-align:left }
+@media(prefers-reduced-motion:reduce) {
+  .review-inner[data-back=true], .review-back { transform:none }
+  .review-face { transition:opacity .15s linear !important }
+  .review-face[aria-hidden=true] { opacity:0 }
+}
+
+.study-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-items:start }
+.study-session { display:flex; align-items:center; justify-content:space-between; font-size:17px; font-weight:650; padding-top:8px }
+.study-session span { color:var(--ink2); font-size:14px; font-weight:400 }
+.study-task { min-width:0; overflow-wrap:anywhere }
+.study-content { display:grid; align-items:center; grid-template-columns:52px minmax(0,1fr) 50px; gap:12px; padding:16px 14px }
+.study-content img { width:100%; object-fit:contain }
+.study-content h3 { font-size:16px; line-height:1.28; font-weight:650 }
+.study-content p:empty { display:none }
+.study-task .minutes {
+  position:relative; border-radius:50%; border:2px solid #4d5662; aspect-ratio:1; font-weight:650;
+  line-height:1; display:grid; align-content:center; gap:2px; font-size:16px;
+}
+.minutes small { font-size:11px; font-weight:400; color:var(--ink2) }
+.minutes span { position:absolute; right:-4px; top:-5px; border-radius:50%; background:#e5bd75; color:#16100b; font-size:14px; width:20px; line-height:20px }
+.study-task[data-done=true] .minutes { border-color:#e5bd75 }
+.study-task[data-done=true] h3 { color:var(--ink2) }
+.study-task summary { font-size:14px; justify-content:space-between; min-height:44px }
+.study-task summary:after { content:'+'; font-size:21px; font-weight:400 }
+.study-task details[open] summary:after { content:'−' }
+.study-task[data-featured=true] { order:-1; border-color:var(--blue); background:linear-gradient(155deg,#11212d,#111317 62%) }
+.study-task .study-session { padding:16px 16px 0; color:var(--pri) }
+[data-featured=true] .study-content { grid-template-columns:minmax(0,1fr) 64px; padding:12px 16px 22px }
+[data-featured=true] .study-content img { grid-column:1/-1; height:126px; filter:drop-shadow(0 12px 12px #0008) }
+[data-featured=true] .study-content h3 { font-size:clamp(23px,3vw,32px); letter-spacing:-.03em; line-height:1.16; margin-top:5px }
+[data-featured=true] .minutes { border-color:var(--blue); font-size:21px }
+@media(min-width:1024px) {
+  .study-layout[data-active=true] { grid-template-columns:1fr 1fr; column-gap:24px }
+  .study-layout[data-active=true] > * { grid-column:2 }
+  .study-layout[data-active=true] > [data-featured=true] { grid-column:1; grid-row:1/span var(--rows) }
+  [data-featured=true] .study-content img { height:160px }
+  [data-featured=true] .study-content { padding:16px 24px 28px }
+}
+
+/* Scalable open laptop with the keyboard hinged at the bottom of the display. */
+.study-laptop {
+  grid-column:1/-1; height:126px; display:grid; place-items:center; perspective:500px;
+  background:radial-gradient(ellipse closest-side,#168dca24,transparent);
+}
+.study-laptop > div {
+  width:127px; height:82px; position:relative; transform-style:preserve-3d;
+  transform:translate(9px,-10px) rotateX(-14deg) rotateY(-28deg);
+  border-radius:7px 7px 2px 2px; padding:3px;
+  background:linear-gradient(140deg,#eff7ff,#626976 30%,#222831 70%,#a3aeb7);
+  box-shadow:2px 0 #a7b4c1,3px 1px #424858;
+}
+.study-laptop span {
+  display:grid; place-items:center; height:100%; font:bold 32px monospace; letter-spacing:-.13em;
+  color:#afe9ff; text-shadow:0 0 16px #168dca; border:4px solid #10141b; border-radius:5px;
+  background:linear-gradient(145deg,#315f81,#13293f 48%,#0d1424 49%,#19354b);
+}
+.study-laptop i {
+  position:absolute; top:100%; left:0; width:100%; height:75px; border-radius:2px 2px 7px 7px;
+  background:linear-gradient(110deg,#aebbc9,#465565 64%,#798897);
+  transform-origin:top; transform:rotateX(79deg); box-shadow:0 4px #263240,0 6px #8694a0,0 25px 28px #0009;
+}
+.study-laptop i:before {
+  content:''; position:absolute; inset:5px 7px 26px; border-radius:3px;
+  background:repeating-linear-gradient(#8999a9 0 1px,transparent 1px 8px),repeating-linear-gradient(90deg,#8999a9 0 1px,#18232e 1px 9px);
+}
+.study-laptop i:after { content:''; position:absolute; inset:52px 42px 3px; border-radius:3px; border:1px solid #3a4655 }
+@media(min-width:1024px) { .study-laptop { height:160px; transform:scale(1.2) } }

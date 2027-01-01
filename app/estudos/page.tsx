@@ -7,6 +7,8 @@ import { StudyCard } from '@/components/estudos/StudyCard';
 import { StreakFire } from '@/components/StreakFire';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { contentForCourse, guideForTask } from '@/content';
+import { dueCards } from '@/lib/srs';
+import { tasksOf } from '@/lib/habits';
 import { DIAS } from '@/lib/date';
 import { useToday } from '@/lib/use-today';
 
@@ -14,6 +16,13 @@ export default function EstudosPage() {
   const t = useToday();
   const [card, setCard] = useState<{ topic: string } | null>(null);
   const tasks = t.studyTasks;
+  const due = dueCards(t.cards, t.today).length;
+  const empty = (task: typeof tasks[number]) => task.kind === 'review' && !due;
+  const active = tasks.findIndex(x => !x.done && !empty(x));
+  const blocks = t.schedule.filter(b => b.kind === 'study');
+  const sessions = blocks.length && blocks.every(b => b.half)
+    ? blocks.map(b => ({ block: b, items: tasksOf(b, tasks) }))
+    : [{ block: blocks[0], items: tasks }];
   const day = t.week.days[t.dayIdx];
   const total = tasks.reduce((a, x) => a + x.m, 0);
   const done = tasks.filter((x) => x.done).reduce((a, x) => a + x.m, 0);
@@ -38,20 +47,31 @@ export default function EstudosPage() {
       </div>
 
       {tasks.length ? (
-        <div className="grid items-start gap-4 lg:grid-cols-2">
-          {tasks.map((x, j) => {
-            const course = t.courses.find((c) => c.id === x.c);
-            return (
-              <StudyCard
-                key={`${t.weekId}-${j}`}
-                task={x}
-                guide={guideForTask(x, contentForCourse(course), x.view.lessonIndex)}
-                onToggle={(on) => t.toggleStudy(j, on)}
-                onMinutes={(m) => addMinutes(j, m)}
-                onCreateCard={() => setCard({ topic: x.view.source || (course?.name.split(' —')[0] ?? '') })}
-              />
-            );
-          })}
+        <div className="study-layout" data-active={active >= 0} style={{ '--rows': tasks.length + sessions.length - 1 } as React.CSSProperties}>
+          {sessions.flatMap(({ block, items }, i) => items.length ? [
+            items.some(x => x !== tasks[active]) && <h2 key={'session-' + i} className="study-session">
+              {block?.half ?? i + 1}ª sessão
+              {block && <span>{block.start} – {block.end}</span>}
+            </h2>,
+            ...items.map(x => {
+              const j = tasks.indexOf(x);
+              const course = t.courses.find((c) => c.id === x.c);
+              return (
+                <StudyCard
+                  key={`${t.weekId}-${j}`}
+                  task={x}
+                  featured={active === j}
+                  empty={empty(x)}
+                  session={block?.half ?? i + 1}
+                  time={block && block.start + ' – ' + block.end}
+                  guide={guideForTask(x, contentForCourse(course), x.view.lessonIndex)}
+                  onToggle={(on) => t.toggleStudy(j, on)}
+                  onMinutes={(m) => addMinutes(j, m)}
+                  onCreateCard={() => setCard({ topic: x.view.source || (course?.name.split(' —')[0] ?? '') })}
+                />
+              );
+            }),
+          ] : [])}
         </div>
       ) : (
         <p className="vidro p-4 text-ink2">Dia livre. Descanse ou adicione uma tarefa na aba Semana.</p>

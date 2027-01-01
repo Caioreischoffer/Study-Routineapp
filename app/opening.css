@@ -1,0 +1,55 @@
+.opening:not([hidden]) {
+  position:fixed; inset:0; z-index:999; background:black;
+  display:grid; place-content:center; justify-items:center; gap:4px;
+  touch-action:none; animation:reveal-app .52s ease-out forwards;
+}
+.wordmark { display:flex; align-items:center; font-size:42px; line-height:1.2; letter-spacing:-.05em }
+.wordmark span {
+  position:relative; width:.78em; height:.78em; margin:0 .07em; color:transparent;
+  border:2px solid #97defa; border-radius:50%; box-shadow:0 0 11px var(--blue),inset 0 0 7px var(--blue);
+  animation:settle-eclipse .32s ease-out both;
+}
+.opening small { font-size:12px; letter-spacing:.16em; color:var(--ink2) }
+.loading-day { display:none }
+@keyframes reveal-app { 0%,65% { opacity:1 } 100% { opacity:0; visibility:hidden } }
+@keyframes settle-eclipse { from { transform:scale(2.4); opacity:.3 } }
+@media (prefers-reduced-motion: no-preference) {
+  .opening[data-daily]:not([hidden]) { animation:daily-reveal .42s 3.08s ease-in-out forwards }
+  [data-daily] .wordmark span { animation:orbit-collapse 3s cubic-bezier(.44,0,.22,1) both }
+  [data-daily] .wordmark i {
+    position:absolute; inset:-.35px; border-radius:50%;
+    background:conic-gradient(transparent 64%,#168dca88 86%,#52bde8 98%,white,transparent);
+    mask:radial-gradient(closest-side, transparent 94%,black 97%);
+    animation:orbit-light 2.3s ease-in-out forwards;
+  }
+  [data-daily] .wordmark span:after {
+    content:''; position:absolute; inset:-.35px; border-radius:50%;
+    background:radial-gradient(ellipse 10% 4% at 50% 1%,white,#52bde8 50%,transparent);
+    filter:drop-shadow(0 0 1px #52bde8);
+    animation:orbit-light 2.3s ease-in-out forwards;
+  }
+  [data-daily] .wordmark b { animation:word-in .72s 2.46s ease-out both, fit-ring .54s 2.46s ease-out both }
+  [data-daily] .wordmark b:first-child { --offset:-52px }
+  [data-daily] .wordmark b:last-child { --offset:48px }
+  [data-daily] small { animation:word-in .56s 2.68s ease-out both }
+  [data-daily] .loading-day {
+    display:grid; position:absolute; top:calc(50% + 110px); left:50%; transform:translateX(-50%);
+    width:188px; gap:14px; text-align:center; font-size:14px; color:#c8cbd0;
+    animation:word-in .25s 2.1s reverse forwards;
+  }
+  .loading-day div { height:2px; background:#202831; border-radius:4px }
+  .loading-day div:before { content:''; display:block; height:100%; background:#52bde8; transform-origin:left; animation:fill-day 2s ease-in-out both }
+}
+@keyframes fill-day { from { transform:scaleX(0) } }
+@keyframes word-in { from { opacity:0 } to { opacity:1 } }
+@keyframes orbit-light { 0% { transform:rotate(-45deg) } 90% { opacity:1 } 100% { transform:rotate(315deg); opacity:0 } }
+@keyframes orbit-collapse {
+  0%,66.67%,76.67% { transform:translateX(-.38em) scale(5); border-width:0; box-shadow:0 0 0 .35px #168dca,0 0 6px #168dca88,inset 0 0 3px #168dca88 }
+  71% { transform:translateX(-.38em) scale(5); border-width:.35px; border-color:white; box-shadow:0 0 12px #52bde8,inset 0 0 6px #52bde8 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening:not([hidden]) { animation:hide-static 1ms .35s forwards !important }
+}
+@keyframes hide-static { to { visibility:hidden } }
+@keyframes daily-reveal { to { opacity:0; visibility:hidden } }
+@keyframes fit-ring { from { transform:translateX(var(--offset)) } }

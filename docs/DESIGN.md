@@ -32,8 +32,8 @@ Houve uma versão anterior, "Linear, mais quente" (menu lateral, fundo creme, de
 
 ## Peças do visual
 
-- app/layout.tsx contém a abertura de 520 ms. Ela fica fora das rotas e desaparece com prefers-reduced-motion.
-- components/ui/Hero.tsx combina o eclipse com o objeto 3D de cada tela. As classes vidro e vidrinho usam grafite.
+- app/layout.tsx contém a abertura diária de 3,5 s. Nas demais visitas dura 520 ms. Com movimento reduzido, a marca fica estática por 350 ms.
+- components/ui/Hero.tsx mostra o título e o objeto 3D sobre fundo liso. O eclipse aparece apenas na abertura e em Hoje. As classes vidro e vidrinho usam grafite.
 - components/inicio/Body.tsx compartilha a figura interativa entre Hoje e Treino. A imagem estática substitui o WebGL quando necessário.
 - components/inicio/Tell.tsx e lib/tell.ts interpretam o texto em português no próprio aparelho.
 - components/inicio/Cards.tsx reúne agenda, treino, água, foco e semana.

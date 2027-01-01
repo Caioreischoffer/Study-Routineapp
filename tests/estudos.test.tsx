@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import EstudosPage from '@/app/estudos/page';
+import TrilhaPage from '@/app/estudos/trilha/page';
 import CursosPage from '@/app/estudos/cursos/page';
 import SemanaPage from '@/app/estudos/semana/page';
 import { FocusTimer } from '@/components/estudos/FocusTimer';
@@ -66,6 +67,38 @@ describe('Estudos · hoje', () => {
       const w = await store.get<Week>('weeks/2026-12-14');
       expect(w?.days[1].tasks.find((t) => t.q === 'aulas')?.minutes).toBe(25);
     });
+  });
+});
+
+describe('Rei dos Sites', () => {
+  const now = new Date(2027, 0, 4, 9, 0);
+  async function lessonStore() {
+    const store = await seeded();
+    const course = (await store.get<Course>('courses/rds-web'))!;
+    course.aulas = Array.from({ length: 65 }, (_, i) => ({
+      t: i === 11 ? 'HTML/CSS/JS: Aula 12 - Importando biblioteca: exemplo' : (i < 11 ? 'Início' : 'Projetos') + ': Aula ' + (i + 1),
+      done: i < 11,
+    }));
+    await store.set('courses/rds-web', course);
+    return store;
+  }
+  it('separates the module on the first colon without editing the saved task', async () => {
+    const store = await lessonStore();
+    renderWithData(<EstudosPage />, { store, now });
+    const current = await screen.findByRole('article', { name: 'Aula 12 - Importando biblioteca: exemplo' });
+    expect(current).toHaveAttribute('data-featured', 'true');
+    expect(within(current).getByText('HTML/CSS/JS')).toBeInTheDocument();
+    expect(screen.getByText('Nada para revisar hoje')).toBeInTheDocument();
+    expect((await store.get<Course>('courses/rds-web'))?.aulas[11].done).toBe(false);
+  });
+  it('opens just the current module and retains original lesson indices', async () => {
+    const store = await lessonStore();
+    renderWithData(<TrilhaPage />, { store, now });
+    const list = await screen.findByRole('list', { name: 'HTML/CSS/JS' });
+    expect(document.querySelectorAll('details[open]')).toHaveLength(1);
+    await userEvent.click(within(list).getByRole('button', { name: /Aula 12/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Marcar como vista' }));
+    await waitFor(async () => expect((await store.get<Course>('courses/rds-web'))?.aulas[11].done).toBe(true));
   });
 });
 

@@ -11,12 +11,7 @@ import { addDays, iso, parseIso, shortDate } from '@/lib/date';
 import { dueCards, schedule } from '@/lib/srs';
 import type { Card } from '@/lib/types';
 
-const RATINGS: [1 | 2 | 3 | 4, string, string][] = [
-  [1, 'Errei', 'não lembrei ou precisei de dica'],
-  [2, 'Difícil', 'lembrei com muito esforço'],
-  [3, 'Bom', 'lembrei com esforço normal'],
-  [4, 'Fácil', 'lembrei na hora'],
-];
+const RATINGS = ['Errei', 'Difícil', 'Bom', 'Fácil'] as const;
 
 export default function RevisaoPage() {
   const d = useAppData();
@@ -37,6 +32,7 @@ export default function RevisaoPage() {
   };
   const remove = async (c: Card) => {
     if (!(await d.confirm({ title: 'Apagar cartão?', body: `“${c.con}” e todo o histórico de revisões dele serão apagados. Isso não pode ser desfeito.` }))) return;
+    if (card?.id === c.id) { setStep('answer'); setAnswer(''); }
     d.deleteCard(c.id);
     d.toast('Cartão apagado.');
   };
@@ -47,12 +43,12 @@ export default function RevisaoPage() {
   return (
     <div className="grid gap-4">
       <EstudosTabs />
-      <Hero art="cartas" title="Revisão" sub="Responda de memória primeiro, depois confira.">
+      <Hero art="cartas" title="Revisão" sub="Tente lembrar e vire o cartão.">
         <Button variant="primary" onClick={() => setCreating(true)}>Novo cartão</Button>
       </Hero>
 
       <Section title="Sessão de hoje" aside={due.length ? <Pill tone="wn">{due.length} para hoje</Pill> : <Pill tone="ok">Em dia</Pill>}>
-        <div className="grid gap-3 p-4">
+        <div className="grid min-w-0 grid-cols-1 gap-3 p-4">
           {!card ? (
             <>
               <h2 className="text-xl font-bold">Nada para revisar hoje.</h2>
@@ -61,26 +57,35 @@ export default function RevisaoPage() {
           ) : (
             <>
               <div className="flex items-center gap-2 text-sm text-ink3">Cartão 1 de {due.length}<span className="flex-1" />{card.top && <Pill tone="pr" dot={false}>{card.top}</Pill>}</div>
-              <h2 className="text-2xl font-bold">{card.con}</h2>
+              <button key={card.id} type="button" aria-label={step === 'answer' ? 'Conferir' : 'Voltar ao conceito'}
+                aria-describedby="review-face" className="review-flip" onClick={() => setStep(step === 'answer' ? 'check' : 'answer')}>
+                <span className="review-inner" data-back={step === 'check'}>
+                  <span className="review-face" id={step === 'answer' ? 'review-face' : undefined} aria-hidden={step !== 'answer'}>
+                    <strong className="text-3xl">{card.con}</strong>
+                    <span className="text-sm text-pri">Toque para virar</span>
+                  </span>
+                  <span className="review-face review-back" id={step === 'check' ? 'review-face' : undefined} aria-hidden={step !== 'check'}>
+                    <strong className="text-pri">{card.con}</strong>
+                    {card.pts.map((p, i) => <span key={i} className="before:content-['•_']">{p}</span>)}
+                  </span>
+                </span>
+              </button>
               {step === 'answer' ? (
-                <>
-                  <p className="text-ink2">Sem olhar nada, responda por escrito:</p>
-                  <ol className="list-decimal pl-5"><li>O que é, em uma frase?</li><li>Quando você usaria e o que dá errado sem isso?</li><li>Explique o conceito em 2 a 4 frases.</li></ol>
-                  <textarea aria-label="Sua resposta" rows={5} value={answer} onChange={(e) => setAnswer(e.target.value)} className="min-h-28 w-full rounded-lg border border-ln-in bg-sf p-3 text-base" />
-                  <div className="flex justify-end"><Button variant="primary" onClick={() => setStep('check')}>Conferir</Button></div>
-                </>
+                <details>
+                  <summary className="min-h-11 cursor-pointer py-2 text-ink2">Escrever resposta (opcional)</summary>
+                  <textarea aria-label="Sua resposta" rows={3} value={answer} onChange={(e) => setAnswer(e.target.value)} className="w-full rounded-lg border border-ln-in bg-sf p-3 text-base" />
+                </details>
               ) : (
                 <>
-                  {answer && <div className="rounded-lg border border-ln bg-sf2 p-3"><b>Sua resposta</b><p className="whitespace-pre-wrap">{answer}</p></div>}
-                  <div className="rounded-lg border border-ln bg-sf2 p-3"><b>Pontos do cartão</b><ul className="list-disc pl-5">{card.pts.map((p, i) => <li key={i}>{p}</li>)}</ul></div>
-                  <p className="text-sm text-ink3">Faltou a ideia central ou precisou de dica? Marque Errei.</p>
+                  {answer && <div className="rounded-lg border border-ln bg-sf2 p-3"><b>Sua resposta</b><p className="whitespace-pre-wrap wrap-anywhere">{answer}</p></div>}
                   <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-                    {RATINGS.map(([r, l, h]) => {
+                    {RATINGS.map((l, index) => {
+                      const r = (index + 1) as 1 | 2 | 3 | 4;
                       const n = schedule(card, r).ivl;
                       return (
-                        <button key={r} type="button" onClick={() => rate(card, r)}
+                        <button key={r} type="button" aria-label={`${l} ${n} dia${n > 1 ? 's' : ''}`} onClick={() => rate(card, r)}
                           className={`grid min-h-16 rounded-lg border bg-sf px-3 py-2 text-left font-semibold ${r === 1 ? 'border-dg text-dg-tx' : r === 4 ? 'border-ok text-ok-tx' : 'border-ln'}`}>
-                          {l}<small className="font-normal text-ink3">{h} · volta em {n} dia{n > 1 ? 's' : ''}</small>
+                          {l}<small className="font-normal text-ink3">{n} dia{n > 1 ? 's' : ''}</small>
                         </button>
                       );
                     })}
@@ -92,7 +97,7 @@ export default function RevisaoPage() {
         </div>
       </Section>
 
-      <Section title={`Todos os cartões · ${d.cards.length}`} aside={<input type="search" aria-label="Buscar cartão" placeholder="Buscar" value={query} onChange={(e) => setQuery(e.target.value)} className="min-h-11 w-40 rounded-lg border border-ln-in bg-sf px-3 text-base" />}>
+      <Section title={`Todos os cartões · ${d.cards.length}`} aside={<input type="search" aria-label="Buscar cartão" placeholder="Buscar" value={query} onChange={(e) => setQuery(e.target.value)} className="min-h-11 w-28 sm:w-40 rounded-lg border border-ln-in bg-sf px-3 text-base" />}>
         <ul>
           {list.map((c) => (
             <li key={c.id} className="flex items-center gap-3 border-t border-ln px-4 py-2 first:border-t-0">

@@ -17,7 +17,7 @@ export function EstudosTabs() {
     <nav aria-label="Seções de Estudos" className="flex w-full max-w-xl gap-1 overflow-x-auto vidrinho rounded-2xl p-1">
       {TABS.map((t) => (
         <Link key={t.href} href={t.href} aria-current={on(t.href) ? 'page' : undefined}
-          className={`flex min-h-11 flex-1 shrink-0 items-center justify-center rounded-xl px-2.5 font-semibold ${on(t.href) ? 'bg-white/20 text-ink' : 'text-ink2'}`}>
+          className={`flex min-h-11 flex-1 shrink-0 items-center justify-center rounded-xl px-1 text-sm sm:px-2.5 sm:text-base font-semibold ${on(t.href) ? 'bg-white/20 text-ink' : 'text-ink2'}`}>
           {t.label}
         </Link>
       ))}

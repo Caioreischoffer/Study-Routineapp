@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { AppShell } from '@/components/AppShell';
 import './globals.css';
+import './opening.css';
+import { Opening } from '@/components/Opening';
 
 const dmSans = localFont({ src: './dm-sans.woff2', weight: '100 1000', variable: '--font-dm-sans', display: 'swap' });
 
@@ -24,10 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className={dmSans.variable}>
       <body className="font-sans antialiased">
-        <div className="opening" aria-hidden="true">
-          <div>Ace<span>0</span>7x</div>
-          <small>by ACEON</small>
-        </div>
+        <Opening />
         <AppShell>{children}</AppShell>
       </body>
     </html>

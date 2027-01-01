@@ -16,6 +16,7 @@ describe('Revisão', () => {
     const store = createLocalStore(new MemoryStorage());
     await store.set('cards/c1', card);
     renderWithData(<RevisaoPage />, { store });
+    await userEvent.click(await screen.findByText(/Escrever resposta/));
     await userEvent.type(await screen.findByLabelText('Sua resposta'), 'uma lista em uma linha');
     await userEvent.click(screen.getByRole('button', { name: 'Conferir' }));
     expect(screen.getByText('cria lista numa linha')).toBeInTheDocument();
@@ -26,6 +27,17 @@ describe('Revisão', () => {
       expect(c?.hist[0]).toMatchObject({ d: '2026-12-16', r: 3, a: 'uma lista em uma linha' });
     });
     expect(await screen.findByText('Nada para revisar hoje.')).toBeInTheDocument();
+  });
+  it('flips without writing and uses the same interval', async () => {
+    const store = createLocalStore(new MemoryStorage());
+    await store.set('cards/c1', card);
+    renderWithData(<RevisaoPage />, { store });
+    expect(screen.queryByRole('button', { name: /Fácil/ })).toBeNull();
+    await userEvent.click(await screen.findByRole('button', { name: 'Conferir' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Fácil 5 dias' }));
+    await waitFor(async () => expect(await store.get<Card>('cards/c1')).toMatchObject({
+      due: '2026-12-21', hist: [{ r: 4, a: '' }], pts: card.pts,
+    }));
   });
   it('deletes a card after confirming', async () => {
     const store = createLocalStore(new MemoryStorage());

@@ -9,7 +9,7 @@ import type { DayRecord } from '@/lib/store/types';
 
 /** The whole day as rows with time, icon and check. Finished hours fold away. */
 export function DayList({ blocks, current, next, rec, study, onCheck }: {
-  blocks: Block[]; current: Block | null; next: Block | null; rec: DayRecord; study: { done: boolean }[]; onCheck?: (b: Block, on: boolean) => void;
+  blocks: Block[]; current: Block | null; next: Block | null; rec: DayRecord; study: { done: boolean; m?: number }[]; onCheck?: (b: Block, on: boolean) => void;
 }) {
   const [all, setAll] = useState(false);
   const from = current ? blocks.indexOf(current) : next ? blocks.indexOf(next) : 0;
@@ -24,9 +24,10 @@ export function DayList({ blocks, current, next, rec, study, onCheck }: {
       <ol aria-label="Linha do dia">
         {shown.map((b) => {
           const done = isDone(b, rec, study);
+          const items = tasksOf(b, study).filter(task => task.m !== 0);
           const now = b === current;
           const link = linkOf(b);
-          const text = <><span className={`block font-semibold ${done ? 'text-ink3 line-through decoration-1' : ''}`}>{b.title}{isEssential(b) && <span aria-label="essencial"> ⭐</span>}</span>{b.kind === 'study' && tasksOf(b, study).length > 0 && <span className="text-sm text-ink3">{tasksOf(b, study).filter((x) => x.done).length} de {tasksOf(b, study).length} tarefas</span>}</>;
+          const text = <><span className={`block font-semibold ${done ? 'text-ink3 line-through decoration-1' : ''}`}>{b.title}{isEssential(b) && <span aria-label="essencial"> ⭐</span>}</span>{b.kind === 'study' && items.length > 0 && <span className="text-sm text-ink3">{items.filter((x) => x.done).length} de {items.length} tarefas</span>}</>;
           return (
             <li key={b.key} aria-current={now ? 'time' : undefined} className={`flex min-h-14 items-center gap-3 border-t border-ln px-4 first:border-t-0 ${now ? 'bg-pri-bg' : ''}`}>
               <time className="w-12 flex-none text-ink3 tabular-nums">{b.start}</time>

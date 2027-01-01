@@ -1,4 +1,6 @@
 'use client';
+import { useMemo } from 'react';
+import { studyProgressWeek } from './study-progress';
 import { useAppData, weekIdOf } from './app-data';
 import { startOfDay, weekdayIndex } from './date';
 import { currentBlock } from './schedule';
@@ -16,9 +18,13 @@ export function useToday() {
   const schedule = scheduleFor(date, rec, d.settings);
   const { current, next } = currentBlock(schedule, d.now);
   const week = d.week(weekId);
-  const assigned = assignLessons(week, d.courses, undefined, weekId === weekIdOf(d.now) ? dayIdx : 0);
+  const progressWeeks = useMemo(() => Object.fromEntries(Object.entries(d.weeks).map(
+    ([id, saved]) => [id, studyProgressWeek(saved, d.cards, d.today)],
+  )), [d.weeks, d.cards, d.today]);
+  const progressWeek = progressWeeks[weekId] ?? studyProgressWeek(week, d.cards, d.today);
+  const assigned = assignLessons(progressWeek, d.courses, undefined, weekId === weekIdOf(d.now) ? dayIdx : 0);
   const studyTasks = assigned.days[dayIdx].tasks;
-  const streaks = streaksFor({ weeks: d.weeks, days: d.days, today: d.today, currentWeek: week });
+  const streaks = streaksFor({ weeks: progressWeeks, days: d.days, today: d.today, currentWeek: progressWeek });
 
   return {
     ...d,
@@ -30,6 +36,8 @@ export function useToday() {
     current,
     next,
     week,
+    progressWeek,
+    progressWeeks,
     assigned,
     studyTasks,
     streaks,

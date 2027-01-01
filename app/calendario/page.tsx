@@ -21,7 +21,7 @@ export default function CalendarioPage() {
   const dates = weekDates(d);
   const rec = t.day(sel);
   const blocks = scheduleFor(d, rec, t.settings);
-  const wk = t.week.id === iso(mondayOf(d)) ? t.week : (t.weeks[iso(mondayOf(d))] ?? null);
+  const wk = t.week.id === iso(mondayOf(d)) ? t.progressWeek : (t.progressWeeks[iso(mondayOf(d))] ?? null);
   return (
     <div className="grid gap-4">
       <Hero art="calendario" eyebrow={String(d.getFullYear())} title={MESES[d.getMonth()].replace(/^./, (c) => c.toUpperCase())}>

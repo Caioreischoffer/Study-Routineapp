@@ -11,6 +11,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { useAppData, weekIdOf } from '@/lib/app-data';
 import { addDays, DIAS, iso, parseIso, shortDate, weekdayIndex } from '@/lib/date';
 import { dueCards } from '@/lib/srs';
+import { skippedReview, studyProgressWeek } from '@/lib/study-progress';
 import { toggleTask } from '@/lib/today';
 import type { Day, Week } from '@/lib/types';
 import { assignLessons, dayStatus, templateWeek, weekPercent } from '@/lib/week';
@@ -33,7 +34,8 @@ export default function SemanaPage() {
   const [id, setId] = useState(thisWeek);
   const [plan, setPlan] = useState(false);
   const w = d.week(id);
-  const a = assignLessons(w, d.courses, undefined, id === thisWeek ? weekdayIndex(d.now) : 0);
+  const progress = studyProgressWeek(w, d.cards, d.today);
+  const a = assignLessons(progress, d.courses, undefined, id === thisWeek ? weekdayIndex(d.now) : 0);
   const mon = parseIso(id);
 
   const save = (next: Week) => d.saveWeek(next);
@@ -68,7 +70,7 @@ export default function SemanaPage() {
           <Button aria-label="Próxima semana" onClick={() => setId(iso(addDays(mon, 7)))}>›</Button>
           <Button variant="primary" onClick={() => setPlan(true)}>Planejar semana</Button>
       </Hero>
-      <div className="grid gap-1"><p className="text-sm text-ink3">{weekPercent(w)}% da semana</p><ProgressBar value={weekPercent(w)} label="Progresso da semana" /></div>
+      <div className="grid gap-1"><p className="text-sm text-ink3">{weekPercent(progress)}% da semana</p><ProgressBar value={weekPercent(progress)} label="Progresso da semana" /></div>
       <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3 text-ink2">
         <Checkbox checked={!!d.settings.uni} onChange={(e) => d.saveSettings({ ...d.settings, uni: e.target.checked })} />Faculdade em aula
       </label>
@@ -81,10 +83,15 @@ export default function SemanaPage() {
             <details key={`${id}-${i}`} open={isToday} className="border-t border-ln first:border-t-0">
               <summary className={`grid min-h-14 cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-3 px-4 py-2 [&::-webkit-details-marker]:hidden ${isToday ? 'bg-pri-bg' : ''}`}>
                 <span><b>{DIAS[i]}</b>{isToday && <span className="font-semibold text-pri-tx"> · hoje</span>}<span className="block text-sm text-ink3">{shortDate(date)} · {day.f}</span></span>
-                <StatusPill d={w.days[i]} />
+                <StatusPill d={{ ...day, tasks: day.tasks.filter(x => !skippedReview(x)) }} />
               </summary>
               <ul className="border-t border-ln">
-                {day.tasks.map((x, j) => (
+                {day.tasks.map((x, j) => skippedReview(x) ? (
+                  <li key={j} className="flex min-h-14 items-center gap-3 border-t border-ln px-4 text-ink2">
+                    <span className="text-[#e5bd75]">✓</span>{isToday ? 'Nada para revisar hoje' : 'Nada para revisar'}
+                    <button type="button" aria-label={`Remover ${x.view.title}`} onClick={() => remove(i, j)} className="ml-auto size-11">×</button>
+                  </li>
+                ) : (
                   <CheckRow key={j} label={x.view.title} checked={x.done} onChange={(on) => toggle(i, j, on)}
                     meta={`${x.m} min${x.view.source ? ` · ${x.view.source}` : ''}`}
                     right={<button type="button" aria-label={`Remover ${x.view.title}`} onClick={() => remove(i, j)} className="grid size-11 place-content-center rounded-lg text-xl text-ink3 hover:bg-dg-bg hover:text-dg-tx">×</button>} />
@@ -138,7 +145,7 @@ function PlanDialog({ open, onClose, onCreated }: { open: boolean; onClose: () =
   return (
     <Dialog open={open} onClose={onClose} title="Planejar a próxima semana">
       <form onSubmit={submit} className="grid gap-3">
-        <p className="text-ink2">Esta semana: {weekPercent(cur)}% feita e {dueCards(d.cards, d.today).length} cartões vencidos. Revise os cartões antes de planejar.</p>
+        <p className="text-ink2">Esta semana: {weekPercent(studyProgressWeek(cur, d.cards, d.today))}% feita e {dueCards(d.cards, d.today).length} cartões vencidos. Revise os cartões antes de planejar.</p>
         <label className="grid gap-1 font-semibold text-ink2">O que deu certo nesta semana?<textarea rows={2} value={win} onChange={(e) => setWin(e.target.value)} className={field} /></label>
         <label className="grid gap-1 font-semibold text-ink2">O que travou e o que muda?<textarea rows={2} value={block} onChange={(e) => setBlock(e.target.value)} className={field} /></label>
         <label className="grid gap-1 font-semibold text-ink2">Foco da próxima semana<input value={focus} onChange={(e) => setFocus(e.target.value)} placeholder="Ex.: terminar a semana 2 do CS50P" className={field} /></label>

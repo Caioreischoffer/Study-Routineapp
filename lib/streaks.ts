@@ -1,11 +1,12 @@
 import { addDays, iso, parseIso } from './date';
+import { skippedReview } from './study-progress';
 import type { Day } from './types';
 
 export type DayResult = 'done' | 'missed' | 'off' | 'pending';
 
 /** A study day: off/empty days neither break nor extend the streak. */
 export function studyResult(day: Day | undefined): DayResult {
-  if (!day || day.off || !day.tasks.length) return 'off';
+  if (!day || day.off || day.tasks.every(skippedReview)) return 'off';
   return day.tasks.every((t) => t.done) ? 'done' : 'missed';
 }
 

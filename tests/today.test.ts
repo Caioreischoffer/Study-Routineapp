@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { dayProgress } from '@/lib/habits';
+import { studyProgressWeek } from '@/lib/study-progress';
 import { emptyDay } from '@/lib/store/types';
 import { foodResult, streaksFor, toggleTask, trainingResult } from '@/lib/today';
 import type { Course, Week } from '@/lib/types';
@@ -49,6 +51,18 @@ describe('area results', () => {
 });
 
 describe('streaksFor', () => {
+  it('does not award progress or XP for a day containing only an empty review', () => {
+    const today = '2027-01-04';
+    const week = templateWeek(today, false);
+    week.days[0].tasks = week.days[0].tasks.slice(0, 1);
+    const currentWeek = studyProgressWeek(week, [], today);
+    const blocks = ([1, 2] as const).map(half => ({
+      half, kind: 'study' as const, key: 'study' + half, start: '08:30', end: '10:15', title: 'Estudo',
+    }));
+    expect(dayProgress(blocks, emptyDay(today), currentWeek.days[0].tasks)).toMatchObject({ done: 0, total: 0 });
+    expect(streaksFor({ weeks: {}, days: {}, today, currentWeek }).study.todayDone).toBe(false);
+    expect(week.days[0].tasks[0]).toMatchObject({ m: 15, done: false });
+  });
   it('computes the three streaks for today', () => {
     const w: Week = templateWeek('2026-12-14', false);
     w.days[0].tasks.forEach((t) => (t.done = true));

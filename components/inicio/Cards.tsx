@@ -200,7 +200,7 @@ export function WeekStrip({ t, due }: { t: Today; due: number }) {
     <section aria-label="Semana" className="vidro grid grid-cols-7 gap-1 p-2 lg:grid-cols-9">
       {weekDates(t.date).map((d, i) => {
         const date = parseIso(d), rec = t.day(d), blocks = scheduleFor(date, rec, t.settings);
-        const pct = d > t.today ? null : dayProgress(blocks, rec, t.week.days[i].tasks).pct;
+        const pct = d > t.today ? null : dayProgress(blocks, rec, t.progressWeek.days[i].tasks).pct;
         const plan = [isNewRoutine(d) && blocks.some((b) => b.kind === 'training') && WORKOUT_WEEK[i]?.title, blocks.some((b) => b.kind === 'muay') && 'Muay Thai'].filter(Boolean) as string[];
         return (
           <Link key={d} href="/calendario" aria-label={`${DIAS[i]}, dia ${date.getDate()}${plan.length ? `: ${plan.join(' e ')}` : ''}${pct !== null ? `, ${pct}% feito` : ''}`} aria-current={d === t.today ? 'date' : undefined}

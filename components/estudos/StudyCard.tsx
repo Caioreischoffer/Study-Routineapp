@@ -20,7 +20,7 @@ export function StudyCard({ task, guide, featured, empty, session, time, step, t
   const [expanded, setExpanded] = useState(false);
   const practice = title === 'Refazer sem olhar o que a aula mostrou e mudar uma coisa';
   const cards = title === 'Criar 2–4 cartões do que aprendi';
-  const label = empty && !task.done ? 'Nada para revisar hoje' : task.kind === 'review' ? 'Revisar cartões'
+  const label = empty ? 'Nada para revisar hoje' : task.kind === 'review' ? 'Revisar cartões'
     : practice ? 'Praticar sem olhar' : cards ? 'Criar 2 a 4 cartões' : title;
   const hint = practice ? 'Refaça a aula e mude uma coisa' : cards ? 'Do que você aprendeu hoje' : '';
   const art = { lesson: 'livros', review: 'cartas', cards: featured ? 'cartas' : 'e-nota', practice: featured ? 'engrenagem' : 'e-teclado', quiz: 'sino', project: 'trofeu', plan: 'calendario', other: 'livros' }[task.kind ?? 'other'];
@@ -32,10 +32,10 @@ export function StudyCard({ task, guide, featured, empty, session, time, step, t
           {module && <p className="text-sm font-semibold text-pri">{module}</p>}
           <h3 id={id}>{label}</h3>
           <p className="study-meta">{[
-            (featured || task.done || empty) && task.m + ' min',
+            !empty && (featured || task.done) && task.m + ' min',
             featured && time && 'até ' + time,
             !featured && !task.done && hint,
-            task.minutes && task.minutes + ' min de foco',
+            !empty && task.minutes && task.minutes + ' min de foco',
           ].filter(Boolean).join(' · ')}</p>
           {featured && <>
             <div className="study-steps" aria-hidden="true">
@@ -61,6 +61,8 @@ export function StudyCard({ task, guide, featured, empty, session, time, step, t
               }}>Guia e timer</button>}
             <button type="button" onClick={() => onToggle(true)}>Concluir</button>
           </div>
+        ) : empty ? (
+          <span className="minutes" aria-label="Concluído"><span>✓</span></span>
         ) : <>
           <button type="button" className="study-expand" aria-expanded={expanded} aria-label={`Guia e timer: ${label}`}
             onClick={() => { if (details.current) details.current.open = !details.current.open; }} />
@@ -69,7 +71,7 @@ export function StudyCard({ task, guide, featured, empty, session, time, step, t
           </button>
         </>}
       </div>
-      <details ref={details} onToggle={event => setExpanded(event.currentTarget.open)} className="group">
+      {!empty && <details ref={details} onToggle={event => setExpanded(event.currentTarget.open)} className="group">
         <summary className="cursor-pointer list-none font-semibold text-pri [&::-webkit-details-marker]:hidden">
           <span className="group-open:hidden">Ver o guia</span><span className="hidden group-open:inline">Esconder guia</span>
         </summary>
@@ -85,7 +87,7 @@ export function StudyCard({ task, guide, featured, empty, session, time, step, t
             <Button variant="ghost" onClick={() => onMinutes(25)}>Registrar 25 min</Button>
           </div>
         </div>
-      </details>
+      </details>}
     </article>
   );
 }

@@ -109,7 +109,7 @@ export default function HojePage() {
   const [sheet, setSheet] = useState(false);
   const changed = t.rec.variant !== 'default' || Object.keys(t.rec.edits).length > 0;
   const day = dayOfYear(t.date);
-  const xp = useMemo(() => totalXp({ days: t.days, weeks: t.weeks, settings: t.settings, today: t.today }), [t.days, t.weeks, t.settings, t.today]);
+  const xp = useMemo(() => totalXp({ days: t.days, weeks: t.progressWeeks, settings: t.settings, today: t.today }), [t.days, t.progressWeeks, t.settings, t.today]);
   const lv = levelOf(xp);
   const [quote, by, use] = QUOTES[t.dayIdx];
 

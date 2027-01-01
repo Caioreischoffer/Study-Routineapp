@@ -66,9 +66,15 @@ export function donePatch(b: Block, rec: DayRecord, on: boolean): Partial<DayRec
   return { done: { ...rec.done, [b.key]: on } };
 }
 
-export function dayProgress(blocks: Block[], rec: DayRecord, study: { done: boolean }[]) {
+export function dayProgress(blocks: Block[], rec: DayRecord, study: { done: boolean; m?: number }[]) {
+  // Keep the session split, but an empty review alone earns no progress or XP.
+  const scheduled = blocks.filter(b => {
+    if (b.kind !== 'study') return true;
+    const tasks = tasksOf(b, study);
+    return !study.length || (tasks.length ? tasks : study).some(task => task.m !== 0);
+  });
   const by = CATEGORIES.map((c) => {
-    const mine = blocks.filter((b) => counts(b) && categoryOf(b) === c.id);
+    const mine = scheduled.filter((b) => counts(b) && categoryOf(b) === c.id);
     return { ...c, total: mine.length, done: mine.filter((b) => isDone(b, rec, study)).length };
   }).filter((c) => c.total);
   const total = by.reduce((n, c) => n + c.total, 0);

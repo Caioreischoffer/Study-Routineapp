@@ -6,6 +6,9 @@ import TrilhaPage from '@/app/estudos/trilha/page';
 import CursosPage from '@/app/estudos/cursos/page';
 import SemanaPage from '@/app/estudos/semana/page';
 import { FocusTimer } from '@/components/estudos/FocusTimer';
+import { templateWeek } from '@/lib/week';
+import { useToday } from '@/lib/use-today';
+import { isDone } from '@/lib/habits';
 import { seedCourses } from '@/content';
 import { createLocalStore } from '@/lib/store/local';
 import type { Course, Week } from '@/lib/types';
@@ -88,8 +91,34 @@ describe('Rei dos Sites', () => {
     const current = await screen.findByRole('article', { name: 'Aula 12 - Importando biblioteca: exemplo' });
     expect(current).toHaveAttribute('data-featured', 'true');
     expect(within(current).getByText('HTML/CSS/JS')).toBeInTheDocument();
+    expect(screen.getByText('Passo 1 de 3')).toBeInTheDocument();
     expect(screen.getByText('Nada para revisar hoje')).toBeInTheDocument();
     expect((await store.get<Course>('courses/rds-web'))?.aulas[11].done).toBe(false);
+  });
+  it('skips an empty review without saving it and restores the task when a card is due', async () => {
+    const store = await lessonStore();
+    const week = templateWeek('2027-01-04', false);
+    week.days[0].tasks.slice(1).forEach(task => { task.done = true; });
+    await store.set('weeks/2027-01-04', week);
+    function Status() {
+      const t = useToday();
+      const essential = t.schedule.filter(b => b.kind === 'study').every(b => isDone(b, t.rec, t.studyTasks));
+      return <button onClick={() => t.saveCard({
+        id: 'due', con: 'HTML', pts: ['tags'], top: 'Web', created: '2027-01-03',
+        due: t.today, reps: 0, ease: 2.5, ivl: 0, hist: [],
+      })}>{String(essential)} / {String(t.streaks.study.todayDone)}</button>;
+    }
+    renderWithData(<><EstudosPage /><Status /></>, { store, now });
+    const row = await screen.findByRole('article', { name: 'Nada para revisar hoje' });
+    expect(row).toHaveAttribute('data-done', 'true');
+    expect(row).not.toHaveTextContent('15 min');
+    expect(within(row).queryByRole('button')).toBeNull();
+    expect(screen.getByText('180 de 180 min')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'true / true' }));
+    expect(await screen.findByText('180 de 195 min')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'false / false' })).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Revisar cartões' })).toHaveAttribute('data-done', 'false');
+    expect(await store.get('weeks/2027-01-04')).toEqual(week);
   });
   it('opens just the current module and retains original lesson indices', async () => {
     const store = await lessonStore();

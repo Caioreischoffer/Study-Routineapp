@@ -14,7 +14,7 @@
 @keyframes reveal-app { 0%,65% { opacity:1 } 100% { opacity:0; visibility:hidden } }
 @keyframes settle-eclipse { from { transform:scale(2.4); opacity:.3 } }
 @media (prefers-reduced-motion: no-preference) {
-  .opening[data-daily]:not([hidden]) { animation:daily-reveal .42s 3.08s ease-in-out forwards }
+  .opening[data-daily]:not([hidden]) { animation:daily-reveal .35s 4.15s ease-in-out forwards }
   [data-daily] .wordmark span { animation:orbit-collapse 3s cubic-bezier(.44,0,.22,1) both }
   [data-daily] .wordmark i {
     position:absolute; inset:-.35px; border-radius:50%;
@@ -28,10 +28,10 @@
     filter:drop-shadow(0 0 1px #52bde8);
     animation:orbit-light 2.3s ease-in-out forwards;
   }
-  [data-daily] .wordmark b { animation:word-in .72s 2.46s ease-out both, fit-ring .54s 2.46s ease-out both }
+  [data-daily] .wordmark b { animation:word-in .74s 2.4s ease-out both, fit-ring .54s 2.46s ease-out both }
   [data-daily] .wordmark b:first-child { --offset:-52px }
   [data-daily] .wordmark b:last-child { --offset:48px }
-  [data-daily] small { animation:word-in .56s 2.68s ease-out both }
+  [data-daily] small { animation:word-in .7s 2.45s ease-out both }
   [data-daily] .loading-day {
     display:grid; position:absolute; top:calc(50% + 110px); left:50%; transform:translateX(-50%);
     width:188px; gap:14px; text-align:center; font-size:14px; color:#c8cbd0;

@@ -6,7 +6,7 @@ import { EstudosTabs } from '@/components/estudos/EstudosTabs';
 import { StudyCard } from '@/components/estudos/StudyCard';
 import { StreakFire } from '@/components/StreakFire';
 import { contentForCourse, guideForTask } from '@/content';
-import { dueCards } from '@/lib/srs';
+import { skippedReview } from '@/lib/study-progress';
 import { tasksOf } from '@/lib/habits';
 import { DIAS } from '@/lib/date';
 import { useToday } from '@/lib/use-today';
@@ -15,9 +15,8 @@ export default function EstudosPage() {
   const t = useToday();
   const [card, setCard] = useState<{ topic: string } | null>(null);
   const tasks = t.studyTasks;
-  const due = dueCards(t.cards, t.today).length;
-  const empty = (task: typeof tasks[number]) => task.kind === 'review' && !due;
-  const active = tasks.findIndex(x => !x.done && !empty(x));
+  const counted = tasks.filter(x => !skippedReview(x));
+  const active = tasks.findIndex(x => !x.done);
   const blocks = t.schedule.filter(b => b.kind === 'study');
   const sessions = blocks.length && blocks.every(b => b.half)
     ? blocks.map(b => ({ block: b, items: tasksOf(b, tasks) }))
@@ -57,11 +56,11 @@ export default function EstudosPage() {
                   key={`${t.weekId}-${j}`}
                   task={x}
                   featured={active === j}
-                  empty={empty(x)}
+                  empty={skippedReview(x)}
                   session={block?.half ?? i + 1}
                   time={block?.end}
-                  step={j}
-                  tasks={tasks}
+                  step={counted.indexOf(x)}
+                  tasks={counted}
                   guide={guideForTask(x, contentForCourse(course), x.view.lessonIndex)}
                   onToggle={(on) => t.toggleStudy(j, on)}
                   onMinutes={(m) => addMinutes(j, m)}

@@ -150,7 +150,7 @@ html, body, .tela * { scrollbar-width:none }
   line-height:1; display:grid; align-content:center; gap:2px; font-size:16px;
 }
 .minutes small { font-size:11px; font-weight:400; color:var(--ink2) }
-.minutes span { background:#e5bd75; color:#16100b; font-size:20px; border-radius:50%; width:32px; line-height:32px; justify-self:center }
+.minutes span { background:#e5bd75; color:#16100b; font-size:20px; border-radius:50%; width:32px; line-height:32px; justify-self:center; text-align:center }
 .study-task[data-done=true] { background:#0d0e11; border-color:#35383d }
 .study-task[data-done=true] .minutes { border:0 }
 .study-task[data-done=true] h3 { color:#a6abb3 }
